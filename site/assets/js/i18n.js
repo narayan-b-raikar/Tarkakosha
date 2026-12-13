@@ -7,7 +7,7 @@ export const STRINGS = {
   sa: {
     site_menu: 'मुख्यसूची',
     site_title: 'तर्ककोषः',
-    tagline: 'न्यायशास्त्रस्य मुक्तः कोशः',
+    tagline: 'न्यायशास्त्रसम्बद्धः एकः स्वतन्त्रः ग्रन्थालयः ।',
     skip: 'मुख्यपाठं गच्छतु',
     toc: 'विषयसूची',
     search: 'अन्वेषणम्',
@@ -130,7 +130,7 @@ export const STRINGS = {
   kn: {
     site_menu: 'ಮುಖ್ಯ ಮೆನು',
     site_title: 'तर्ककोषः',
-    tagline: 'ನ್ಯಾಯಶಾಸ್ತ್ರದ ಮುಕ್ತ ಕೋಶ',
+    tagline: 'न्यायशास्त्रसम्बद्धः एकः स्वतन्त्रः ग्रन्थालयः ।',
     skip: 'ಮುಖ್ಯ ವಿಷಯಕ್ಕೆ ಹೋಗಿ',
     toc: 'ವಿಷಯಸೂಚಿ',
     search: 'ಹುಡುಕಿ',
@@ -253,7 +253,7 @@ export const STRINGS = {
   en: {
     site_menu: 'Site menu',
     site_title: 'तर्ककोषः',
-    tagline: 'An open reference for Nyāya texts',
+    tagline: 'न्यायशास्त्रसम्बद्धः एकः स्वतन्त्रः ग्रन्थालयः ।',
     skip: 'Skip to main content',
     toc: 'Contents',
     search: 'Search',

@@ -31,7 +31,11 @@ const nodeTitle = (path) => (path.length ? tx(path[path.length - 1]) : t('root_p
 // --------------------------------------------------------------------------
 
 function applyStaticText() {
-  document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll('[data-i18n]').forEach((el) => {
+    el.textContent = t(el.dataset.i18n);
+    // The site's name and subtitle are Sanskrit in every interface language.
+    if (['site_title', 'tagline'].includes(el.dataset.i18n)) el.lang = contentLang();
+  });
   document.querySelectorAll('[data-i18n-label]').forEach((el) => {
     el.setAttribute('aria-label', t(el.dataset.i18nLabel));
   });
@@ -221,6 +225,7 @@ async function viewHome() {
     title: `${t('site_title')} – ${t('tagline')}`,
     body: [
       h('h1', { tabindex: '-1', lang: contentLang() }, t('site_title')),
+      h('p', { class: 'subtitle', lang: contentLang() }, t('tagline')),
       h('p', { class: 'lead' }, t('home_intro')),
       h('p', { class: 'muted' }, t('home_help')),
       h('p', {}, h('a', { href: href.contribute(), class: 'btn' }, t('add_part'))),

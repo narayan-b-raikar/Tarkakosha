@@ -126,4 +126,4 @@ node --test tests/js/*.test.mjs
 
 ### License
 
-GPL-3.0, see `LICENSE`. Texts taken from other sources keep their own licences, which each text's description states (for example, the Sarvalakshana from Sanskrit Wikisource and the Nyaya Bhashya from SARIT are CC BY-SA 3.0).
+GPL-3.0, see `LICENSE`. Texts taken from other sources keep their own licences, which each text's description states (for example, the Sarvalakshana from Sanskrit Wikisource and the Nyaya Bhashya from SARIT are CC BY-SA 3.0, and the Tarkasangraha with Nyayabodhini from Sanskrit Wikisource is CC BY-SA 4.0).

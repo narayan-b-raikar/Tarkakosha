@@ -228,6 +228,13 @@ async function viewHome() {
       h('p', { class: 'subtitle', lang: contentLang() }, t('tagline')),
       // The owner's introduction is Sanskrit in every interface language.
       ...t('home_intro').split('\n').map((para) => h('p', { class: 'intro', lang: contentLang() }, para)),
+      (() => {
+        // The owner's note on contributing: a lead sentence, then numbered steps.
+        const [lead, ...steps] = t('home_steps').split('\n');
+        return h('div', { class: 'how-to', lang: contentLang() },
+          h('p', { class: 'intro' }, lead),
+          h('ol', {}, steps.map((s) => h('li', {}, s))));
+      })(),
       h('p', { class: 'muted' }, t('home_help')),
       h('p', {}, h('a', { href: href.contribute(), class: 'btn' }, t('add_part'))),
       h('h2', {}, t('categories')),

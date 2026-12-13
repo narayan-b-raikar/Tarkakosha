@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="sa">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>तर्ककोषः</title>
+  <meta name="description" content="तर्ककोषः – an open, accessible reference for Nyāya texts in Sanskrit.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script type="module" src="assets/js/app.js"></script>
+</head>
+<body>
+  <a id="skip-link" class="skip-link" href="#main" data-i18n="skip">मुख्यपाठं गच्छतु</a>
+
+  <header class="site-header">
+    <div class="brand">
+      <a id="site-title" class="site-title" href="#/" data-i18n="site_title">तर्ककोषः</a>
+      <span class="tagline" data-i18n="tagline"></span>
+      <span id="local-badge" class="badge" data-i18n="local_mode" hidden></span>
+    </div>
+
+    <form id="search-form" class="header-search" role="search" data-i18n-label="search">
+      <label for="search-scope" class="visually-hidden" data-i18n="search_scope">विभागः</label>
+      <select id="search-scope"></select>
+      <label for="search-input" class="visually-hidden" data-i18n="search">अन्वेषणम्</label>
+      <input id="search-input" type="search" autocomplete="off">
+      <button type="submit" class="btn" data-i18n="search_button">अन्विष्यताम्</button>
+    </form>
+
+    <nav class="site-nav" data-i18n-label="site_menu">
+      <ul>
+        <li><a href="#/contribute" data-i18n="contribute">योगदानम्</a></li>
+        <li><a href="#/about" data-i18n="about">परिचयः</a></li>
+      </ul>
+    </nav>
+
+    <details class="settings">
+      <summary data-i18n="settings">विन्यासाः</summary>
+      <div class="settings-panel">
+        <label for="set-lang" data-i18n="ui_lang"></label>
+        <select id="set-lang"></select>
+        <label for="set-script" data-i18n="script"></label>
+        <select id="set-script"></select>
+        <label for="set-theme" data-i18n="theme"></label>
+        <select id="set-theme"></select>
+        <div role="group" aria-labelledby="font-label" class="font-buttons">
+          <span id="font-label" data-i18n="font_size"></span>
+          <button type="button" id="font-smaller" class="btn btn-quiet btn-small" data-i18n="font_smaller"></button>
+          <button type="button" id="font-larger" class="btn btn-quiet btn-small" data-i18n="font_larger"></button>
+          <button type="button" id="font-reset" class="btn btn-quiet btn-small" data-i18n="font_reset"></button>
+        </div>
+      </div>
+    </details>
+  </header>
+
+  <div class="layout">
+    <nav id="toc" class="toc" data-i18n-label="toc">
+      <details class="toc-details" open>
+        <summary data-i18n="toc">विषयसूची</summary>
+        <div id="toc-list"></div>
+      </details>
+    </nav>
+
+    <main id="main" tabindex="-1">
+      <p id="page-error" class="page-error" role="alert" hidden></p>
+      <div id="view" aria-live="off">
+        <p>आनीयते… / Loading…</p>
+        <noscript><p>This site needs JavaScript. / अस्य जालपुटस्य कृते JavaScript आवश्यकम्।</p></noscript>
+      </div>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <p><span data-i18n="site_title"></span> · <a href="#/about" data-i18n="about"></a> · <span data-i18n="license"></span></p>
+  </footer>
+
+  <div id="live" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+</body>
+</html>

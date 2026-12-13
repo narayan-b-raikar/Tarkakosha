@@ -1,0 +1,494 @@
+// Tarkakosha: pages, navigation and settings.
+import { LANGS } from './i18n.js';
+import { h, announce, samePath, startsWithPath } from './util.js';
+import {
+  settings, loadSettings, saveSettings, t, tx, contentLang, href, parseRoute,
+} from './ui.js';
+import {
+  loadSite, loadCatalog, loadGrantha, findGranthaInfo, search, postChange,
+} from './data.js';
+import { kndaToDeva } from './translit.js';
+import { renderEditor, editorIsDirty, buildTree } from './editor.js';
+
+const view = () => document.getElementById('view');
+let firstRender = true;
+let site = { mode: 'static' };
+
+function findTreeItem(tree, path) {
+  let cur = tree;
+  for (const name of path) {
+    cur = cur.children.find((c) => c.name === name);
+    if (!cur) return null;
+  }
+  return cur;
+}
+
+const pathLabel = (path) => (path.length ? path.map(tx).join(' › ') : t('root_part'));
+const nodeTitle = (path) => (path.length ? tx(path[path.length - 1]) : t('root_part'));
+
+// --------------------------------------------------------------------------
+// Header, settings and sidebar
+// --------------------------------------------------------------------------
+
+function applyStaticText() {
+  document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-label]').forEach((el) => {
+    el.setAttribute('aria-label', t(el.dataset.i18nLabel));
+  });
+  document.getElementById('site-title').lang = contentLang();
+}
+
+function fillSelect(select, options, value) {
+  select.replaceChildren(...options.map(([v, label, lang]) => h('option', { value: v, lang }, label)));
+  select.value = value;
+}
+
+function renderSettingsControls() {
+  fillSelect(document.getElementById('set-lang'),
+    Object.entries(LANGS).map(([k, v]) => [k, v, k]), settings.lang);
+  fillSelect(document.getElementById('set-script'),
+    [['deva', t('script_deva')], ['knda', t('script_knda')], ['iast', t('script_iast')]], settings.script);
+  fillSelect(document.getElementById('set-theme'),
+    [['auto', t('theme_auto')], ['light', t('theme_light')], ['dark', t('theme_dark')],
+      ['contrast', t('theme_contrast')]], settings.theme);
+}
+
+function renderSearchScope(catalog) {
+  const scope = document.getElementById('search-scope');
+  const current = scope.value || 'all';
+  scope.replaceChildren(
+    h('option', { value: 'all' }, t('search_all')),
+    ...catalog.categories.map((c) => h('option', { value: c.id, lang: contentLang() }, tx(c.name_sa))),
+  );
+  scope.value = [...scope.options].some((o) => o.value === current) ? current : 'all';
+}
+
+function wireHeader() {
+  document.getElementById('skip-link').addEventListener('click', (e) => {
+    e.preventDefault();
+    document.getElementById('main').focus();
+  });
+  document.getElementById('search-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const q = document.getElementById('search-input').value;
+    const c = document.getElementById('search-scope').value;
+    location.hash = href.search(q, c);
+  });
+  const onSetting = (id, key) => document.getElementById(id).addEventListener('change', (e) => {
+    saveSettings({ [key]: e.target.value });
+    refreshAll(id);
+  });
+  onSetting('set-lang', 'lang');
+  onSetting('set-script', 'script');
+  onSetting('set-theme', 'theme');
+  const font = (delta) => () => {
+    const n = delta === 0 ? 100 : Math.min(200, Math.max(80, settings.fontScale + delta));
+    saveSettings({ fontScale: n });
+    announce(t('font_now', { n }));
+  };
+  document.getElementById('font-smaller').addEventListener('click', font(-10));
+  document.getElementById('font-larger').addEventListener('click', font(10));
+  document.getElementById('font-reset').addEventListener('click', font(0));
+}
+
+async function refreshAll(focusId) {
+  applyStaticText();
+  renderSettingsControls();
+  renderSearchScope(await loadCatalog());
+  await route({ keepFocus: true });
+  // The select was rebuilt; keep the keyboard where the reader was.
+  if (focusId) document.getElementById(focusId)?.focus();
+}
+
+function treeList(gid, item, current, depth = 0) {
+  const ul = h('ul', { class: depth ? 'tree' : 'tree tree-root' });
+  for (const child of item.children) {
+    const isCurrent = samePath(child.path, current);
+    const open = child.children.length > 0 && startsWithPath(current, child.path);
+    const link = h('a', {
+      href: href.node(gid, child.path), lang: contentLang(),
+      'aria-current': isCurrent ? 'page' : null,
+    }, tx(child.name));
+    const li = h('li');
+    if (child.children.length) {
+      const sub = treeList(gid, child, current, depth + 1);
+      sub.hidden = !open;
+      const btn = h('button', {
+        type: 'button', class: 'tree-toggle', 'aria-expanded': open ? 'true' : 'false',
+        'aria-label': t('expand', { name: tx(child.name) }),
+      });
+      btn.addEventListener('click', () => {
+        const expanded = btn.getAttribute('aria-expanded') === 'true';
+        btn.setAttribute('aria-expanded', String(!expanded));
+        sub.hidden = expanded;
+      });
+      li.append(h('div', { class: 'tree-row' }, btn, link), sub);
+    } else {
+      li.append(h('div', { class: 'tree-row tree-leaf' }, link));
+    }
+    ul.append(li);
+  }
+  return ul;
+}
+
+async function renderSidebar(currentGid = '', currentPath = []) {
+  const catalog = await loadCatalog();
+  const box = document.getElementById('toc-list');
+  const currentCat = findGranthaInfo(currentGid)?.category.id;
+  const grantha = currentGid ? await loadGrantha(currentGid).catch(() => null) : null;
+  const list = h('ul', { class: 'toc-cats' });
+  for (const cat of catalog.categories) {
+    const items = h('ul', { class: 'toc-granthas' });
+    for (const g of cat.granthas) {
+      const isCur = g.id === currentGid;
+      const li = h('li', {}, h('a', {
+        href: href.grantha(g.id), lang: contentLang(),
+        'aria-current': isCur && !currentPath.length ? 'page' : null,
+      }, tx(g.name_sa)));
+      if (isCur && grantha) li.append(treeList(g.id, buildTree(grantha.nodes), currentPath));
+      items.append(li);
+    }
+    if (!cat.granthas.length) items.append(h('li', { class: 'muted' }, t('no_granthas')));
+    const det = h('details', { open: cat.id === currentCat },
+      h('summary', { lang: contentLang() }, tx(cat.name_sa)), items);
+    list.append(h('li', {}, det));
+  }
+  box.replaceChildren(list);
+}
+
+// --------------------------------------------------------------------------
+// Views. Each returns {title, body: [elements]}.
+// --------------------------------------------------------------------------
+
+function breadcrumb(items) {
+  const ol = h('ol');
+  items.forEach((it, i) => {
+    const last = i === items.length - 1;
+    ol.append(h('li', {}, last
+      ? h('span', { 'aria-current': 'page', lang: it.lang }, it.label)
+      : h('a', { href: it.href, lang: it.lang }, it.label)));
+  });
+  return h('nav', { class: 'breadcrumb', 'aria-label': t('breadcrumb') }, ol);
+}
+
+/** Blank lines separate paragraphs (P key in NVDA); single newlines stay as line breaks. */
+function paragraphs(text) {
+  const out = [];
+  for (const para of String(text).split(/\n\s*\n/)) {
+    if (!para.trim()) continue;
+    const p = h('p', { lang: contentLang() });
+    para.split('\n').forEach((line, i) => {
+      if (i) p.append(h('br'));
+      p.append(tx(line));
+    });
+    out.push(p);
+  }
+  return out;
+}
+
+function sourceLink(info) {
+  if (site.mode !== 'static' || !site.repo || !info) return null;
+  const url = `https://github.com/${site.repo}/blob/${site.branch || 'main'}/${info.file}`;
+  return h('a', { href: url, class: 'btn btn-quiet', rel: 'noopener', target: '_blank' }, t('view_source'));
+}
+
+function copyLinkButton() {
+  return h('button', {
+    type: 'button', class: 'btn btn-quiet',
+    onclick: async () => {
+      try { await navigator.clipboard.writeText(location.href); announce(t('link_copied')); }
+      catch { announce(location.href); }
+    },
+  }, t('copy_link'));
+}
+
+function countNote(text) {
+  return h('span', { class: 'muted' }, ` (${text})`);
+}
+
+async function viewHome() {
+  const catalog = await loadCatalog();
+  const cats = h('ul', { class: 'card-list' });
+  for (const c of catalog.categories) {
+    cats.append(h('li', { class: 'card' },
+      h('h3', {}, h('a', { href: href.category(c.id), lang: contentLang() }, tx(c.name_sa))),
+      h('p', { class: 'muted' }, t('granthas_count', { n: c.granthas.length })),
+      c.granthas.length ? h('ul', { class: 'plain' }, c.granthas.map((g) => h('li', {},
+        h('a', { href: href.grantha(g.id), lang: contentLang() }, tx(g.name_sa)),
+        countNote(t('parts_count', { n: g.parts }))))) : null));
+  }
+  return {
+    title: `${t('site_title')} – ${t('tagline')}`,
+    body: [
+      h('h1', { tabindex: '-1', lang: contentLang() }, t('site_title')),
+      h('p', { class: 'lead' }, t('home_intro')),
+      h('p', { class: 'muted' }, t('home_help')),
+      h('p', {}, h('a', { href: href.contribute(), class: 'btn' }, t('add_part'))),
+      h('h2', {}, t('categories')),
+      cats,
+    ],
+  };
+}
+
+async function viewCategory(route) {
+  const catalog = await loadCatalog();
+  const cat = catalog.categories.find((c) => c.id === route.id);
+  if (!cat) return viewNotFound();
+  return {
+    title: `${tx(cat.name_sa)} – ${t('site_title')}`,
+    body: [
+      breadcrumb([{ href: href.home(), label: t('home') }, { label: tx(cat.name_sa), lang: contentLang() }]),
+      h('h1', { tabindex: '-1', lang: contentLang() }, tx(cat.name_sa)),
+      cat.granthas.length
+        ? h('ul', { class: 'plain big-links' }, cat.granthas.map((g) => h('li', {},
+          h('a', { href: href.grantha(g.id), lang: contentLang() }, tx(g.name_sa)),
+          countNote(t('parts_count', { n: g.parts })))))
+        : h('p', {}, t('no_granthas')),
+    ],
+  };
+}
+
+function fullTreeList(gid, item) {
+  if (!item.children.length) return null;
+  return h('ul', { class: 'contents-list' }, item.children.map((c) => h('li', {},
+    h('a', { href: href.node(gid, c.path), lang: contentLang() }, tx(c.name)),
+    fullTreeList(gid, c))));
+}
+
+function actionsBar(gid, path, isNode, info) {
+  const p = JSON.stringify(path);
+  const bar = h('div', { class: 'actions' }, copyLinkButton());
+  if (isNode) bar.append(h('a', { class: 'btn btn-quiet', href: href.contribute({ g: gid, p, mode: 'edit' }) }, t('edit_part')));
+  bar.append(h('a', { class: 'btn btn-quiet', href: href.contribute({ g: gid, p, mode: 'child' }) }, t('add_inside')));
+  const src = sourceLink(info);
+  if (src) bar.append(src);
+  if (site.mode === 'local' && isNode) {
+    bar.append(h('button', {
+      type: 'button', class: 'btn btn-danger',
+      onclick: async () => {
+        if (!confirm(t('confirm_delete', { name: pathLabel(path) }))) return;
+        try {
+          await postChange({ action: 'delete_node', grantha_id: gid, path });
+          announce(t('deleted'));
+          location.hash = href.grantha(gid);
+        } catch (err) { showError(err.message); }
+      },
+    }, t('delete_part')));
+  }
+  return bar;
+}
+
+function pagerLink(gid, node, rel, label) {
+  if (!node) return h('span');
+  return h('a', { href: href.node(gid, node.path), rel, class: `pager-${rel}` },
+    h('span', { class: 'pager-dir' }, label), ' ',
+    h('span', { lang: contentLang() }, pathLabel(node.path)));
+}
+
+async function viewNode(route) {
+  await loadCatalog();
+  const info = findGranthaInfo(route.id);
+  if (!info) return viewNotFound();
+  const g = await loadGrantha(route.id);
+  const tree = buildTree(g.nodes);
+  const path = route.path;
+  const item = path.length ? findTreeItem(tree, path) : tree;
+  if (!item) return viewNotFound();
+  const node = item.index >= 0 ? g.nodes[item.index] : null;
+
+  const L = contentLang();
+  const crumbs = [
+    { href: href.home(), label: t('home') },
+    { href: href.category(info.category.id), label: tx(info.category.name_sa), lang: L },
+  ];
+  if (path.length) {
+    crumbs.push({ href: href.grantha(g.id), label: tx(g.name_sa), lang: L });
+    path.forEach((name, i) => crumbs.push({ href: href.node(g.id, path.slice(0, i + 1)), label: tx(name), lang: L }));
+  } else crumbs.push({ label: tx(g.name_sa), lang: L });
+
+  const heading = path.length ? nodeTitle(path) : tx(g.name_sa);
+  const body = [breadcrumb(crumbs), h('h1', { tabindex: '-1', lang: L }, heading)];
+  if (!path.length && g.description_sa) body.push(...paragraphs(g.description_sa));
+
+  if (node) {
+    const art = h('div', { class: 'sections' });
+    if (!node.sections.length) art.append(h('p', { class: 'muted' }, t('empty_part')));
+    node.sections.forEach((s) => {
+      art.append(h('section', { class: 'text-section' },
+        s.heading ? h('h2', { lang: L }, tx(s.heading)) : null,
+        ...paragraphs(s.text)));
+    });
+    body.push(art);
+  }
+  body.push(actionsBar(g.id, path, !!node, info));
+
+  if (item.children.length) {
+    body.push(h('h2', {}, path.length ? t('children') : t('contents')));
+    body.push(path.length
+      ? h('ul', { class: 'contents-list' }, item.children.map((c) => h('li', {},
+        h('a', { href: href.node(g.id, c.path), lang: L }, tx(c.name)))))
+      : fullTreeList(g.id, tree));
+  }
+
+  if (node) {
+    const i = g.nodes.indexOf(node);
+    if (g.nodes[i - 1] || g.nodes[i + 1]) {
+      body.push(h('nav', { class: 'pager', 'aria-label': t('pager') },
+        pagerLink(g.id, g.nodes[i - 1], 'prev', t('prev')),
+        pagerLink(g.id, g.nodes[i + 1], 'next', t('next'))));
+    }
+  }
+  await renderSidebar(g.id, path);
+  const gname = tx(g.name_sa);
+  const title = path.length ? `${heading} – ${gname} – ${t('site_title')}` : `${gname} – ${t('site_title')}`;
+  return { title, body, sidebarDone: true };
+}
+
+function escapeRe(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+
+function snippet(text, words) {
+  const raw = String(text).replace(/\s+/g, ' ').trim();
+  if (!words.length) return [tx(raw.slice(0, 180)) + (raw.length > 180 ? '…' : '')];
+  let at = -1;
+  for (const w of words) { at = raw.indexOf(w); if (at >= 0) break; }
+  const start = Math.max(0, at - 60);
+  const piece = (start > 0 ? '…' : '') + raw.slice(start, start + 180) + (raw.length > start + 180 ? '…' : '');
+  const pattern = new RegExp(`(${words.map(escapeRe).join('|')})`, 'g');
+  return piece.split(pattern).map((part, i) => (i % 2 ? h('mark', {}, tx(part)) : tx(part)));
+}
+
+async function viewSearch(route) {
+  await loadCatalog();
+  document.getElementById('search-input').value = route.q;
+  const scope = document.getElementById('search-scope');
+  if ([...scope.options].some((o) => o.value === route.c)) scope.value = route.c;
+  const form = h('form', { class: 'inline-search', role: 'search', 'aria-label': t('search_refine') },
+    h('label', { for: 'search-page-input' }, t('search')),
+    h('input', { id: 'search-page-input', type: 'search', value: route.q, autocomplete: 'off', 'aria-describedby': 'search-hint' }),
+    h('button', { class: 'btn', type: 'submit' }, t('search_button')));
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    location.hash = href.search(form.querySelector('input').value, route.c);
+  });
+  const body = [h('h1', { tabindex: '-1' }, t('search_results')), form,
+    h('p', { class: 'muted', id: 'search-hint' }, t('search_hint'))];
+
+  if (route.q.trim()) {
+    const results = await search(kndaToDeva(route.q), route.c);
+    const LIMIT = 200;
+    const status = results.length
+      ? t('search_count', { n: results.length }) + (results.length > LIMIT ? ` ${t('search_more', { n: LIMIT })}` : '')
+      : t('search_none');
+    body.push(h('p', { role: 'status' }, status));
+    body.push(h('ol', { class: 'results' }, results.slice(0, LIMIT).map(({ row, words }) => {
+      const info = findGranthaInfo(row.g);
+      return h('li', {},
+        h('a', { href: href.node(row.g, row.p), lang: contentLang() },
+          `${tx(info?.name_sa || row.g)} › ${pathLabel(row.p)}`),
+        h('p', { lang: contentLang(), class: 'snippet' }, snippet(row.t, words)));
+    })));
+  }
+  return { title: `${t('search_results')}${route.q ? `: ${route.q}` : ''} – ${t('site_title')}`, body };
+}
+
+function viewAbout() {
+  const body = [
+    h('h1', { tabindex: '-1' }, t('about')),
+    h('p', {}, t('about_text')),
+    h('p', {}, t('about_access')),
+    h('p', {}, t('license')),
+  ];
+  if (site.repo) body.push(h('p', {}, h('a', { href: `https://github.com/${site.repo}` }, `GitHub: ${site.repo}`)));
+  return { title: `${t('about')} – ${t('site_title')}`, body };
+}
+
+function viewNotFound() {
+  return {
+    title: `${t('not_found')} – ${t('site_title')}`,
+    body: [
+      h('h1', { tabindex: '-1' }, t('not_found')),
+      h('p', {}, t('not_found_text')),
+      h('p', {}, h('a', { href: href.home() }, t('home'))),
+    ],
+  };
+}
+
+function showError(message) {
+  const box = document.getElementById('page-error');
+  box.textContent = message;
+  box.hidden = !message;
+}
+
+// --------------------------------------------------------------------------
+// Router
+// --------------------------------------------------------------------------
+
+async function route({ keepFocus = false } = {}) {
+  const r = parseRoute();
+  showError('');
+  const container = view();
+  container.setAttribute('aria-busy', 'true');
+  let result;
+  try {
+    switch (r.name) {
+      case 'home': result = await viewHome(); break;
+      case 'category': result = await viewCategory(r); break;
+      case 'node': result = await viewNode(r); break;
+      case 'search': result = await viewSearch(r); break;
+      case 'contribute': result = await renderEditor(r, site); break;
+      case 'about': result = viewAbout(); break;
+      default: result = viewNotFound();
+    }
+  } catch (err) {
+    console.error(err);
+    result = {
+      title: t('load_error'),
+      body: [h('h1', { tabindex: '-1' }, t('load_error')), h('p', {}, String(err.message || err))],
+    };
+  }
+  container.replaceChildren(...result.body);
+  container.removeAttribute('aria-busy');
+  document.title = result.title;
+  if (!result.sidebarDone) renderSidebar().catch(() => {});
+  document.querySelectorAll('.site-nav a').forEach((a) => {
+    if (a.getAttribute('href') === `#/${r.name}`) a.setAttribute('aria-current', 'page');
+    else a.removeAttribute('aria-current');
+  });
+  // Move focus to the new heading so screen readers start reading the new
+  // page, except on the very first load, when the reader starts at the top.
+  if (!firstRender && !keepFocus) {
+    container.querySelector('h1')?.focus();
+    window.scrollTo(0, 0);
+  }
+  firstRender = false;
+}
+
+window.addEventListener('hashchange', (e) => {
+  if (location.hash && !location.hash.startsWith('#/')) return;
+  if (editorIsDirty() && !confirm(t('dirty'))) {
+    history.replaceState(null, '', new URL(e.oldURL).hash || '#/');
+    return;
+  }
+  route();
+});
+
+window.addEventListener('beforeunload', (e) => {
+  if (editorIsDirty()) { e.preventDefault(); e.returnValue = ''; }
+});
+
+async function init() {
+  loadSettings();
+  applyStaticText();
+  renderSettingsControls();
+  wireHeader();
+  try { site = await loadSite(); } catch { site = { mode: 'static' }; }
+  if (site.mode === 'local') document.getElementById('local-badge').hidden = false;
+  try {
+    renderSearchScope(await loadCatalog());
+  } catch (err) {
+    showError(`${t('load_error')} ${err.message}`);
+  }
+  await route();
+}
+
+init();

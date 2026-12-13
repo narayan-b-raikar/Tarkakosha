@@ -1,0 +1,130 @@
+"""Turn an approved contribution issue into a content change.
+
+GitHub Actions runs this when a maintainer adds the "approved" label to an
+issue made with .github/ISSUE_TEMPLATE/contribution.yml.
+
+    python tools/issue_to_content.py --event "$GITHUB_EVENT_PATH" --summary out.md
+
+The issue text is treated purely as data: it is parsed field by field and
+written with json.dump, never run or pasted into a shell.
+"""
+import argparse
+import json
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import content as C  # noqa: E402
+
+ROOT = Path(__file__).resolve().parent.parent
+
+# These must match the labels in .github/ISSUE_TEMPLATE/contribution.yml.
+FIELDS = {
+    "action": "क्रिया (Action: save or delete)",
+    "category": "विभागः (Category id)",
+    "grantha": "ग्रन्थः (Grantha name)",
+    "grantha_id": "ग्रन्थसङ्केतः (Grantha id, for an existing grantha)",
+    "original_path": "मूलस्थानम् (Original path, only when correcting an existing part)",
+    "path": "स्थानम् (Path: one level per line)",
+    "sections": "पाठांशाः (Sections)",
+    "note": "टिप्पणी (Note for the editor)",
+}
+NO_RESPONSE = "_No response_"
+
+
+def parse_issue_body(body):
+    """Split an issue-form body into {field id: text}."""
+    by_heading = {f"### {label}": key for key, label in FIELDS.items()}
+    values, current, buf = {}, None, []
+    for line in (body or "").replace("\r\n", "\n").split("\n"):
+        key = by_heading.get(line.strip())
+        if key:
+            if current:
+                values[current] = "\n".join(buf)
+            current, buf = key, []
+        elif current:
+            buf.append(line)
+    if current:
+        values[current] = "\n".join(buf)
+    out = {}
+    for key in FIELDS:
+        v = values.get(key, "").strip("\n").strip()
+        out[key] = "" if v == NO_RESPONSE else v
+    return out
+
+
+def parse_sections(text):
+    """'## heading' lines start a section; the lines after it are its text."""
+    sections, heading, buf, started = [], "", [], False
+    for line in (text or "").split("\n"):
+        if line.startswith("## "):
+            if started or "\n".join(buf).strip():
+                sections.append({"heading": heading, "text": "\n".join(buf).strip("\n")})
+            heading, buf, started = line[3:].strip(), [], True
+        else:
+            buf.append(line)
+    if started or "\n".join(buf).strip():
+        sections.append({"heading": heading, "text": "\n".join(buf).strip("\n")})
+    return sections
+
+
+def lines(text):
+    return [x.strip() for x in (text or "").split("\n") if x.strip()]
+
+
+def change_from_fields(f):
+    action = (f.get("action") or "save").strip().lower()
+    if "delete" in action:
+        if not f.get("grantha_id"):
+            raise C.ContentError("a deletion needs the grantha id")
+        return {
+            "action": "delete_node",
+            "grantha_id": f["grantha_id"],
+            "path": lines(f.get("original_path") or f.get("path")),
+        }
+    change = {
+        "action": "save",
+        "category_id": f.get("category", "").strip(),
+        "grantha_name": f.get("grantha", "").strip(),
+        "grantha_id": f.get("grantha_id", "").strip(),
+        "path": lines(f.get("path")),
+        "sections": parse_sections(f.get("sections")),
+    }
+    if f.get("original_path"):
+        change["original_path"] = lines(f["original_path"])
+    return change
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--event", required=True, help="path to the GitHub event JSON")
+    ap.add_argument("--content", default=str(ROOT / "content"))
+    ap.add_argument("--summary", required=True, help="file to write a Markdown summary into")
+    args = ap.parse_args(argv)
+
+    event = json.loads(Path(args.event).read_text(encoding="utf-8"))
+    issue = event.get("issue") or {}
+    number = issue.get("number")
+    try:
+        change = change_from_fields(parse_issue_body(issue.get("body") or ""))
+        summary = C.apply_change(args.content, change)
+        problems = C.validate(C.load(args.content))
+        if problems:
+            raise C.ContentError("; ".join(problems))
+    except C.ContentError as exc:
+        Path(args.summary).write_text(
+            "This contribution could not be applied automatically.\n\n"
+            f"Reason: {exc}\n\nPlease correct the issue text and add the `approved` label again.\n",
+            encoding="utf-8")
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    Path(args.summary).write_text(
+        f"Thank you. This contribution is now part of Tarkakosha.\n\n{summary}\n"
+        f"\nThe website updates in a few minutes.\n",
+        encoding="utf-8")
+    print(f"issue #{number}: {summary}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

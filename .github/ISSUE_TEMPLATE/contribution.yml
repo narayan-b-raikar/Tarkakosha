@@ -1,0 +1,53 @@
+name: "पाठयोगदानम् (Contribute a text)"
+description: "Add or correct a part of Tarkakosha. The website's own form fills this in for you."
+title: "पाठयोगदानम्: "
+labels: ["contribution"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        धन्यवादः! An editor will read this and, once approved, it appears on the website automatically.
+        Please keep the field names as they are. In "पाठांशाः (Sections)" start each section with a line like `## भाष्यम्`.
+  - type: input
+    id: action
+    attributes:
+      label: "क्रिया (Action: save or delete)"
+      value: "save"
+    validations:
+      required: true
+  - type: input
+    id: category
+    attributes:
+      label: "विभागः (Category id)"
+      description: "For example: pracheenagranthah"
+  - type: input
+    id: grantha
+    attributes:
+      label: "ग्रन्थः (Grantha name)"
+      description: "For example: न्यायसूत्राणि"
+    validations:
+      required: true
+  - type: input
+    id: grantha_id
+    attributes:
+      label: "ग्रन्थसङ्केतः (Grantha id, for an existing grantha)"
+  - type: textarea
+    id: original_path
+    attributes:
+      label: "मूलस्थानम् (Original path, only when correcting an existing part)"
+      description: "One level per line. Leave empty for a new part."
+  - type: textarea
+    id: path
+    attributes:
+      label: "स्थानम् (Path: one level per line)"
+      description: "For example three lines: प्रथमोऽध्यायः, प्रथमाह्निकम्, सूत्रम्–१"
+  - type: textarea
+    id: sections
+    attributes:
+      label: "पाठांशाः (Sections)"
+      description: "Start each section with a line like ## सूत्रम् or ## भाष्यम्, then its text."
+  - type: textarea
+    id: note
+    attributes:
+      label: "टिप्पणी (Note for the editor)"
+      description: "Optional: your source, edition, or anything the editor should know."

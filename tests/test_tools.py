@@ -1,0 +1,251 @@
+"""Tests for the content tools (run: python -m unittest discover -s tests)."""
+import http.client
+import json
+import shutil
+import sys
+import tempfile
+import threading
+import unittest
+from http.server import ThreadingHTTPServer
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+
+import build as B  # noqa: E402
+import content as C  # noqa: E402
+import issue_to_content as I  # noqa: E402
+import serve as S  # noqa: E402
+from translit import deva_to_iast, slugify  # noqa: E402
+
+
+def make_content(tmp):
+    root = Path(tmp) / "content"
+    (root / "granthas" / "prachina").mkdir(parents=True)
+    C.write_json(root / "categories.json", [
+        {"id": "prachina", "name_sa": "प्राचीनग्रन्थाः"},
+        {"id": "navya", "name_sa": "नव्यग्रन्थाः"},
+    ])
+    C.write_json(root / "granthas" / "prachina" / "nyayasutrani.json", {
+        "id": "nyayasutrani", "name_sa": "न्यायसूत्राणि", "category_id": "prachina",
+        "nodes": [
+            {"path": ["अ१", "आ१", "सू१"], "sections": [{"heading": "सूत्रम्", "text": "प्रमाण"}]},
+            {"path": ["अ२", "आ१", "सू१"], "sections": []},
+        ],
+    })
+    return root
+
+
+class TranslitTest(unittest.TestCase):
+    def test_iast(self):
+        self.assertEqual(deva_to_iast("न्यायसूत्राणि"), "nyāyasūtrāṇi")
+        self.assertEqual(deva_to_iast("प्रथमोऽध्यायः"), "prathamo'dhyāyaḥ")
+        self.assertEqual(deva_to_iast("कृष्णः"), "kṛṣṇaḥ")
+
+    def test_slug(self):
+        self.assertEqual(slugify("न्यायसूत्राणि"), "nyayasutrani")
+        self.assertEqual(slugify("तर्कसङ्ग्रहः"), "tarkasangrahah")
+        self.assertEqual(slugify("!!!", "x"), "x")
+
+
+class ContentTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        self.root = make_content(self.tmp)
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp)
+
+    def grantha(self, cat="prachina", gid="nyayasutrani"):
+        return C.read_json(self.root / "granthas" / cat / f"{gid}.json")
+
+    def test_repository_content_is_valid(self):
+        self.assertEqual(C.validate(C.load(ROOT / "content")), [])
+
+    def test_validate_finds_problems(self):
+        g = self.grantha()
+        g["nodes"].append({"path": ["अ१", "आ१", "सू१"], "sections": []})
+        g["category_id"] = "missing"
+        C.write_json(self.root / "granthas" / "prachina" / "nyayasutrani.json", g)
+        errors = C.validate(C.load(self.root))
+        self.assertTrue(any("unknown category_id" in e for e in errors))
+        self.assertTrue(any("appears twice" in e for e in errors))
+
+    def test_new_node_goes_next_to_its_siblings(self):
+        C.apply_change(self.root, {
+            "action": "save", "category_id": "prachina", "grantha_name": "न्यायसूत्राणि",
+            "path": ["अ१", "आ१", "सू२"], "sections": [{"heading": "सूत्रम्", "text": "x"}],
+        })
+        paths = [n["path"] for n in self.grantha()["nodes"]]
+        self.assertEqual(paths[1], ["अ१", "आ१", "सू२"])
+        self.assertEqual(paths[2], ["अ२", "आ१", "सू१"])
+
+    def test_duplicate_path_is_refused(self):
+        with self.assertRaises(C.ContentError):
+            C.apply_change(self.root, {
+                "action": "save", "category_id": "prachina", "grantha_name": "न्यायसूत्राणि",
+                "path": ["अ१", "आ१", "सू१"], "sections": [],
+            })
+
+    def test_edit_replaces_node_and_can_rename_path(self):
+        C.apply_change(self.root, {
+            "action": "save", "category_id": "prachina", "grantha_id": "nyayasutrani",
+            "grantha_name": "न्यायसूत्राणि", "original_path": ["अ१", "आ१", "सू१"],
+            "path": ["अ१", "आ१", "सूत्रम्–१"], "sections": [{"heading": "भाष्यम्", "text": " t "}],
+        })
+        node = self.grantha()["nodes"][0]
+        self.assertEqual(node["path"], ["अ१", "आ१", "सूत्रम्–१"])
+        self.assertEqual(node["sections"], [{"heading": "भाष्यम्", "text": " t"}])
+
+    def test_edit_of_missing_node_is_refused(self):
+        with self.assertRaises(C.ContentError):
+            C.apply_change(self.root, {
+                "action": "save", "category_id": "prachina", "grantha_id": "nyayasutrani",
+                "grantha_name": "न्यायसूत्राणि", "original_path": ["nope"], "path": ["x"], "sections": [],
+            })
+
+    def test_new_grantha_and_category_move(self):
+        msg = C.apply_change(self.root, {
+            "action": "save", "category_id": "navya", "grantha_name": "तर्कसङ्ग्रहः",
+            "path": ["मङ्गलम्"], "sections": [{"heading": "", "text": "निधाय हृदि"}],
+        })
+        self.assertIn("tarkasangrahah", msg)
+        self.assertTrue((self.root / "granthas" / "navya" / "tarkasangrahah.json").exists())
+        C.apply_change(self.root, {
+            "action": "save", "category_id": "prachina", "grantha_id": "tarkasangrahah",
+            "grantha_name": "तर्कसङ्ग्रहः", "original_path": ["मङ्गलम्"], "path": ["मङ्गलम्"], "sections": [],
+        })
+        self.assertFalse((self.root / "granthas" / "navya" / "tarkasangrahah.json").exists())
+        self.assertTrue((self.root / "granthas" / "prachina" / "tarkasangrahah.json").exists())
+        self.assertEqual(C.validate(C.load(self.root)), [])
+
+    def test_delete_node_removes_children(self):
+        C.apply_change(self.root, {"action": "delete_node", "grantha_id": "nyayasutrani", "path": ["अ१"]})
+        self.assertEqual([n["path"] for n in self.grantha()["nodes"]], [["अ२", "आ१", "सू१"]])
+
+    def test_add_category(self):
+        C.apply_change(self.root, {"action": "add_category", "category_name": "लेखाः"})
+        ids = [c["id"] for c in C.read_json(self.root / "categories.json")]
+        self.assertIn("lekhah", ids)
+
+    def test_reads_files_with_byte_order_mark(self):
+        p = self.root / "categories.json"
+        p.write_bytes(b"\xef\xbb\xbf" + p.read_bytes())
+        self.assertEqual(len(C.load(self.root)["categories"]), 2)
+
+
+class BuildTest(unittest.TestCase):
+    def test_build_writes_data(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = make_content(tmp)
+            out = Path(tmp) / "_site"
+            self.assertEqual(B.build(root, ROOT / "site", out, repo="owner/repo"), [])
+            site = json.loads((out / "data" / "site.json").read_text(encoding="utf-8"))
+            self.assertEqual(site["repo"], "owner/repo")
+            cat = json.loads((out / "data" / "catalog.json").read_text(encoding="utf-8"))
+            self.assertEqual(cat["categories"][0]["granthas"][0]["parts"], 2)
+            self.assertTrue((out / "data" / "granthas" / "nyayasutrani.json").exists())
+            self.assertEqual(len(json.loads((out / "data" / "search.json").read_text(encoding="utf-8"))), 2)
+            self.assertTrue((out / "index.html").exists())
+            self.assertTrue((out / ".nojekyll").exists())
+
+
+class IssueTest(unittest.TestCase):
+    BODY = (
+        "### क्रिया (Action: save or delete)\n\nsave\n\n"
+        "### विभागः (Category id)\n\nprachina\n\n"
+        "### ग्रन्थः (Grantha name)\n\nन्यायसूत्राणि\n\n"
+        "### ग्रन्थसङ्केतः (Grantha id, for an existing grantha)\n\nnyayasutrani\n\n"
+        "### मूलस्थानम् (Original path, only when correcting an existing part)\n\n_No response_\n\n"
+        "### स्थानम् (Path: one level per line)\n\nअ१\r\nआ१\r\nसू३\n\n"
+        "### पाठांशाः (Sections)\n\n## सूत्रम्\nपंक्तिः १\nपंक्तिः २\n\n## भाष्यम्\nव्याख्या\n\n"
+        "### टिप्पणी (Note for the editor)\n\n_No response_\n"
+    )
+
+    def test_parse_body(self):
+        f = I.parse_issue_body(self.BODY)
+        self.assertEqual(f["category"], "prachina")
+        self.assertEqual(f["original_path"], "")
+        change = I.change_from_fields(f)
+        self.assertEqual(change["path"], ["अ१", "आ१", "सू३"])
+        self.assertEqual(change["sections"], [
+            {"heading": "सूत्रम्", "text": "पंक्तिः १\nपंक्तिः २"},
+            {"heading": "भाष्यम्", "text": "व्याख्या"},
+        ])
+        self.assertNotIn("original_path", change)
+
+    def test_end_to_end(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = make_content(tmp)
+            event = Path(tmp) / "event.json"
+            event.write_text(json.dumps({"issue": {"number": 7, "body": self.BODY}}), encoding="utf-8")
+            summary = Path(tmp) / "summary.md"
+            self.assertEqual(I.main(["--event", str(event), "--content", str(root), "--summary", str(summary)]), 0)
+            g = C.read_json(root / "granthas" / "prachina" / "nyayasutrani.json")
+            self.assertIn(["अ१", "आ१", "सू३"], [n["path"] for n in g["nodes"]])
+            self.assertIn("Added", summary.read_text(encoding="utf-8"))
+
+    def test_bad_issue_reports_error(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = make_content(tmp)
+            event = Path(tmp) / "event.json"
+            event.write_text(json.dumps({"issue": {"number": 8, "body": "hello"}}), encoding="utf-8")
+            summary = Path(tmp) / "summary.md"
+            self.assertEqual(I.main(["--event", str(event), "--content", str(root), "--summary", str(summary)]), 1)
+            self.assertIn("could not be applied", summary.read_text(encoding="utf-8"))
+
+    def test_labels_match_issue_template(self):
+        template = (ROOT / ".github" / "ISSUE_TEMPLATE" / "contribution.yml").read_text(encoding="utf-8")
+        for key, label in I.FIELDS.items():
+            self.assertIn(f'label: "{label}"', template, key)
+            self.assertIn(f"id: {key}", template, key)
+
+
+class ServeTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        self.root = make_content(self.tmp)
+        handler = S.make_handler(self.root, ROOT / "site", 0)
+        self.httpd = ThreadingHTTPServer(("127.0.0.1", 0), handler)
+        self.port = self.httpd.server_address[1]
+        # Rebuild the handler now that the real port is known.
+        self.httpd.RequestHandlerClass = S.make_handler(self.root, ROOT / "site", self.port)
+        threading.Thread(target=self.httpd.serve_forever, daemon=True).start()
+
+    def tearDown(self):
+        self.httpd.shutdown()
+        self.httpd.server_close()
+        shutil.rmtree(self.tmp)
+
+    def request(self, method, path, body=None, headers=None):
+        conn = http.client.HTTPConnection("127.0.0.1", self.port, timeout=5)
+        conn.request(method, path, body=body, headers=headers or {})
+        res = conn.getresponse()
+        data = res.read()
+        conn.close()
+        return res.status, data
+
+    def test_serves_site_and_data(self):
+        status, data = self.request("GET", "/")
+        self.assertEqual(status, 200)
+        self.assertIn(b"assets/js/app.js", data)
+        status, data = self.request("GET", "/data/site.json")
+        self.assertEqual(json.loads(data)["mode"], "local")
+        status, _ = self.request("GET", "/../content/categories.json")
+        self.assertEqual(status, 404)
+
+    def test_post_needs_header(self):
+        body = json.dumps({"action": "add_category", "category_name": "लेखाः"}).encode()
+        status, _ = self.request("POST", "/api/change", body, {"Content-Type": "text/plain"})
+        self.assertEqual(status, 403)
+        status, _ = self.request("POST", "/api/change", body,
+                                 {"Content-Type": "application/json", "X-Tarkakosha": "1", "Host": "evil.example"})
+        self.assertEqual(status, 403)
+        status, data = self.request("POST", "/api/change", body,
+                                    {"Content-Type": "application/json", "X-Tarkakosha": "1"})
+        self.assertEqual(status, 200, data)
+        self.assertTrue(json.loads(data)["ok"])
+
+
+if __name__ == "__main__":
+    unittest.main()

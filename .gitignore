@@ -1,0 +1,7 @@
+_site/
+__pycache__/
+*.pyc
+*.tmp
+node_modules/
+# The old login file must never come back.
+Data/users.json

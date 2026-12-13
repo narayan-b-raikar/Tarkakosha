@@ -34,9 +34,53 @@ export function buildTree(nodes) {
 }
 
 /** Text for the issue's Sections field: '## name' then the text.
- *  A first part without a name is written as plain text. */
+ *  A first part without a name is written as plain text.
+ *  Other passages a joint commentary also explains follow the name as '@ name' lines. */
 export function sectionsToIssueText(sections) {
-  return sections.map((s, i) => (!s.heading && i === 0 ? s.text : `## ${s.heading}\n${s.text}`).trimEnd()).join('\n\n');
+  return sections.map((s, i) => {
+    const also = (s.also || []).map((a) => `@ ${a}\n`).join('');
+    return (!s.heading && i === 0 ? `${also}${s.text}` : `## ${s.heading}\n${also}${s.text}`).trimEnd();
+  }).join('\n\n');
+}
+
+const pathKey = (p) => JSON.stringify(p);
+
+/** How a joint commentary's place is written in the form: a sibling by its
+ *  name alone, any other place in full with › between the levels. */
+export function alsoLabel(path, ownPath) {
+  const parent = (ownPath || []).slice(0, -1);
+  const sibling = path.length === parent.length + 1 && parent.every((x, i) => x === path[i]);
+  return sibling ? path[path.length - 1] : path.join(' › ');
+}
+
+/** The parts to show for one passage: its own parts, and the joint
+ *  commentaries written in other passages that also explain this one.
+ *  A shared part is placed among the own parts by the grantha's
+ *  section_names order.  Every part gets "members": all the passages it
+ *  explains together (empty when it belongs to this passage alone). */
+export function sectionsForNode(grantha, node) {
+  const key = pathKey(node.path);
+  const out = node.sections.map((s) => ({
+    ...s, from: null, members: s.also?.length ? [node.path, ...s.also] : [],
+  }));
+  const shared = [];
+  for (const other of grantha.nodes) {
+    if (other === node) continue;
+    for (const s of other.sections) {
+      if ((s.also || []).some((a) => pathKey(a) === key)) {
+        shared.push({ ...s, from: other.path, members: [other.path, ...s.also] });
+      }
+    }
+  }
+  if (!shared.length) return out;
+  const order = grantha.section_names || [];
+  const rank = (heading) => { const i = order.indexOf(heading); return i < 0 ? order.length : i; };
+  for (const s of shared) {
+    let at = out.findIndex((x) => rank(x.heading) > rank(s.heading));
+    if (at < 0) at = out.length;
+    out.splice(at, 0, s);
+  }
+  return out;
 }
 
 /** One name per line, blanks and repeats removed. */
@@ -108,7 +152,9 @@ export async function renderEditor(route, site) {
     granthaName: grantha?.name_sa || '',
     levels: original ? [...original.path]
       : (mode === 'child' && route.p ? [...route.p, ''] : structure.levels.map(() => '')),
-    sections: original ? original.sections.map((s) => ({ ...s })) : blankSections(),
+    sections: original
+      ? original.sections.map((s) => ({ ...s, also: (s.also || []).map((a) => alsoLabel(a, original.path)) }))
+      : blankSections(),
     note: '',
   };
   if (!state.levels.length) state.levels = [''];
@@ -234,12 +280,14 @@ export async function renderEditor(route, site) {
     state.sections = [...sectionList.querySelectorAll('.section-editor')].map((box) => ({
       heading: box.querySelector('.sec-heading').value,
       text: box.querySelector('.sec-text').value,
+      also: nameLines(box.querySelector('.sec-also').value),
     }));
   };
   function renderSections(focus = null) {
     sectionList.replaceChildren(...state.sections.map((s, i) => {
       const hid = nextId('sec-h');
       const tid = nextId('sec-t');
+      const aid = nextId('sec-a');
       const n = i + 1;
       const move = (delta) => () => {
         readSections();
@@ -267,10 +315,16 @@ export async function renderEditor(route, site) {
         h('input', { id: hid, type: 'text', class: 'sec-heading', value: s.heading, lang: 'sa' }),
         h('label', { for: tid }, t('ed_text')),
         h('textarea', { id: tid, class: 'sec-text', rows: '8', lang: 'sa', value: s.text }),
+        h('details', { class: 'sec-also-box', open: !!(s.also && s.also.length) },
+          h('summary', {}, t('ed_also')),
+          h('label', { for: aid }, t('ed_also')),
+          h('p', { class: 'hint', id: `${aid}-hint` }, t('ed_also_hint')),
+          h('textarea', { id: aid, class: 'sec-also', rows: '2', lang: 'sa', 'aria-describedby': `${aid}-hint` })),
         h('div', { class: 'row-actions' }, up, down, remove));
     }));
     // textarea "value" must be set as a property to show its text.
     sectionList.querySelectorAll('.sec-text').forEach((ta, i) => { ta.value = state.sections[i].text; });
+    sectionList.querySelectorAll('.sec-also').forEach((ta, i) => { ta.value = (state.sections[i].also || []).join('\n'); });
     if (focus?.add) addSection.focus();
     else if (focus) {
       const box = sectionList.querySelectorAll('.section-editor')[focus.index];
@@ -282,7 +336,7 @@ export async function renderEditor(route, site) {
   }
   function addSectionWith(heading) {
     readSections();
-    state.sections.push({ heading, text: '' });
+    state.sections.push({ heading, text: '', also: [] });
     dirty = true;
     renderSections({ index: state.sections.length - 1, field: heading ? 'text' : 'heading' });
   }
@@ -338,8 +392,12 @@ export async function renderEditor(route, site) {
       granthaName: fix(nameInput.value.trim()),
       path: state.levels.map((x) => fix(x.trim())).filter(Boolean),
       // A part with no text is left out, so unused named parts cost nothing.
-      sections: state.sections.map((s) => ({ heading: fix(s.heading.trim()), text: fix(s.text) }))
-        .filter((s) => s.text.trim()),
+      sections: state.sections.map((s) => {
+        const sec = { heading: fix(s.heading.trim()), text: fix(s.text) };
+        const also = (s.also || []).map((a) => fix(a.trim())).filter(Boolean);
+        if (also.length) sec.also = also;
+        return sec;
+      }).filter((s) => s.text.trim()),
       note: noteInput.value.trim(),
     };
   }

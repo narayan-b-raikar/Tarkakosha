@@ -54,7 +54,7 @@ body:
     id: sections
     attributes:
       label: "पाठांशाः (Sections)"
-      description: "If the passage has several parts, start each part with a line ## and its name, then its text. If it is one undivided text, just write the text."
+      description: "If the passage has several parts, start each part with a line ## and its name, then its text. If it is one undivided text, just write the text. If a commentary explains this passage together with others (for example सूत्रम्–२३ to २५ explained at once), write it once here and, right under its ## line, add one line per other passage starting with @, such as @ सूत्रम्–२४ (a name alone means a passage at the same level; for another place write the levels joined with ›). It is then shown under each of them."
   - type: textarea
     id: note
     attributes:

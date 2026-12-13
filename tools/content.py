@@ -25,6 +25,19 @@ A grantha file looks like this:
 "sections" are the free content fields.  Both ideas come from the original
 Tarkakosha editor and are kept unchanged.
 
+Joint commentary.  A commentator sometimes explains two or more passages
+together (for example "एतानि सूत्राणि व्याख्यातप्रायाणि").  Such a section is
+written once, in the first of those passages, with an optional "also" list
+of the other passages it covers:
+
+    {"heading": "उपस्कारः", "text": "...",
+     "also": [["सप्तमोऽध्यायः", "द्वितीयाह्निकम्", "सूत्रम्–२४"], ...]}
+
+The site then shows that section under every passage in the list, with a
+note that says which passages it explains together.  When a change gives
+"also" as plain names, a name alone means a passage at the same level
+(a sibling) and "a › b › c" means a full path.
+
 Texts are divided in very different ways (only kārikās; adhyāya and sūtra;
 mūla and vyākhyā; prakaraṇa and paricchedha ...), so nothing here assumes a
 particular division.  A grantha may describe its own division with two
@@ -45,6 +58,8 @@ ID_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{0,63}$")
 MAX_LEVELS = 12
 MAX_TEXT = 200_000
 MAX_NAMES = 20
+MAX_ALSO = 50
+PATH_SEP = "›"
 STRUCTURE_KEYS = ("levels", "section_names")
 
 
@@ -125,7 +140,42 @@ def clean_names(names, what="names", limit=MAX_NAMES):
     return out
 
 
-def clean_sections(sections):
+def clean_also(also, node_path=None):
+    """The other passages a joint section covers, as full paths.
+
+    Each item is a full path (a list), or text: a name alone is a sibling of
+    node_path, "a › b › c" is a full path.  The node's own path and repeats
+    are dropped.
+    """
+    if also is None or also == "":
+        return []
+    if isinstance(also, str):
+        also = also.splitlines()
+    if not isinstance(also, list):
+        raise ContentError("also must be a list of places")
+    own = list(node_path or [])
+    out = []
+    for item in also:
+        if isinstance(item, str):
+            item = nfc(item).strip()
+            if not item:
+                continue
+            if PATH_SEP in item:
+                path = clean_path([x for x in item.split(PATH_SEP)])
+            else:
+                if not own:
+                    raise ContentError(f"also: {item!r} needs a full place (levels joined with {PATH_SEP})")
+                path = own[:-1] + [item]
+        else:
+            path = clean_path(item)
+        if path and path != own and path not in out:
+            out.append(path)
+    if len(out) > MAX_ALSO:
+        raise ContentError(f"also has more than {MAX_ALSO} places")
+    return out
+
+
+def clean_sections(sections, node_path=None):
     if not isinstance(sections, list):
         raise ContentError("sections must be a list")
     out = []
@@ -137,7 +187,11 @@ def clean_sections(sections):
         if len(text) > MAX_TEXT:
             raise ContentError("a section is too long")
         if heading or text:
-            out.append({"heading": heading, "text": text})
+            sec = {"heading": heading, "text": text}
+            also = clean_also(s.get("also"), node_path)
+            if also:
+                sec["also"] = also
+            out.append(sec)
     return out
 
 
@@ -189,10 +243,11 @@ def validate(data):
             errors.append(f"{where}: nodes must be a list")
             continue
         seen = set()
+        joint = []
         for i, n in enumerate(nodes):
             try:
                 p = clean_path(n.get("path", []) if isinstance(n, dict) else None)
-                clean_sections(n.get("sections", []))
+                secs = clean_sections(n.get("sections", []), p)
             except (ContentError, AttributeError) as exc:
                 errors.append(f"{where}: node {i + 1}: {exc}")
                 continue
@@ -200,6 +255,13 @@ def validate(data):
             if k in seen:
                 errors.append(f"{where}: node {i + 1}: the path {' › '.join(p) or '(root)'} appears twice")
             seen.add(k)
+            for s in secs:
+                for a in s.get("also", []):
+                    joint.append((i, s["heading"], a))
+        for i, heading, a in joint:
+            if tuple(a) not in seen:
+                errors.append(f"{where}: node {i + 1}: part {heading or '(no name)'} is shared with "
+                              f"{' › '.join(a)}, which does not exist")
     return errors
 
 
@@ -209,11 +271,35 @@ def normalized_grantha(g):
         names = clean_names(g.get(key), key, MAX_LEVELS if key == "levels" else MAX_NAMES)
         if names:
             out[key] = names
-    out["nodes"] = [
-        {"path": clean_path(n.get("path", [])), "sections": clean_sections(n.get("sections", []))}
-        for n in g.get("nodes", [])
-    ]
+    out["nodes"] = []
+    for n in g.get("nodes", []):
+        p = clean_path(n.get("path", []))
+        out["nodes"].append({"path": p, "sections": clean_sections(n.get("sections", []), p)})
     return out
+
+
+def _retarget_also(nodes, old, new):
+    """Point joint sections at a moved passage (new path) or drop it (new None).
+
+    Passages under the old path move with it.
+    """
+    for n in nodes:
+        for s in n.get("sections", []):
+            if not s.get("also"):
+                continue
+            kept = []
+            for a in s["also"]:
+                a = list(a)
+                if a[: len(old)] == old:
+                    if new is None:
+                        continue
+                    a = new + a[len(old):]
+                if a not in kept:
+                    kept.append(a)
+            if kept:
+                s["also"] = kept
+            else:
+                s.pop("also", None)
 
 
 # --------------------------------------------------------------------------
@@ -301,6 +387,7 @@ def apply_change(root, change):
         removed = before - len(g["nodes"])
         if not removed:
             raise ContentError("no part with that path was found")
+        _retarget_also(g["nodes"], target, None)
         write_json(gfile, normalized_grantha(g))
         return f"Deleted {removed} part(s) from {grantha_id}"
 
@@ -314,7 +401,7 @@ def apply_change(root, change):
     if not name:
         raise ContentError("grantha name is required")
     path = clean_path(change.get("path", []))
-    sections = clean_sections(change.get("sections", []))
+    sections = clean_sections(change.get("sections", []), path)
     original = change.get("original_path")
     original = clean_path(original) if original is not None else None
 
@@ -343,12 +430,24 @@ def apply_change(root, change):
         if path != original and path in paths:
             raise ContentError("another part already uses this path")
         nodes[idx] = {"path": path, "sections": sections}
+        if path != original:
+            _retarget_also(nodes, original, path)
         verb = "Updated"
     else:
         if path in paths:
             raise ContentError("a part with this path already exists; edit it instead")
         nodes.insert(insert_position(nodes, path), {"path": path, "sections": sections})
         verb = "Added"
+
+    # A joint section may name passages that are not in the grantha yet:
+    # add them as empty places, so the shared text is shown there now and
+    # their own text can be added later.
+    created = []
+    for s in sections:
+        for a in s.get("also", []):
+            if a not in [clean_path(n.get("path", [])) for n in nodes]:
+                nodes.insert(insert_position(nodes, a), {"path": a, "sections": []})
+                created.append(" › ".join(a))
 
     # The grantha's own division, when the change gives one.  An empty list
     # removes it; a missing key leaves it as it is.
@@ -368,4 +467,5 @@ def apply_change(root, change):
     if old_file and Path(old_file).resolve() != new_file.resolve() and Path(old_file).exists():
         Path(old_file).unlink()
     label = " › ".join(path) or "(root)"
-    return f"{verb} {g['id']}: {label}"
+    extra = f" (also added empty place(s): {'; '.join(created)})" if created else ""
+    return f"{verb} {g['id']}: {label}{extra}"

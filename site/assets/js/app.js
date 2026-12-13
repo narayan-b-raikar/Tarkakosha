@@ -8,7 +8,9 @@ import {
   loadSite, loadCatalog, loadGrantha, findGranthaInfo, search, postChange,
 } from './data.js';
 import { kndaToDeva } from './translit.js';
-import { renderEditor, editorIsDirty, buildTree } from './editor.js';
+import {
+  renderEditor, editorIsDirty, buildTree, sectionsForNode,
+} from './editor.js';
 
 const view = () => document.getElementById('view');
 let firstRender = true;
@@ -291,6 +293,34 @@ function actionsBar(gid, path, isNode, info) {
   return bar;
 }
 
+/** A joint commentary: say which passages it explains together, before its text,
+ *  so a screen reader hears it right after the part's heading. */
+function jointNote(gid, members, current) {
+  const L = contentLang();
+  const items = [];
+  members.forEach((m, i) => {
+    if (i) items.push(', ');
+    const here = JSON.stringify(m) === JSON.stringify(current);
+    items.push(here
+      ? h('span', { lang: L, 'aria-current': 'page' }, pathLabel(m.slice(commonParent(members).length)))
+      : h('a', { href: href.node(gid, m), lang: L }, pathLabel(m.slice(commonParent(members).length))));
+  });
+  return h('p', { class: 'joint-note' }, t('joint_note'), ' ', ...items);
+}
+
+/** The levels all the members share, so the note shows "सूत्रम्–२३, सूत्रम्–२४"
+ *  and not the whole place each time. */
+function commonParent(paths) {
+  const first = paths[0] || [];
+  let n = first.length - 1;
+  for (const p of paths) {
+    let i = 0;
+    while (i < n && i < p.length - 1 && p[i] === first[i]) i += 1;
+    n = i;
+  }
+  return first.slice(0, Math.max(n, 0));
+}
+
 function pagerLink(gid, node, rel, label) {
   if (!node) return h('span');
   return h('a', { href: href.node(gid, node.path), rel, class: `pager-${rel}` },
@@ -331,10 +361,12 @@ async function viewNode(route) {
 
   if (node) {
     const art = h('div', { class: 'sections' });
-    if (!node.sections.length) art.append(h('p', { class: 'muted' }, t('empty_part')));
-    node.sections.forEach((s) => {
-      art.append(h('section', { class: 'text-section' },
+    const parts = sectionsForNode(g, node);
+    if (!parts.length) art.append(h('p', { class: 'muted' }, t('empty_part')));
+    parts.forEach((s) => {
+      art.append(h('section', { class: s.members.length ? 'text-section joint' : 'text-section' },
         s.heading ? h('h2', { lang: L }, tx(s.heading)) : null,
+        s.members.length ? jointNote(g.id, s.members, path) : null,
         ...paragraphs(s.text)));
     });
     body.push(art);

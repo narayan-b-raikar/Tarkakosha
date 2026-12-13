@@ -1,0 +1,24 @@
+{
+  "id": "nyayasootrani",
+  "name_sa": "न्यायसूत्राणि",
+  "category_id": "pracheenagranthah",
+  "nodes": [
+    {
+      "path": [
+        "प्रथमोऽध्यायः",
+        "प्रथमाह्निकम्",
+        "सूत्रम्–१"
+      ],
+      "sections": [
+        {
+          "heading": "सूत्रम्",
+          "text": "प्रमाणप्रमेयसंशयप्रयोजन"
+        },
+        {
+          "heading": "भाष्यम्",
+          "text": ""
+        }
+      ]
+    }
+  ]
+}

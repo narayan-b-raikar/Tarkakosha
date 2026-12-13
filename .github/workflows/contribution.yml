@@ -1,0 +1,83 @@
+# When a maintainer adds the "approved" label to a contribution issue,
+# this applies it to content/, commits it to main and republishes the site.
+name: Apply approved contribution
+
+on:
+  issues:
+    types: [labeled]
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: content-write
+  cancel-in-progress: false
+
+jobs:
+  apply:
+    if: github.event.label.name == 'approved' && contains(github.event.issue.labels.*.name, 'contribution')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check that a maintainer approved it
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SENDER: ${{ github.event.sender.login }}
+        run: |
+          perm=$(gh api "repos/$GITHUB_REPOSITORY/collaborators/$SENDER/permission" --jq .permission)
+          echo "permission of the approver: $perm"
+          case "$perm" in admin|maintain|write) ;; *) echo "Only maintainers can approve."; exit 1;; esac
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Apply the contribution
+        id: apply
+        run: python tools/issue_to_content.py --event "$GITHUB_EVENT_PATH" --summary "$RUNNER_TEMP/summary.md"
+
+      - name: Commit and push
+        env:
+          NUMBER: ${{ github.event.issue.number }}
+        run: |
+          git config user.name "tarkakosha-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add content
+          if git diff --cached --quiet; then
+            echo "Nothing changed." > "$RUNNER_TEMP/summary.md"
+            exit 0
+          fi
+          printf 'Apply contribution #%s\n' "$NUMBER" > "$RUNNER_TEMP/msg.txt"
+          git commit -F "$RUNNER_TEMP/msg.txt"
+          git push
+
+      - name: Thank and close the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.issue.number }}
+        run: |
+          gh issue comment "$NUMBER" --repo "$GITHUB_REPOSITORY" --body-file "$RUNNER_TEMP/summary.md"
+          gh issue close "$NUMBER" --repo "$GITHUB_REPOSITORY"
+
+      - name: Explain what went wrong
+        if: failure() && steps.apply.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.issue.number }}
+        run: |
+          gh issue comment "$NUMBER" --repo "$GITHUB_REPOSITORY" --body-file "$RUNNER_TEMP/summary.md"
+          gh issue edit "$NUMBER" --repo "$GITHUB_REPOSITORY" --remove-label approved
+
+  # Pushes made by this workflow do not start other workflows, so publish here.
+  deploy:
+    needs: apply
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+      issues: write
+    uses: ./.github/workflows/deploy.yml

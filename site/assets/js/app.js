@@ -226,7 +226,8 @@ async function viewHome() {
     body: [
       h('h1', { tabindex: '-1', lang: contentLang() }, t('site_title')),
       h('p', { class: 'subtitle', lang: contentLang() }, t('tagline')),
-      h('p', { class: 'lead' }, t('home_intro')),
+      // The owner's introduction is Sanskrit in every interface language.
+      ...t('home_intro').split('\n').map((para) => h('p', { class: 'intro', lang: contentLang() }, para)),
       h('p', { class: 'muted' }, t('home_help')),
       h('p', {}, h('a', { href: href.contribute(), class: 'btn' }, t('add_part'))),
       h('h2', {}, t('categories')),

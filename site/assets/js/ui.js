@@ -1,6 +1,6 @@
 // Reader settings, interface text and link building.
 import { STRINGS } from './i18n.js';
-import { toScript, langFor } from './translit.js';
+import { toScript, langFor, hasDevanagari } from './translit.js';
 import { fmt } from './util.js';
 
 const KEY = 'tarkakosha.settings';
@@ -48,7 +48,8 @@ export function t(key, vars) {
   const table = STRINGS[settings.lang] || STRINGS.sa;
   const raw = table[key] ?? STRINGS.en[key] ?? key;
   const text = fmt(raw, vars);
-  return settings.lang === 'sa' || key === 'site_title' ? toScript(text, settings.script) : text;
+  // Sanskrit words inside any interface string (examples, names) follow the reader's script.
+  return settings.lang === 'sa' || key === 'site_title' || hasDevanagari(text) ? toScript(text, settings.script) : text;
 }
 
 /** Sanskrit content in the reader's script. */

@@ -14,6 +14,14 @@ An open, accessible reference site for Nyāya texts, articles and technical term
 - ಬಳಕೆದಾರರು ತಮ್ಮ GitHub ಖಾತೆಯಿಂದ ಸೈನ್ ಇನ್ ಆಗಿ, ತಾಣದ “ಕೊಡುಗೆ ನೀಡಿ” ಫಾರ್ಮ್ ಮೂಲಕ ಪಠ್ಯ ಕಳುಹಿಸುತ್ತಾರೆ. ಅದು ಒಂದು GitHub Issue ಆಗಿ ಬರುತ್ತದೆ.
 - ನೀವು (ಮಾಲೀಕರು) ಆ Issue‌ಗೆ `approved` ಎಂಬ ಲೇಬಲ್ ಹಾಕಿದರೆ, ಬದಲಾವಣೆ ತಾನಾಗಿಯೇ `content/` ಗೆ ಸೇರಿ ತಾಣ ನವೀಕರಣಗೊಳ್ಳುತ್ತದೆ. ಒಪ್ಪದಿದ್ದರೆ Issue ಮುಚ್ಚಿ.
 
+### ಗ್ರಂಥದ ವಿಭಾಗಗಳು
+
+ಪ್ರತಿಯೊಂದು ಗ್ರಂಥವೂ ತನ್ನದೇ ರೀತಿಯಲ್ಲಿ ವಿಭಾಗವಾಗಿರುತ್ತದೆ (ಕೇವಲ ಕಾರಿಕೆಗಳು; ಅಧ್ಯಾಯ, ಸೂತ್ರ; ಮೂಲ, ವ್ಯಾಖ್ಯಾನ ಇತ್ಯಾದಿ). ತಾಣ ಯಾವುದೇ ಒಂದು ವಿಭಾಗ ಕ್ರಮವನ್ನು ಊಹಿಸುವುದಿಲ್ಲ.
+
+- “ಸ್ಥಾನ” ಎಂದರೆ ಪಠ್ಯ ಗ್ರಂಥದಲ್ಲಿ ಎಲ್ಲಿದೆ ಎಂಬುದು, ಗ್ರಂಥದ ತನ್ನದೇ ಹಂತಗಳಲ್ಲಿ. ಎಷ್ಟು ಹಂತಗಳಾದರೂ ಸರಿ, ಒಂದೇ ಹಂತವೂ ಸಾಕು.
+- “ಭಾಗ” ಎಂದರೆ ಒಂದು ಪಠ್ಯದೊಳಗಿನ ಬೇರೆ ಬೇರೆ ಅಂಶಗಳು (ಉದಾ: ಮೂಲ, ವ್ಯಾಖ್ಯಾನ). ಪಠ್ಯ ವಿಭಾಗವಾಗಿಲ್ಲದಿದ್ದರೆ ಹೆಸರಿಲ್ಲದ ಒಂದು ಭಾಗ ಸಾಕು.
+- ಒಂದು ಗ್ರಂಥದ ವಿಭಾಗ ಕ್ರಮವನ್ನು ಫಾರ್ಮ್‌ನ “ಗ್ರಂಥದ ವಿಭಾಗ ಕ್ರಮ” ಭಾಗದಲ್ಲಿ ಒಮ್ಮೆ ಬರೆದರೆ (ಹಂತಗಳ ಹೆಸರುಗಳು, ಭಾಗಗಳ ಹೆಸರುಗಳು), ಆ ಗ್ರಂಥಕ್ಕೆ ಪಠ್ಯ ಸೇರಿಸುವಾಗ ಫಾರ್ಮ್ ಅದೇ ಹೆಸರುಗಳನ್ನು ತೋರಿಸುತ್ತದೆ.
+
 ### ಗಿಟ್‌ಹಬ್‌ನಿಂದಲೇ ಲೈವ್ ಮಾಡುವುದು (ಒಮ್ಮೆ ಮಾತ್ರ)
 
 1. ಈ ರೆಪೊದ **Settings → Pages** ತೆರೆಯಿರಿ.
@@ -38,6 +46,14 @@ An open, accessible reference site for Nyāya texts, articles and technical term
 - Every change on `main` makes GitHub Actions build the site and publish it on GitHub Pages.
 - Readers sign in with their GitHub account and use the site's “Contribute” form. Their text arrives as a GitHub Issue.
 - When you (the owner, or anyone with write access) add the label `approved` to that issue, the change is written into `content/`, committed and published automatically. To reject it, close the issue.
+
+### How a text is divided
+
+Every text is divided in its own way (only kārikās; adhyāya and sūtra; mūla and vyākhyā; …). Nothing in the site assumes one division.
+
+- The **place** (`path`) says where a passage is, using the text's own levels. Any number of levels; one is enough.
+- The **parts** (`sections`) are the pieces of one passage, such as root text and commentary. An undivided passage is one part without a name.
+- A grantha may describe its own division with two optional lists, `levels` and `section_names`. The form shows these names as level labels and as buttons for adding parts, and fills a new passage with those parts. Contributors can set them in the form's “How this text is divided” box.
 
 ### Going live from GitHub (once)
 
@@ -73,6 +89,8 @@ An open, accessible reference site for Nyāya texts, articles and technical term
   "name_sa": "न्यायसूत्राणि",
   "category_id": "pracheenagranthah",
   "description_sa": "",
+  "levels": ["अध्यायः", "आह्निकम्", "सूत्रम्"],
+  "section_names": ["सूत्रम्", "भाष्यम्"],
   "nodes": [
     {
       "path": ["प्रथमोऽध्यायः", "प्रथमाह्निकम्", "सूत्रम्–१"],
@@ -85,7 +103,7 @@ An open, accessible reference site for Nyāya texts, articles and technical term
 }
 ```
 
-`path` is the place of the passage in the book (chapter, part, sutra…). A blank line inside `text` starts a new paragraph. `description_sa` is optional.
+`path` is the place of the passage in the book, using the book's own levels. A blank line inside `text` starts a new paragraph. `description_sa`, `levels` and `section_names` are optional.
 
 ### Accessibility
 

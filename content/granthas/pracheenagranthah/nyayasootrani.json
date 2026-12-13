@@ -2,6 +2,15 @@
   "id": "nyayasootrani",
   "name_sa": "न्यायसूत्राणि",
   "category_id": "pracheenagranthah",
+  "levels": [
+    "अध्यायः",
+    "आह्निकम्",
+    "सूत्रम्"
+  ],
+  "section_names": [
+    "सूत्रम्",
+    "भाष्यम्"
+  ],
   "nodes": [
     {
       "path": [

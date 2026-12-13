@@ -13,6 +13,8 @@ A grantha file looks like this:
       "name_sa": "न्यायसूत्राणि",
       "category_id": "pracheenagranthah",
       "description_sa": "",                  (optional)
+      "levels": ["अध्यायः", "आह्निकम्", "सूत्रम्"],   (optional)
+      "section_names": ["सूत्रम्", "भाष्यम्"],      (optional)
       "nodes": [
         {"path": ["प्रथमोऽध्यायः", "प्रथमाह्निकम्", "सूत्रम्–१"],
          "sections": [{"heading": "सूत्रम्", "text": "..."}]}
@@ -22,6 +24,14 @@ A grantha file looks like this:
 "path" is the free hierarchy (any number of levels, any names) and
 "sections" are the free content fields.  Both ideas come from the original
 Tarkakosha editor and are kept unchanged.
+
+Texts are divided in very different ways (only kārikās; adhyāya and sūtra;
+mūla and vyākhyā; prakaraṇa and paricchedha ...), so nothing here assumes a
+particular division.  A grantha may describe its own division with two
+optional lists, which the editor shows as guidance:
+
+    "levels"         names of the levels of "path", from the top down
+    "section_names"  names of the parts that each passage usually has, in order
 """
 import json
 import os
@@ -34,6 +44,8 @@ from translit import slugify
 ID_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{0,63}$")
 MAX_LEVELS = 12
 MAX_TEXT = 200_000
+MAX_NAMES = 20
+STRUCTURE_KEYS = ("levels", "section_names")
 
 
 class ContentError(ValueError):
@@ -93,6 +105,26 @@ def clean_path(path):
     return out
 
 
+def clean_names(names, what="names", limit=MAX_NAMES):
+    """A list of short names (one per line when given as text), blanks and repeats removed."""
+    if names is None:
+        return []
+    if isinstance(names, str):
+        names = names.splitlines()
+    if not isinstance(names, list) or not all(isinstance(n, str) for n in names):
+        raise ContentError(f"{what} must be a list of names")
+    out = []
+    for n in names:
+        n = nfc(n).strip()
+        if n and n not in out:
+            if len(n) > 200:
+                raise ContentError(f"a name in {what} is too long")
+            out.append(n)
+    if len(out) > limit:
+        raise ContentError(f"{what} has more than {limit} names")
+    return out
+
+
 def clean_sections(sections):
     if not isinstance(sections, list):
         raise ContentError("sections must be a list")
@@ -147,6 +179,11 @@ def validate(data):
             errors.append(f"{where}: file must be in folder granthas/{cid}/")
         if not nfc(g.get("name_sa", "")).strip():
             errors.append(f"{where}: name_sa is empty")
+        for key in STRUCTURE_KEYS:
+            try:
+                clean_names(g.get(key), key, MAX_LEVELS if key == "levels" else MAX_NAMES)
+            except ContentError as exc:
+                errors.append(f"{where}: {exc}")
         nodes = g.get("nodes")
         if not isinstance(nodes, list):
             errors.append(f"{where}: nodes must be a list")
@@ -167,7 +204,11 @@ def validate(data):
 
 
 def normalized_grantha(g):
-    out = {k: v for k, v in g.items() if k != "nodes"}
+    out = {k: v for k, v in g.items() if k != "nodes" and k not in STRUCTURE_KEYS}
+    for key in STRUCTURE_KEYS:
+        names = clean_names(g.get(key), key, MAX_LEVELS if key == "levels" else MAX_NAMES)
+        if names:
+            out[key] = names
     out["nodes"] = [
         {"path": clean_path(n.get("path", [])), "sections": clean_sections(n.get("sections", []))}
         for n in g.get("nodes", [])
@@ -195,7 +236,7 @@ def _common_prefix(a, b):
 def insert_position(nodes, path):
     """Index after the last node that shares the longest path prefix.
 
-    This keeps a new sutra next to its siblings instead of at the very end.
+    This keeps a new passage next to its siblings instead of at the very end.
     """
     best, best_len = len(nodes), -1
     for i, n in enumerate(nodes):
@@ -308,6 +349,16 @@ def apply_change(root, change):
             raise ContentError("a part with this path already exists; edit it instead")
         nodes.insert(insert_position(nodes, path), {"path": path, "sections": sections})
         verb = "Added"
+
+    # The grantha's own division, when the change gives one.  An empty list
+    # removes it; a missing key leaves it as it is.
+    for key in STRUCTURE_KEYS:
+        if change.get(key) is not None:
+            names = clean_names(change[key], key, MAX_LEVELS if key == "levels" else MAX_NAMES)
+            if names:
+                g[key] = names
+            else:
+                g.pop(key, None)
 
     g["name_sa"] = name
     old_file = gfile

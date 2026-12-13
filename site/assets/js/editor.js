@@ -1,7 +1,10 @@
 // The form for adding or correcting a part of a grantha.
 // Static site: the form opens a pre-filled GitHub issue (sign-in = GitHub account).
 // Local editing (tools/serve.py): the form saves straight into content/.
-import { QUICK_HEADINGS } from './i18n.js';
+//
+// Texts are divided in many ways (only kārikās; adhyāya and sūtra; mūla and
+// vyākhyā ...).  Nothing here assumes one division: a grantha may describe its
+// own ("levels" and "section_names"), and the form follows that description.
 import { h, announce } from './util.js';
 import { t, tx, contentLang, href } from './ui.js';
 import { loadCatalog, loadGrantha, postChange } from './data.js';
@@ -30,9 +33,37 @@ export function buildTree(nodes) {
   return root;
 }
 
-/** Text for the issue's Sections field: '## heading' then the text. */
+/** Text for the issue's Sections field: '## name' then the text.
+ *  A first part without a name is written as plain text. */
 export function sectionsToIssueText(sections) {
-  return sections.map((s) => `## ${s.heading}\n${s.text}`.trimEnd()).join('\n\n');
+  return sections.map((s, i) => (!s.heading && i === 0 ? s.text : `## ${s.heading}\n${s.text}`).trimEnd()).join('\n\n');
+}
+
+/** One name per line, blanks and repeats removed. */
+export function nameLines(text) {
+  const out = [];
+  for (const line of (text || '').split('\n')) {
+    const name = line.trim();
+    if (name && !out.includes(name)) out.push(name);
+  }
+  return out;
+}
+
+/** Part names used in a grantha, in the order they first appear. */
+export function usedHeadings(grantha, limit = 8) {
+  const out = [];
+  for (const node of grantha?.nodes || []) {
+    for (const s of node.sections) {
+      if (s.heading && !out.includes(s.heading)) out.push(s.heading);
+      if (out.length >= limit) return out;
+    }
+  }
+  return out;
+}
+
+/** The names to offer for parts: the grantha's own list, else the names it already uses. */
+export function partNames(structure, grantha) {
+  return structure.section_names.length ? structure.section_names : usedHeadings(grantha);
 }
 
 export function issueUrl(site, fields) {
@@ -40,6 +71,8 @@ export function issueUrl(site, fields) {
   for (const [k, v] of Object.entries(fields)) if (v) params.set(k, v);
   return `https://github.com/${site.repo}/issues/new?${params}`;
 }
+
+const same = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
 
 let uid = 0;
 const nextId = (p) => `${p}-${++uid}`;
@@ -64,11 +97,18 @@ export async function renderEditor(route, site) {
   body.push(h('p', { class: 'note' }, local ? t('ed_intro_local') : t('ed_intro_static')));
 
   // ---------------- state ----------------
+  const structureOf = (g) => ({ levels: [...(g?.levels || [])], section_names: [...(g?.section_names || [])] });
+  let known = structureOf(grantha);          // the division saved for this grantha
+  const structure = structureOf(grantha);    // the division shown in the form
+  const blankSections = () => (structure.section_names.length
+    ? structure.section_names.map((heading) => ({ heading, text: '' }))
+    : [{ heading: '', text: '' }]);
   const state = {
     categoryId: grantha?.category_id || catalog.categories[0]?.id || '',
     granthaName: grantha?.name_sa || '',
-    levels: original ? [...original.path] : (mode === 'child' && route.p ? [...route.p, ''] : ['']),
-    sections: original ? original.sections.map((s) => ({ ...s })) : [],
+    levels: original ? [...original.path]
+      : (mode === 'child' && route.p ? [...route.p, ''] : structure.levels.map(() => '')),
+    sections: original ? original.sections.map((s) => ({ ...s })) : blankSections(),
     note: '',
   };
   if (!state.levels.length) state.levels = [''];
@@ -85,9 +125,30 @@ export async function renderEditor(route, site) {
     id: 'ed-grantha', type: 'text', list: 'ed-grantha-list', value: state.granthaName,
     lang: 'sa', 'aria-describedby': 'ed-grantha-hint', autocomplete: 'off',
   });
-  nameInput.addEventListener('change', () => {
+  nameInput.addEventListener('change', async () => {
     const match = allGranthas.find((g) => g.name_sa === nameInput.value.trim());
-    if (match) catSelect.value = match.category_id;
+    if (!match) return;
+    catSelect.value = match.category_id;
+    // Follow the division of the grantha that was picked.
+    const picked = await loadGrantha(match.id).catch(() => null);
+    if (!picked) return;
+    grantha = picked;
+    known = structureOf(picked);
+    if (!structureTouched) {
+      Object.assign(structure, structureOf(picked));
+      levelNames.value = structure.levels.join('\n');
+      sectionNames.value = structure.section_names.join('\n');
+      structureBox.open = !structure.levels.length && !structure.section_names.length;
+    }
+    readLevels();
+    readSections();
+    if (mode === 'new' && state.levels.every((x) => !x.trim()) && structure.levels.length) {
+      state.levels = structure.levels.map(() => '');
+    }
+    if (!original && state.sections.every((x) => !x.text.trim())) state.sections = blankSections();
+    renderLevels();
+    renderSections();
+    renderQuick();
   });
   const granthaSet = h('fieldset', {},
     h('legend', {}, t('ed_grantha')),
@@ -96,6 +157,43 @@ export async function renderEditor(route, site) {
     h('p', { class: 'hint', id: 'ed-grantha-hint' }, t('ed_grantha_hint')),
     nameInput,
     h('datalist', { id: 'ed-grantha-list' }, allGranthas.map((g) => h('option', { value: g.name_sa }))));
+
+  // ---------------- the grantha's own division ----------------
+  let structureTouched = false;
+  const levelNames = h('textarea', { id: 'ed-level-names', rows: '3', lang: 'sa', 'aria-describedby': 'ed-level-names-hint' });
+  const sectionNames = h('textarea', { id: 'ed-section-names', rows: '3', lang: 'sa', 'aria-describedby': 'ed-section-names-hint' });
+  levelNames.value = structure.levels.join('\n');
+  sectionNames.value = structure.section_names.join('\n');
+  const readStructure = () => {
+    structure.levels = nameLines(levelNames.value);
+    structure.section_names = nameLines(sectionNames.value);
+  };
+  const onStructureInput = () => {
+    structureTouched = true;
+    readStructure();
+    readLevels();
+    // Empty level fields follow the number of level names just given.
+    if (!original && state.levels.every((x) => !x.trim()) && structure.levels.length) {
+      state.levels = mode === 'child' && route.p ? state.levels : structure.levels.map(() => '');
+    }
+    readSections();
+    if (!original && state.sections.every((x) => !x.text.trim())) state.sections = blankSections();
+    renderLevels();
+    renderSections();
+    renderQuick();
+  };
+  levelNames.addEventListener('change', onStructureInput);
+  sectionNames.addEventListener('change', onStructureInput);
+  const structureBox = h('details', { class: 'structure' },
+    h('summary', {}, t('ed_structure')),
+    h('p', { class: 'hint' }, t('ed_structure_hint')),
+    h('label', { for: 'ed-level-names' }, t('ed_levels_names')),
+    h('p', { class: 'hint', id: 'ed-level-names-hint' }, t('ed_levels_names_hint')),
+    levelNames,
+    h('label', { for: 'ed-section-names' }, t('ed_section_names')),
+    h('p', { class: 'hint', id: 'ed-section-names-hint' }, t('ed_section_names_hint')),
+    sectionNames);
+  structureBox.open = !structure.levels.length && !structure.section_names.length;
 
   // ---------------- levels ----------------
   const levelList = h('ol', { class: 'level-list' });
@@ -112,7 +210,9 @@ export async function renderEditor(route, site) {
         dirty = true;
         renderLevels(Math.min(i, state.levels.length - 1));
       });
-      return h('li', { class: 'level-row' }, h('label', { for: id }, t('ed_level', { n: i + 1 })), input, remove);
+      const kind = structure.levels[i];
+      const label = kind ? t('ed_level_named', { n: i + 1, name: tx(kind) }) : t('ed_level', { n: i + 1 });
+      return h('li', { class: 'level-row' }, h('label', { for: id }, label), input, remove);
     }));
     if (focusIndex >= 0) levelList.querySelectorAll('input')[focusIndex]?.focus();
   }
@@ -188,14 +288,20 @@ export async function renderEditor(route, site) {
   }
   const addSection = h('button', { type: 'button', class: 'btn btn-quiet' }, t('ed_add_section'));
   addSection.addEventListener('click', () => addSectionWith(''));
-  const quick = h('div', { class: 'quick-add', role: 'group', 'aria-label': t('ed_quick_add') },
-    h('span', { 'aria-hidden': 'true' }, `${t('ed_quick_add')}: `),
-    QUICK_HEADINGS.map((name) => {
-      const b = h('button', { type: 'button', class: 'btn btn-quiet btn-small', 'aria-label': t('ed_add_named', { name: tx(name) }) },
-        h('span', { lang: contentLang() }, tx(name)));
-      b.addEventListener('click', () => addSectionWith(name));
-      return b;
-    }));
+  // Buttons for the part names of this grantha only; none when it has none.
+  const quick = h('div', { class: 'quick-add', role: 'group', 'aria-label': t('ed_quick_add') });
+  function renderQuick() {
+    const names = partNames(structure, grantha);
+    quick.hidden = !names.length;
+    quick.replaceChildren(
+      h('span', { 'aria-hidden': 'true' }, `${t('ed_quick_add')}: `),
+      ...names.map((name) => {
+        const b = h('button', { type: 'button', class: 'btn btn-quiet btn-small', 'aria-label': t('ed_add_named', { name: tx(name) }) },
+          h('span', { lang: contentLang() }, tx(name)));
+        b.addEventListener('click', () => addSectionWith(name));
+        return b;
+      }));
+  }
   const sectionSet = h('fieldset', { 'aria-describedby': 'ed-sections-hint' },
     h('legend', {}, t('ed_sections')),
     h('p', { class: 'hint', id: 'ed-sections-hint' }, t('ed_sections_hint')),
@@ -216,20 +322,24 @@ export async function renderEditor(route, site) {
   cancel.addEventListener('click', () => { dirty = false; });
 
   const form = h('form', { class: 'editor', novalidate: true },
-    errorBox, granthaSet, pathSet, sectionSet, extras,
+    errorBox, granthaSet, structureBox, pathSet, sectionSet, extras,
     h('div', { class: 'row-actions submit-row' }, submit, cancel));
   form.addEventListener('input', () => { dirty = true; });
 
   function collect() {
     readLevels();
     readSections();
+    readStructure();
     const fix = (s) => (convert.checked && hasKannada(s) ? kndaToDeva(s) : s);
     return {
+      levelNames: structure.levels.map(fix),
+      sectionNames: structure.section_names.map(fix),
       categoryId: catSelect.value,
       granthaName: fix(nameInput.value.trim()),
       path: state.levels.map((x) => fix(x.trim())).filter(Boolean),
+      // A part with no text is left out, so unused named parts cost nothing.
       sections: state.sections.map((s) => ({ heading: fix(s.heading.trim()), text: fix(s.text) }))
-        .filter((s) => s.heading || s.text.trim()),
+        .filter((s) => s.text.trim()),
       note: noteInput.value.trim(),
     };
   }
@@ -265,7 +375,8 @@ export async function renderEditor(route, site) {
       try {
         const msg = await postChange({
           action: 'save', category_id: v.categoryId, grantha_id: granthaId, grantha_name: v.granthaName,
-          path: v.path, sections: v.sections, ...(mode === 'edit' && original ? { original_path: original.path } : {}),
+          path: v.path, sections: v.sections, levels: v.levelNames, section_names: v.sectionNames,
+          ...(mode === 'edit' && original ? { original_path: original.path } : {}),
         });
         dirty = false;
         announce(t('saved', { msg }));
@@ -290,6 +401,9 @@ export async function renderEditor(route, site) {
       grantha_id: granthaId,
       original_path: mode === 'edit' && original ? original.path.join('\n') : '',
       path: v.path.join('\n'),
+      // Only a changed division is sent, so the editor sees what is new.
+      levels: same(v.levelNames, known.levels) ? '' : v.levelNames.join('\n'),
+      section_names: same(v.sectionNames, known.section_names) ? '' : v.sectionNames.join('\n'),
       sections: sectionsText,
       note: v.note,
     };
@@ -314,6 +428,7 @@ export async function renderEditor(route, site) {
 
   renderLevels();
   renderSections();
+  renderQuick();
   body.push(result, form);
 
   if (local) body.push(categoryForm());

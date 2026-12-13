@@ -212,3 +212,9 @@ input[aria-invalid="true"], textarea[aria-invalid="true"] { border: 2px solid va
   .layout { display: block; padding: 0; }
   #view { border: 0; padding: 0; }
 }
+
+/* The grantha's own division (optional part of the editor). */
+.editor details.structure { border: 1px solid var(--border); border-radius: var(--radius); padding: 0.75rem 1rem; margin: 0 0 1.25rem; }
+.editor details.structure > summary { font-weight: 700; cursor: pointer; }
+.editor details.structure textarea { width: 100%; }
+.quick-add[hidden] { display: none; }

@@ -1,7 +1,7 @@
 // The editor's helpers that do not need a browser.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildTree, sectionsToIssueText, issueUrl } from '../../site/assets/js/editor.js';
+import { buildTree, sectionsToIssueText, issueUrl, nameLines, partNames } from '../../site/assets/js/editor.js';
 import { parseRoute, href } from '../../site/assets/js/ui.js';
 
 test('tree keeps document order and nests levels', () => {
@@ -24,6 +24,19 @@ test('sections become the format tools/issue_to_content.py reads', () => {
     { heading: 'भाष्यम्', text: 'व्याख्या' },
   ]);
   assert.equal(text, '## सूत्रम्\nपंक्तिः १\nपंक्तिः २\n\n## भाष्यम्\nव्याख्या');
+});
+
+test('a passage without part names is sent as plain text', () => {
+  assert.equal(sectionsToIssueText([{ heading: '', text: 'मूलपाठः' }]), 'मूलपाठः');
+  assert.equal(sectionsToIssueText([{ heading: '', text: 'अ' }, { heading: '', text: 'ब' }]), 'अ\n\n## \nब');
+});
+
+test('part names come from the grantha, never from a fixed list', () => {
+  assert.deepEqual(nameLines(' मूलम्\n\nव्याख्या\nमूलम्'), ['मूलम्', 'व्याख्या']);
+  const g = { nodes: [{ sections: [{ heading: 'कारिका', text: 'x' }, { heading: '', text: 'y' }] }, { sections: [{ heading: 'वृत्तिः', text: 'z' }] }] };
+  assert.deepEqual(partNames({ section_names: [] }, g), ['कारिका', 'वृत्तिः']);
+  assert.deepEqual(partNames({ section_names: ['मूलम्'] }, g), ['मूलम्']);
+  assert.deepEqual(partNames({ section_names: [] }, null), []);
 });
 
 test('issue link fills the form fields', () => {

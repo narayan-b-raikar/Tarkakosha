@@ -309,6 +309,12 @@ async function viewNode(route) {
   const heading = path.length ? nodeTitle(path) : tx(g.name_sa);
   const body = [breadcrumb(crumbs), h('h1', { tabindex: '-1', lang: L }, heading)];
   if (!path.length && g.description_sa) body.push(...paragraphs(g.description_sa));
+  if (!path.length && g.levels?.length) {
+    body.push(h('p', { class: 'muted structure-line' }, t('structure_levels', { names: g.levels.map(tx).join(' › ') })));
+  }
+  if (!path.length && g.section_names?.length) {
+    body.push(h('p', { class: 'muted structure-line' }, t('structure_parts', { names: g.section_names.map(tx).join(', ') })));
+  }
 
   if (node) {
     const art = h('div', { class: 'sections' });

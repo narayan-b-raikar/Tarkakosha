@@ -814,7 +814,7 @@ async function viewKosha(route) {
   if (route.q.trim()) {
     const groups = await koshaSearch(kndaToDeva(route.q), KOSHA_CATEGORY);
     const total = groups.reduce((n, g) => n + g.head.length + g.body.length, 0);
-    body.push(h('p', { role: 'status' }, total ? t('search_count', { n: total }) : t('search_none')));
+    body.push(h('p', { role: 'status' }, total ? t('kosha_count', { n: total }) : t('search_none')));
     const LIMIT = 100;
     groups.forEach((group, i) => {
       const info = findGranthaInfo(group.id);
@@ -824,7 +824,7 @@ async function viewKosha(route) {
         h('h2', { id, lang: L }, tx(info?.name_sa || group.id)));
       if (!rows.length) section.append(h('p', { class: 'muted' }, t('kosha_none_here')));
       else {
-        let note = t('kosha_split', { n: group.head.length, m: group.body.length });
+        let note = t('search_count', { n: rows.length });
         if (rows.length > LIMIT) note += ` ${t('search_more', { n: LIMIT })}`;
         section.append(h('p', {}, note));
         section.append(h('ol', { class: 'results' }, rows.slice(0, LIMIT).map((row) => h('li', {},

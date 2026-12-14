@@ -12,6 +12,8 @@ A grantha file looks like this:
       "id": "nyayasootrani",
       "name_sa": "न्यायसूत्राणि",
       "category_id": "pracheenagranthah",
+      "work_sa": "",                         (optional) the main work, if this is
+                                             one edition or commentary of it
       "description_sa": "",                  (optional) what the text is
       "source_sa": "",                       (optional) source and licence, shown at the end
       "levels": ["अध्यायः", "आह्निकम्", "सूत्रम्"],   (optional)
@@ -297,7 +299,7 @@ def validate(data):
             errors.append(f"{where}: file must be in folder granthas/{cid}/")
         if not nfc(g.get("name_sa", "")).strip():
             errors.append(f"{where}: name_sa is empty")
-        for key in ("description_sa", "source_sa"):
+        for key in ("work_sa", "description_sa", "source_sa"):
             if key in g and not isinstance(g[key], str):
                 errors.append(f"{where}: {key} must be text")
         for key in STRUCTURE_KEYS:

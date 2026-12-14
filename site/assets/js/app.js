@@ -13,6 +13,7 @@ import {
 } from './editor.js';
 import { renderFix, passageToken, fixableParts } from './fix.js';
 import { viewHelp } from './help.js';
+import { homeBody, homeTitle, workList, editionsOf } from './home.js';
 
 const view = () => document.getElementById('view');
 let firstRender = true;
@@ -212,34 +213,7 @@ function copyLinkButton() {
 
 async function viewHome() {
   const catalog = await loadCatalog();
-  const cats = h('ul', { class: 'card-list' });
-  for (const c of catalog.categories) {
-    cats.append(h('li', { class: 'card' },
-      h('h3', {}, h('a', { href: href.category(c.id), lang: contentLang() }, tx(c.name_sa))),
-      c.granthas.length ? h('ul', { class: 'plain' }, c.granthas.map((g) => h('li', {},
-        h('a', { href: href.grantha(g.id), lang: contentLang() }, tx(g.name_sa))))) : null));
-  }
-  return {
-    title: `${t('site_title')} – ${t('tagline')}`,
-    body: [
-      h('h1', { tabindex: '-1', lang: contentLang() }, t('site_title')),
-      h('p', { class: 'subtitle', lang: contentLang() }, t('tagline')),
-      // The owner's introduction is Sanskrit in every interface language.
-      ...t('home_intro').split('\n').map((para) => h('p', { class: 'intro', lang: contentLang() }, para)),
-      (() => {
-        // The owner's note on contributing: a lead sentence, then numbered steps.
-        const [lead, ...steps] = t('home_steps').split('\n');
-        return h('div', { class: 'how-to', lang: contentLang() },
-          h('p', { class: 'intro' }, lead),
-          h('ol', {}, steps.map((s) => h('li', {}, s))));
-      })(),
-      h('p', { class: 'muted' }, t('home_help')),
-      h('p', {}, h('a', { href: href.contribute(), class: 'btn' }, t('add_part')), ' ',
-        h('a', { href: href.help() }, t('fx_guide_link'))),
-      h('h2', {}, t('categories')),
-      cats,
-    ],
-  };
+  return { title: homeTitle(), body: homeBody(catalog) };
 }
 
 async function viewCategory(route) {
@@ -251,10 +225,23 @@ async function viewCategory(route) {
     body: [
       breadcrumb([{ href: href.home(), label: t('home') }, { label: tx(cat.name_sa), lang: contentLang() }]),
       h('h1', { tabindex: '-1', lang: contentLang() }, tx(cat.name_sa)),
-      cat.granthas.length
-        ? h('ul', { class: 'plain big-links' }, cat.granthas.map((g) => h('li', {},
-          h('a', { href: href.grantha(g.id), lang: contentLang() }, tx(g.name_sa)))))
-        : h('p', {}, t('no_granthas')),
+      cat.granthas.length ? workList(cat.granthas, 'plain big-links') : h('p', {}, t('no_granthas')),
+    ],
+  };
+}
+
+/** One work with all its texts: the main text and its commentaries. */
+async function viewWork(route) {
+  const catalog = await loadCatalog();
+  const items = editionsOf(catalog, route.id);
+  if (!items.length) return viewNotFound();
+  return {
+    title: `${tx(route.id)} – ${t('site_title')}`,
+    body: [
+      breadcrumb([{ href: href.home(), label: t('home') }, { label: tx(route.id), lang: contentLang() }]),
+      h('h1', { tabindex: '-1', lang: contentLang() }, tx(route.id)),
+      h('ul', { class: 'plain big-links' }, items.map((g) => h('li', {},
+        h('a', { href: href.grantha(g.id), lang: contentLang() }, tx(g.name_sa))))),
     ],
   };
 }
@@ -621,6 +608,7 @@ async function route({ keepFocus = false } = {}) {
     switch (r.name) {
       case 'home': result = await viewHome(); break;
       case 'category': result = await viewCategory(r); break;
+      case 'work': result = await viewWork(r); break;
       case 'node': result = await viewNode(r); break;
       case 'search': result = await viewSearch(r); break;
       case 'contribute': result = await renderEditor(r, site); break;

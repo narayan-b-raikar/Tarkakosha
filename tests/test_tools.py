@@ -67,11 +67,13 @@ class ContentTest(unittest.TestCase):
         g["nodes"].append({"path": ["अ१", "आ१", "सू१"], "sections": []})
         g["category_id"] = "missing"
         g["source_sa"] = ["not", "text"]
+        g["work_sa"] = 5
         C.write_json(self.root / "granthas" / "prachina" / "nyayasutrani.json", g)
         errors = C.validate(C.load(self.root))
         self.assertTrue(any("unknown category_id" in e for e in errors))
         self.assertTrue(any("appears twice" in e for e in errors))
         self.assertTrue(any("source_sa must be text" in e for e in errors))
+        self.assertTrue(any("work_sa must be text" in e for e in errors))
 
     def test_new_node_goes_next_to_its_siblings(self):
         C.apply_change(self.root, {

@@ -244,3 +244,10 @@ input[aria-invalid="true"], textarea[aria-invalid="true"] { border: 2px solid va
 .editor details.structure > summary { font-weight: 700; cursor: pointer; }
 .editor details.structure textarea { width: 100%; }
 .quick-add[hidden] { display: none; }
+
+/* Home page, from the owner's sketch. */
+.motto { font-size: 1.15rem; font-style: italic; margin: 0.25rem 0 0.75rem; }
+.motto cite { font-size: 0.9em; font-style: normal; color: var(--muted); }
+.mangala { text-align: center; font-size: 1.2rem; line-height: 1.9; margin: 1.25rem 0; }
+.welcome { font-weight: 600; }
+#home-search { min-width: min(100%, 22rem); }

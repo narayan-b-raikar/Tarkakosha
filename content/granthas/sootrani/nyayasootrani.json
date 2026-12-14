@@ -1,7 +1,7 @@
 {
   "id": "nyayasootrani",
   "name_sa": "न्यायसूत्राणि",
-  "category_id": "pracheenagranthah",
+  "category_id": "sootrani",
   "description_sa": "महर्षिगौतमप्रणीतानि न्यायसूत्राणि।",
   "levels": [
     "अध्यायः",
@@ -12,6 +12,8 @@
     "सूत्रम्",
     "विषयः"
   ],
+  "page_level": 2,
+  "hidden_sections": ["विषयः"],
   "nodes": [
     {
       "path": [

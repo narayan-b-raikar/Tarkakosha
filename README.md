@@ -26,35 +26,44 @@ Tarkakosha brings together the classical texts of the Nyāya and Vaiśeṣika sc
 
 ## What the library holds
 
-The home page lists the texts in the order of the Nyāya tradition: introductions to the authors (ग्रन्थकर्तृपरिचयः), ancient texts (प्राचीनग्रन्थाः), later texts (अर्वाचीनग्रन्थाः) and Navya-Nyāya texts (नव्यग्रन्थाः), followed by three works shown with all their commentaries (तत्त्वचिन्तामणिः, न्यायसिद्धान्तमुक्तावली and तर्कसङ्ग्रहः) and a glossary of technical terms (पारिभाषिकपदार्थकोषः). The group lists name each work once; a work with several commentaries opens a page that lists them, and a work whose commentaries are joined in one text, such as तर्कसङ्ग्रहः, opens that text, where every passage shows the mūla with all its commentaries. The library currently holds fourteen texts:
+The home page lists the texts in the order of the Nyāya tradition: introductions to the authors (ग्रन्थकर्तृपरिचयः), ancient texts (प्राचीनग्रन्थाः), later texts (अर्वाचीनग्रन्थाः) and Navya-Nyāya texts (नव्यग्रन्थाः), followed by three works shown with all their commentaries (तत्त्वचिन्तामणिः, न्यायसिद्धान्तमुक्तावली and तर्कसङ्ग्रहः), the sūtra texts on their own (सूत्राणि), the kārikās on their own (कारिकाः), a glossary of technical terms (पारिभाषिकपदार्थकोषः) and supplementary works (परिशिष्टम्). The group lists name each work once; a work with several commentaries opens a page that lists them, and a work whose commentaries are joined in one text, such as तर्कसङ्ग्रहः, opens that text, where every passage shows the mūla with all its commentaries. The library currently holds twenty texts, and two kārikā collections drawn from them:
 
 | Group | Text | Divided by | Parts of each passage |
 | --- | --- | --- | --- |
-| प्राचीनग्रन्थाः | न्यायसूत्राणि (Gautama) | adhyāya › āhnika › sūtra | sūtra, topic |
+| ग्रन्थकर्तृपरिचयः | न्यायवैशेषिकाचार्याणां परिचयः | author | text |
 | प्राचीनग्रन्थाः | सवात्स्यायनभाष्यं न्यायदर्शनम् | adhyāya › āhnika › sūtra | introduction, sūtra, bhāṣya |
-| प्राचीनग्रन्थाः | वैशेषिकसूत्राणि (Kaṇāda) | adhyāya › āhnika › sūtra | sūtra |
 | प्राचीनग्रन्थाः | वैशेषिकदर्शनम्, with Upaskāra, Vivṛti and Bhāṣya | adhyāya › āhnika › sūtra | sūtra, three commentaries, variant readings |
+| प्राचीनग्रन्थाः | पदार्थधर्मसङ्ग्रहः (Praśastapāda) | padārtha › guṇa | text |
+| अर्वाचीनग्रन्थाः | न्यायसारः (Bhāsarvajña), with Padapañcikā, Jñānadīpikā and Nyāyabhūṣaṇa | pariccheda › topic | mūla, three commentaries; footnotes to the Nyāyabhūṣaṇa |
+| अर्वाचीनग्रन्थाः | लक्षणावली, with Prakāśa | padārtha | mūla, Prakāśa |
 | अर्वाचीनग्रन्थाः | तर्कभाषा, with Prakāśikā | padārtha › prakaraṇa › sentence | mūla, Prakāśikā |
 | अर्वाचीनग्रन्थाः | न्यायसंग्रहः, with Nyāyārthamañjūṣā | vakṣaskāra › nyāya | mūla, Nyāyārthamañjūṣā |
 | अर्वाचीनग्रन्थाः | न्यायकुसुमाञ्जलिः (Udayana) | stabaka › kārikā | kārikā, prose |
 | नव्यग्रन्थाः | तत्त्वचिन्तामणिः (Gaṅgeśa) | khaṇḍa › vāda | text |
 | नव्यग्रन्थाः | न्यायसिद्धान्तमुक्तावली, with Kārikāvalī and Muktāvalīsaṅgraha | khaṇḍa › kārikā | kārikā, Muktāvalī, Muktāvalīsaṅgraha |
-| नव्यग्रन्थाः | तर्कसङ्ग्रहः, with Dīpikā, Nyāyabodhinī, Prakāśikā, Bālapriyā and Prasāraṇā | topic › sentence | mūla, five commentaries; the introductory essays at the end |
+| नव्यग्रन्थाः | तर्कसङ्ग्रहः, with Dīpikā, Nyāyabodhinī, Prakāśikā, Bālapriyā, Prasāraṇā and Kiraṇāvalī (on the Dīpikā) | topic › sentence | mūla, six commentaries; the introductory essays at the end |
 | नव्यग्रन्थाः | पारिभाषिकपदार्थसङ्ग्रहः | topic | text |
+| सूत्राणि | न्यायसूत्राणि (Gautama) | adhyāya › āhnika › sūtra | sūtra (a note on its topic is kept in the data) |
+| सूत्राणि | वैशेषिकसूत्राणि (Kaṇāda) | adhyāya › āhnika › sūtra | sūtra |
+| कारिकाः | भाषापरिच्छेदः (कारिकावली), from the Muktāvalī | khaṇḍa › kārikā | kārikā |
+| कारिकाः | न्यायकुसुमाञ्जलिकारिकाः, from the Kusumāñjali | stabaka › kārikā | kārikā |
 | पारिभाषिकपदार्थकोषः | सर्वतन्त्रसिद्धान्तपदार्थलक्षणसंग्रहः (letter अ) | letter › term | definition, text |
 | पारिभाषिकपदार्थकोषः | पारिभाषिकपदार्थावली | letter › term | explanation |
 | पारिभाषिकपदार्थकोषः | न्यायकोशः (Jhalakikar, third edition, 1928) | letter › term | explanation |
+| परिशिष्टम् | नियमसङ्ग्रहः | letter › rule | text |
+| परिशिष्टम् | परिष्कारदर्पणः (Veṇīmādhava Śukla) | topic | text |
 
-The first page of every text says what the text is and lists all its passages. The source and licence of a text are shown at its end: below the list of passages, and after its last passage.
+The first page of every text says what the text is and lists its main divisions; each division lists the parts within it. The source and licence of a text are shown at its end: below the list of passages, and after its last passage.
 
 ## Reading the texts
 
-- **Browse** by group and work from the home page, or through the table of contents beside every page. Each passage has its own page and address, so it can be bookmarked, shared and cited. *Previous* and *Next* links lead through the text in order.
+- **Browse** by group and work from the home page, or through the table of contents beside every page. In a text with commentary each passage has its own page. In the sūtra and kārikā texts, which have no commentary, one page holds a whole āhnika or khaṇḍa: its sūtras or kārikās one after another, each with its number and without headings. In the kārikā collections each number leads to that kārikā with its commentary. Every passage has its own address, so it can be bookmarked, shared and cited. *Previous* and *Next* links lead through the text in order.
 - **Search the glossaries** on the *कोषान्वेषणम्* (glossary search) page: one search covers every glossary, and the results are shown glossary by glossary, the matching headwords first and then the explanations that mention the word.
 - **Search** the whole library or one category. Searches can be typed in Devanagari, Kannada script or plain Roman letters: `nyaya`, `nyAya` and `nyāya` all find न्याय.
 - **Choose how to read** under *Settings*: the script of the texts (Devanagari, Kannada or IAST), the interface language (Sanskrit, Kannada or English), the text size (80% to 200%) and a light, dark or high-contrast theme. The choices are remembered on that device.
 - **Commentaries that explain several passages together** are written once and shown under each passage they explain, with a note naming all of them.
 - Each passage shows its **proofreading status**, the **GitHub names of the people who corrected it**, any **variant readings** with their sources, and a **history of changes**.
+- **Footnotes** appear in the text as numbered links. Each leads to its note under that part, and a link after the note returns to the same place in the text.
 
 ## Correcting and improving the texts
 
@@ -116,7 +125,7 @@ A text may name its levels and its usual parts in `levels` and `section_names`; 
   "id": "nyayasootrani",
   "name_sa": "न्यायसूत्राणि",
   "work_sa": "न्यायसूत्राणि",
-  "category_id": "pracheenagranthah",
+  "category_id": "sootrani",
   "description_sa": "…",
   "source_sa": "…",
   "levels": ["अध्यायः", "आह्निकम्", "सूत्रम्"],
@@ -132,7 +141,8 @@ A text may name its levels and its usual parts in `levels` and `section_names`; 
           "heading": "भाष्यम्",
           "text": "…",
           "also": [["प्रथमोऽध्यायः", "प्रथमाह्निकम्", "सूत्रम्–२"]],
-          "variants": [{ "anchor": "…", "reading": "…", "source": "…" }]
+          "variants": [{ "anchor": "…", "reading": "…", "source": "…" }],
+          "notes": ["…"]
         }
       ]
     }
@@ -146,12 +156,17 @@ A text may name its levels and its usual parts in `levels` and `section_names`; 
 | `description_sa` | Optional one-line description: what the text is |
 | `source_sa` | Optional source and licence, shown at the end of the text |
 | `levels`, `section_names` | Optional names of the text's levels and usual parts, used by the forms |
+| `page_level` | Optional: the level whose parts are pages. Everything below it is shown on that page, one passage after another (1 = the top level) |
+| `hidden_sections` | Optional: names of parts kept in the data but not shown on such a page, for example a note on each sūtra's topic |
 | `path` | The place of the passage, one name per level |
 | `sections[].text` | The text of a part; a blank line starts a new paragraph |
 | `sections[].also` | Other passages this part explains jointly (full paths) |
 | `sections[].variants` | Variant readings: the words in the text (`anchor`), the other reading and its source |
+| `sections[].notes` | Footnotes of the part. The text marks the place of each with `[^1]`, `[^2]`, … (numbered from 1 within the part); every marker must name a note in the list |
 | `status` | `proofread` or `verified`; absent when not yet proofread |
 | `editors` | GitHub user names of the people whose corrections were applied |
+
+`content/views.json` lists collections drawn from one part of another text, such as the kārikās alone. Each names its `id`, `name_sa`, `category_id`, the text it is drawn from (`of`) and the part to take (`section`); the site builds them when it is published, so a correction to the full text reaches the collection too.
 
 `python tools/build.py --check` validates every file against these rules.
 

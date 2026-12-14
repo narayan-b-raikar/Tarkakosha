@@ -1,7 +1,7 @@
 {
   "id": "vaisheshikasootrani",
   "name_sa": "वैशेषिकसूत्राणि",
-  "category_id": "pracheenagranthah",
+  "category_id": "sootrani",
   "description_sa": "महर्षिकणादप्रणीतानि वैशेषिकसूत्राणि।",
   "levels": [
     "अध्यायः",
@@ -11,6 +11,7 @@
   "section_names": [
     "सूत्रम्"
   ],
+  "page_level": 2,
   "nodes": [
     {
       "path": [

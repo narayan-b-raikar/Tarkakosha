@@ -143,6 +143,10 @@ h3 { font-size: 1.15rem; margin: 0 0 0.25rem; }
 .text-section p.joint-note { font-size: 1rem; line-height: 1.6; border-left: 4px solid var(--primary); padding: 0.4rem 0.8rem; background: var(--bg); }
 .sec-also-box { margin-top: 0.5rem; }
 .sections { margin-bottom: 1rem; }
+.passage-list { list-style: none; padding: 0; margin: 0 0 1rem; }
+.passage-list > li { margin: 0 0 0.9rem; }
+.passage-no { font-weight: 700; margin-right: 0.5em; }
+.passage-no a { text-decoration: none; }
 .plain { list-style: none; padding: 0; }
 .big-links li { margin: 0.5rem 0; font-size: 1.15rem; }
 .card-list { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 1rem; }
@@ -183,6 +187,12 @@ h3 { font-size: 1.15rem; margin: 0 0 0.25rem; }
 .passage-info p { margin: 0.2rem 0; color: var(--muted); }
 .text-section .variants h2, .text-section .variants h3 { font-size: 1rem; border: 0; margin: 0.75rem 0 0.25rem; }
 .text-section .variants li { font-size: 1.05rem; line-height: 1.7; }
+.notes { border-top: 1px solid currentColor; margin-top: 1rem; padding-top: 0.25rem; }
+.notes h2, .notes h3 { font-size: 1rem; border: 0; margin: 0.5rem 0 0.25rem; }
+.notes li { font-size: 1rem; line-height: 1.7; margin-bottom: 0.4rem; }
+.notes ol { list-style: none; padding-left: 0; }
+.note-ref { text-decoration: none; padding: 0 0.15em; }
+.note-ref:focus, .note-back:focus, .notes li:focus { outline: 3px solid currentColor; outline-offset: 2px; }
 .discussion-links, .history { margin: 1rem 0; }
 .history summary { cursor: pointer; }
 .history-entries li { margin-bottom: 0.75rem; }

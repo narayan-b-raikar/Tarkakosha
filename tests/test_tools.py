@@ -235,6 +235,41 @@ class BuildTest(unittest.TestCase):
             self.assertTrue((out / ".nojekyll").exists())
 
 
+    def test_view_takes_one_part_and_is_not_searched(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = make_content(tmp)
+            C.write_json(root / "views.json", [{
+                "id": "sootramatram", "name_sa": "सूत्रमात्रम्", "category_id": "navya",
+                "of": "nyayasutrani", "section": "सूत्रम्",
+            }])
+            data = C.load(root)
+            self.assertEqual(C.validate(data), [])
+            views = C.derived_granthas(data)
+            self.assertEqual(len(views), 1)
+            v = views[0]
+            self.assertEqual(v["view_of"], "nyayasutrani")
+            self.assertEqual(v["page_level"], 2)
+            self.assertEqual(v["nodes"][0]["sections"], [{"heading": "", "text": "प्रमाण"}])
+            out = Path(tmp) / "_site"
+            self.assertEqual(B.build(root, ROOT / "site", out, repo="owner/repo"), [])
+            self.assertTrue((out / "data" / "granthas" / "sootramatram.json").exists())
+            search = json.loads((out / "data" / "search.json").read_text(encoding="utf-8"))
+            self.assertFalse(any(e.get("g") == "sootramatram" for e in search))
+
+    def test_bad_view_and_page_fields_are_reported(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = make_content(tmp)
+            g = C.read_json(root / "granthas" / "prachina" / "nyayasutrani.json")
+            g["page_level"] = 0
+            g["hidden_sections"] = "विषयः"
+            C.write_json(root / "granthas" / "prachina" / "nyayasutrani.json", g)
+            C.write_json(root / "views.json", [{"id": "x", "name_sa": "x", "category_id": "navya", "of": "missing", "section": "सूत्रम्"}])
+            errors = C.validate(C.load(root))
+            self.assertTrue(any("page_level" in e for e in errors))
+            self.assertTrue(any("hidden_sections" in e for e in errors))
+            self.assertTrue(any("missing" in e for e in errors))
+
+
 class IssueTest(unittest.TestCase):
     BODY = (
         "### क्रिया (Action: save or delete)\n\nsave\n\n"
@@ -368,6 +403,31 @@ class FixTest(unittest.TestCase):
         self.assertEqual(n["status"], "verified")
         self.assertEqual(n["editors"], ["reader-1", "reader-2"])
         self.assertTrue(n["sections"][1].get("variants"))
+
+    def test_notes_are_checked_and_kept_when_text_is_edited(self):
+        self.assertEqual(C.clean_notes(["पृ० १ — टिप्पणी"], "पदम्[^1] इति"), ["पृ० १ — टिप्पणी"])
+        with self.assertRaises(C.ContentError):
+            C.clean_notes([], "पदम्[^1]")
+        with self.assertRaises(C.ContentError):
+            C.clean_notes(["अ"], "पदम्[^2]")
+        with self.assertRaises(C.ContentError):
+            C.clean_notes([""], "पदम्")
+        self.assertEqual(C.strip_note_marks("पदम्[^1] इति[^12]।"), "पदम् इति।")
+        n = self.node()
+        secs = [dict(x) for x in n["sections"]]
+        secs[1] = {"heading": secs[1]["heading"], "text": secs[1]["text"] + "[^1]", "notes": ["टिप्पणी"]}
+        C.apply_change(self.root, {"action": "save", "grantha_id": "nyayasutrani", "path": n["path"],
+                                   "original_path": n["path"], "sections": secs, "editor": "reader-2"})
+        self.assertEqual(self.node()["sections"][1]["notes"], ["टिप्पणी"])
+        # An edit sent without the notes keeps them while the text still marks them.
+        secs[1] = {"heading": secs[1]["heading"], "text": "नूतनः पाठः[^1]"}
+        C.apply_change(self.root, {"action": "save", "grantha_id": "nyayasutrani", "path": n["path"],
+                                   "original_path": n["path"], "sections": secs, "editor": "reader-2"})
+        self.assertEqual(self.node()["sections"][1]["notes"], ["टिप्पणी"])
+        secs[1] = {"heading": secs[1]["heading"], "text": "पाठः[^3]"}
+        with self.assertRaises(C.ContentError):
+            C.apply_change(self.root, {"action": "save", "grantha_id": "nyayasutrani", "path": n["path"],
+                                       "original_path": n["path"], "sections": secs, "editor": "reader-2"})
 
     def test_issue_end_to_end_and_kind(self):
         body = (

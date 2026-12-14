@@ -26,7 +26,8 @@ ROOT = Path(__file__).resolve().parent.parent
 
 def catalog(data):
     by_cat = {}
-    for key, g in data["granthas"].items():
+    files = {g.get("id"): f"content/granthas/{g.get('category_id')}/{g.get('id')}.json" for g in data["granthas"].values()}
+    for g in [*data["granthas"].values(), *C.derived_granthas(data)]:
         by_cat.setdefault(g.get("category_id"), []).append({
             "id": g["id"],
             "name_sa": C.nfc(g.get("name_sa", "")),
@@ -35,7 +36,8 @@ def catalog(data):
             "parts": len(g.get("nodes", [])),
             "levels": C.clean_names(g.get("levels"), "levels", C.MAX_LEVELS),
             "section_names": C.clean_names(g.get("section_names"), "section_names"),
-            "file": f"content/granthas/{g['category_id']}/{g['id']}.json",
+            "file": files.get(g.get("view_of") or g["id"], ""),
+            **({"view_of": g["view_of"]} if g.get("view_of") else {}),
         })
     cats = []
     for c in data["categories"]:
@@ -48,7 +50,10 @@ def search_index(data):
     rows = []
     for g in data["granthas"].values():
         for n in C.normalized_grantha(g)["nodes"]:
-            body = "\n".join(f"{s['heading']}\n{s['text']}" for s in n["sections"])
+            body = "\n".join(
+                "\n".join([s["heading"], C.strip_note_marks(s["text"]), *s.get("notes", [])])
+                for s in n["sections"]
+            )
             rows.append({"g": g["id"], "p": n["path"], "t": body})
     return rows
 
@@ -68,6 +73,9 @@ def data_files(data, repo="", branch="main", mode="static"):
     }
     for g in data["granthas"].values():
         files[f"data/granthas/{g['id']}.json"] = C.normalized_grantha(g)
+    # Extracts are not searched: their words are found in the full text.
+    for g in C.derived_granthas(data):
+        files[f"data/granthas/{g['id']}.json"] = g
     return files
 
 

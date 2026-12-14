@@ -58,6 +58,30 @@ Proofreading and corrections.  A passage may also carry
 and a section may carry "variants", other readings of words in it with their
 source: [{"anchor": "words in the text", "reading": "...", "source": "..."}].
 History of applied corrections is kept in content/history/<grantha id>.json.
+
+Footnotes.  A section may carry "notes", a list of footnote texts.  The text
+marks where each note belongs with [^1], [^2], ... (ASCII digits, counted from
+1 within that section); every marker must name a note in the list.  The site
+shows each marker as a link to its note below the section, and a link back.
+
+Reading pages.  By default every passage has a page of its own.  A text
+without commentary, such as the bare sūtras, can instead be read like a book:
+
+    "page_level"     2 shows every passage under an āhnika (level 2) on the
+                     āhnika's page, one after another, without part headings
+    "hidden_sections" names of parts kept in the data but not shown on a
+                     page of passages (for example "विषयः", a note on each sūtra's
+                     topic), so the reading is the passages alone
+
+Extracts.  content/views.json lists texts made from one part of another
+text, for example the kārikās alone from a text with commentary:
+
+    [{"id": "karikavali", "name_sa": "...", "category_id": "karikah",
+      "of": "nyayasiddhantamuktavali", "section": "कारिका",
+      "description_sa": "..."}]
+
+They are built when the site is built and are not edited themselves: each
+passage links to its place in the full text, where it is corrected.
 """
 import json
 import os
@@ -79,6 +103,8 @@ STATUSES = ("proofread", "verified")
 MAX_VARIANTS = 50
 MAX_EDITORS = 100
 MAX_FIX = 5000
+MAX_NOTES = 2000
+NOTE_RE = re.compile(r"\[\^([0-9]{1,4})\]")
 LOGIN_RE = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$")
 
 
@@ -124,7 +150,41 @@ def load(root):
             key = gid if gid not in granthas else f"{gid}@{f}"
             granthas[key] = g
             files[key] = f
-    return {"categories": categories, "granthas": granthas, "files": files}
+    views_file = root / "views.json"
+    views = read_json(views_file) if views_file.exists() else []
+    return {"categories": categories, "granthas": granthas, "files": files, "views": views}
+
+
+def derived_granthas(data):
+    """The extracts listed in views.json, built from their full texts."""
+    out = []
+    by_id = {g.get("id"): g for g in data["granthas"].values() if isinstance(g, dict)}
+    for v in data.get("views") or []:
+        src = by_id.get(v.get("of"))
+        if not src:
+            continue
+        section = nfc(v.get("section", ""))
+        levels = clean_names(src.get("levels"), "levels", MAX_LEVELS)
+        nodes = []
+        for n in normalized_grantha(src)["nodes"]:
+            texts = [strip_note_marks(s["text"]) for s in n["sections"] if s["heading"] == section and s["text"].strip()]
+            if texts:
+                nodes.append({"path": n["path"], "sections": [{"heading": "", "text": "\n\n".join(texts)}]})
+        depth = max((len(n["path"]) for n in nodes), default=1)
+        g = {
+            "id": v["id"],
+            "name_sa": nfc(v.get("name_sa", "")),
+            "category_id": v.get("category_id"),
+            "description_sa": nfc(v.get("description_sa", "")),
+            "source_sa": nfc(src.get("source_sa", "")),
+            "view_of": src["id"],
+            "page_level": max(depth - 1, 1),
+            "nodes": nodes,
+        }
+        if levels:
+            g["levels"] = levels
+        out.append(g)
+    return out
 
 
 def clean_path(path):
@@ -216,6 +276,31 @@ def clean_variants(variants):
     return out
 
 
+def clean_notes(notes, text, check=True):
+    """Footnotes of a section: a list of strings, each named by [^N] in the text."""
+    if notes is None or notes == "" or notes == []:
+        notes = []
+    if not isinstance(notes, list) or not all(isinstance(x, str) for x in notes):
+        raise ContentError("notes must be a list of texts")
+    out = [nfc(x).replace("\r\n", "\n").strip() for x in notes]
+    if any(not x for x in out):
+        raise ContentError("a note is empty")
+    if any(len(x) > MAX_FIX for x in out):
+        raise ContentError("a note is too long")
+    if len(out) > MAX_NOTES:
+        raise ContentError(f"more than {MAX_NOTES} notes in one part")
+    for m in (NOTE_RE.finditer(text) if check else ()):
+        k = int(m.group(1))
+        if not 1 <= k <= len(out):
+            raise ContentError(f"the text marks note [^{k}], but the part has {len(out)} note(s)")
+    return out
+
+
+def strip_note_marks(text):
+    """The text without its footnote markers."""
+    return NOTE_RE.sub("", text)
+
+
 def clean_node_extras(n):
     """The optional "status" and "editors" of a passage, checked."""
     out = {}
@@ -238,7 +323,7 @@ def clean_node_extras(n):
     return out
 
 
-def clean_sections(sections, node_path=None):
+def clean_sections(sections, node_path=None, check_notes=True):
     if not isinstance(sections, list):
         raise ContentError("sections must be a list")
     out = []
@@ -257,6 +342,9 @@ def clean_sections(sections, node_path=None):
             variants = clean_variants(s.get("variants"))
             if variants:
                 sec["variants"] = variants
+            notes = clean_notes(s.get("notes"), text, check_notes)
+            if notes:
+                sec["notes"] = notes
             out.append(sec)
     return out
 
@@ -307,6 +395,12 @@ def validate(data):
                 clean_names(g.get(key), key, MAX_LEVELS if key == "levels" else MAX_NAMES)
             except ContentError as exc:
                 errors.append(f"{where}: {exc}")
+        pl = g.get("page_level")
+        if pl is not None and (not isinstance(pl, int) or isinstance(pl, bool) or not 1 <= pl <= MAX_LEVELS):
+            errors.append(f"{where}: page_level must be a whole number from 1 to {MAX_LEVELS}")
+        hs = g.get("hidden_sections", [])
+        if not isinstance(hs, list) or not all(isinstance(x, str) and x for x in hs):
+            errors.append(f"{where}: hidden_sections must be a list of names")
         nodes = g.get("nodes")
         if not isinstance(nodes, list):
             errors.append(f"{where}: nodes must be a list")
@@ -332,6 +426,24 @@ def validate(data):
             if tuple(a) not in seen:
                 errors.append(f"{where}: node {i + 1}: part {heading or '(no name)'} is shared with "
                               f"{' › '.join(a)}, which does not exist")
+    gids = {g.get("id") for g in data["granthas"].values() if isinstance(g, dict)}
+    views = data.get("views") or []
+    if not isinstance(views, list):
+        return errors + ["views.json must be a list"]
+    for v in views:
+        vid = v.get("id") if isinstance(v, dict) else None
+        if not isinstance(vid, str) or not ID_RE.match(vid):
+            errors.append(f"views.json: bad id {vid!r}")
+            continue
+        if vid in gids:
+            errors.append(f"views.json: id {vid} is already used")
+        gids.add(vid)
+        if v.get("of") not in gids:
+            errors.append(f"views.json: {vid}: unknown text {v.get('of')!r}")
+        if v.get("category_id") not in cat_ids:
+            errors.append(f"views.json: {vid}: unknown category_id {v.get('category_id')!r}")
+        if not nfc(v.get("name_sa", "")).strip() or not nfc(v.get("section", "")).strip():
+            errors.append(f"views.json: {vid}: name_sa and section are needed")
     return errors
 
 
@@ -471,7 +583,8 @@ def apply_change(root, change):
     if not name:
         raise ContentError("grantha name is required")
     path = clean_path(change.get("path", []))
-    sections = clean_sections(change.get("sections", []), path)
+    # Markers are checked after an edited part has taken back its old notes.
+    sections = clean_sections(change.get("sections", []), path, check_notes=False)
     original = change.get("original_path")
     original = clean_path(original) if original is not None else None
 
@@ -503,10 +616,20 @@ def apply_change(root, change):
         # readings of parts whose text did not change.
         old = nodes[idx]
         old_secs = {(x.get("heading", ""), x.get("text", "")): x for x in old.get("sections", [])}
+        old_by_heading = {}
+        for x in old.get("sections", []):
+            old_by_heading.setdefault(x.get("heading", ""), x)
         for sec in sections:
             prev = old_secs.get((sec["heading"], sec["text"]))
             if prev and prev.get("variants") and not sec.get("variants"):
                 sec["variants"] = prev["variants"]
+            # Footnotes stay with a part whose text was edited, as long as the
+            # edited text still marks only notes that exist.
+            same = old_by_heading.get(sec["heading"])
+            if same and same.get("notes") and not sec.get("notes") and NOTE_RE.search(sec["text"]):
+                sec["notes"] = same["notes"]
+        for sec in sections:
+            clean_notes(sec.get("notes"), sec["text"])
         nodes[idx] = {"path": path, "sections": sections, **clean_node_extras(old)}
         if path != original:
             _retarget_also(nodes, original, path)
@@ -514,6 +637,8 @@ def apply_change(root, change):
     else:
         if path in paths:
             raise ContentError("a part with this path already exists; edit it instead")
+        for sec in sections:
+            clean_notes(sec.get("notes"), sec["text"])
         nodes.insert(insert_position(nodes, path), {"path": path, "sections": sections})
         verb = "Added"
 

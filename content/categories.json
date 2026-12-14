@@ -16,7 +16,19 @@
     "name_sa": "नव्यग्रन्थाः"
   },
   {
+    "id": "sootrani",
+    "name_sa": "सूत्राणि"
+  },
+  {
+    "id": "karikah",
+    "name_sa": "कारिकाः"
+  },
+  {
     "id": "nyayaparibhashikapadavalee",
     "name_sa": "पारिभाषिकपदार्थकोषः"
+  },
+  {
+    "id": "parishishtam",
+    "name_sa": "परिशिष्टम्"
   }
 ]

@@ -53,7 +53,7 @@ The first page of every text describes the text and its source, and lists all it
 
 ## Correcting and improving the texts
 
-Anyone can correct a text. The only requirement is a free GitHub account, created at <https://github.com/signup> with an email address. Signing in uses GitHub's own official sign-in, which is free and works in India as elsewhere. Tarkakosha itself stores no passwords and relies on no other service.
+Anyone can correct a text. The only requirement is a free GitHub account, created at <https://github.com/signup> with an email address.
 
 A step-by-step guide in Sanskrit, Hindi, Kannada and English is on the site under **Guide**. In short:
 
@@ -149,11 +149,9 @@ A text may name its levels and its usual parts in `levels` and `section_names`; 
 
 Each text's description, shown on its first page, names its source and its licence. Texts taken from other projects keep their original licences:
 
-- *Sarvatantrasiddhāntapadārthalakṣaṇasaṃgraha*: Sanskrit Wikisource, CC BY-SA 3.0.
-- *Tarkasaṅgraha* with *Nyāyabodhinī*: Sanskrit Wikisource, CC BY-SA 4.0.
-- *Nyāyabhāṣya* of Vātsyāyana: SARIT, CC BY-SA 3.0.
-
-The other texts were supplied as files by the project owner, without a stated licence; their descriptions record where they came from and how they were divided.
+- *Sarvatantrasiddhāntapadārthalakṣaṇasaṃgraha*: Sanskrit Wikisource, CC BY-SA.
+- *Tarkasaṅgraha* with *Nyāyabodhinī*: Sanskrit Wikisource, CC BY-SA.
+- *Nyāyabhāṣya* of Vātsyāyana: SARIT, CC BY-SA.
 
 ## Accessibility
 
@@ -224,4 +222,4 @@ The same checks run on every pull request.
 
 ## Licence
 
-The software is licensed under the GNU General Public License, version 3; see [`LICENSE`](LICENSE). The texts keep the licences stated in their descriptions, as described under [Sources and licences](#sources-and-licences).
+The software is licensed under the GNU General Public License (GPL); see [`LICENSE`](LICENSE). The texts keep the licences stated in their descriptions, as described under [Sources and licences](#sources-and-licences).

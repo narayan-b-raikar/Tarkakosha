@@ -11,7 +11,7 @@ export const GUIDES = [
     name: 'संस्कृतम्',
     title: 'ग्रन्थानां संशोधनाय मार्गदर्शिका',
     intro: [
-      'तर्ककोषे कोऽपि दोषं शोधयितुं शक्नोति। तदर्थं निःशुल्कं GitHub खातम् एकमेव आवश्यकम्। GitHub इति जालस्थाने तर्ककोषस्य ग्रन्थाः रक्षिताः सन्ति। तत्र प्रवेशः GitHub संस्थायाः एव अधिकृतः प्रवेशः; सः निःशुल्कः, भारते अपि ईमेल्-सङ्केतेन सुकरं कार्यं करोति।',
+      'तर्ककोषे कोऽपि दोषं शोधयितुं शक्नोति। तदर्थं निःशुल्कं GitHub खातम् एकमेव आवश्यकम्। GitHub इति जालस्थाने तर्ककोषस्य ग्रन्थाः रक्षिताः सन्ति।',
     ],
     sections: [
       { h: 'प्रथमम् (एकवारमेव)', ul: [
@@ -54,7 +54,7 @@ export const GUIDES = [
     name: 'हिन्दी',
     title: 'ग्रंथों में सुधार करने की मार्गदर्शिका',
     intro: [
-      'तर्ककोष में कोई भी व्यक्ति गलती सुधार सकता है। इसके लिए केवल एक निःशुल्क GitHub खाता चाहिए। GitHub वह वेबसाइट है जहाँ तर्ककोष के ग्रंथ रखे जाते हैं। इसका साइन-इन GitHub का अपना आधिकारिक साइन-इन है; यह निःशुल्क है और भारत में ईमेल पते से आसानी से काम करता है।',
+      'तर्ककोष में कोई भी व्यक्ति गलती सुधार सकता है। इसके लिए केवल एक निःशुल्क GitHub खाता चाहिए। GitHub वह वेबसाइट है जहाँ तर्ककोष के ग्रंथ रखे जाते हैं।',
     ],
     sections: [
       { h: 'शुरू करने से पहले (केवल एक बार)', ul: [
@@ -97,7 +97,7 @@ export const GUIDES = [
     name: 'ಕನ್ನಡ',
     title: 'ಗ್ರಂಥಗಳನ್ನು ತಿದ್ದುವ ಮಾರ್ಗದರ್ಶಿ',
     intro: [
-      'ತರ್ಕಕೋಷದಲ್ಲಿ ಯಾರು ಬೇಕಾದರೂ ತಪ್ಪನ್ನು ತಿದ್ದಬಹುದು. ಇದಕ್ಕೆ ಉಚಿತ GitHub ಖಾತೆಯೊಂದೇ ಸಾಕು. ತರ್ಕಕೋಷದ ಗ್ರಂಥಗಳನ್ನು ಇಡುವ ಜಾಲತಾಣವೇ GitHub. ಅದರ ಸೈನ್-ಇನ್ GitHub ಸಂಸ್ಥೆಯದೇ ಅಧಿಕೃತ ಸೈನ್-ಇನ್; ಅದು ಉಚಿತ, ಮತ್ತು ಭಾರತದಲ್ಲಿ ಈಮೇಲ್ ವಿಳಾಸದೊಂದಿಗೆ ಸುಲಭವಾಗಿ ಕೆಲಸ ಮಾಡುತ್ತದೆ.',
+      'ತರ್ಕಕೋಷದಲ್ಲಿ ಯಾರು ಬೇಕಾದರೂ ತಪ್ಪನ್ನು ತಿದ್ದಬಹುದು. ಇದಕ್ಕೆ ಉಚಿತ GitHub ಖಾತೆಯೊಂದೇ ಸಾಕು. ತರ್ಕಕೋಷದ ಗ್ರಂಥಗಳನ್ನು ಇಡುವ ಜಾಲತಾಣವೇ GitHub.',
     ],
     sections: [
       { h: 'ಮೊದಲು (ಒಮ್ಮೆ ಮಾತ್ರ)', ul: [
@@ -140,7 +140,7 @@ export const GUIDES = [
     name: 'English',
     title: 'How to correct and improve the texts',
     intro: [
-      'Anyone can correct a mistake in Tarkakosha. All you need is a free GitHub account. GitHub is the website where the texts of Tarkakosha are kept. Its sign-in is GitHub\'s own official sign-in; it is free and works in India with an email address.',
+      'Anyone can correct a mistake in Tarkakosha. All you need is a free GitHub account. GitHub is the website where the texts of Tarkakosha are kept.',
     ],
     sections: [
       { h: 'Before you begin (once only)', ul: [

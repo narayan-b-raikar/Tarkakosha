@@ -478,8 +478,7 @@ function pagerLink(gid, node, rel, label) {
   const arrow = h('span', { 'aria-hidden': 'true', class: 'pager-arrow' }, rel === 'prev' ? '← ' : ' →');
   return h('a', { href: href.node(gid, node.path), rel, class: `btn btn-quiet pager-${rel}` },
     rel === 'prev' ? arrow : null,
-    h('span', { class: 'pager-dir' }, label), ': ',
-    h('span', { class: 'pager-name', lang: contentLang() }, pathLabel(node.path)),
+    h('span', { class: 'pager-dir' }, label),
     rel === 'next' ? arrow : null);
 }
 

@@ -126,6 +126,9 @@ h1 { font-size: 1.9rem; line-height: 1.35; margin: 0.25rem 0 1rem; color: var(--
 h2 { font-size: 1.35rem; margin: 1.75rem 0 0.5rem; border-bottom: 1px solid var(--border); padding-bottom: 0.25rem; }
 h3 { font-size: 1.15rem; margin: 0 0 0.25rem; }
 .lead { font-size: 1.2rem; }
+.intro { font-size: 1.1rem; line-height: 1.8; }
+.how-to ol { font-size: 1.1rem; line-height: 1.8; }
+.subtitle { font-size: 1.15rem; margin-top: -0.25rem; color: var(--muted); }
 .muted, .hint { color: var(--muted); }
 .hint { margin: 0.1rem 0 0.35rem; font-size: 0.95rem; }
 .note { border-left: 4px solid var(--primary); padding: 0.5rem 0.9rem; background: var(--bg); }
@@ -212,3 +215,9 @@ input[aria-invalid="true"], textarea[aria-invalid="true"] { border: 2px solid va
   .layout { display: block; padding: 0; }
   #view { border: 0; padding: 0; }
 }
+
+/* The grantha's own division (optional part of the editor). */
+.editor details.structure { border: 1px solid var(--border); border-radius: var(--radius); padding: 0.75rem 1rem; margin: 0 0 1.25rem; }
+.editor details.structure > summary { font-weight: 700; cursor: pointer; }
+.editor details.structure textarea { width: 100%; }
+.quick-add[hidden] { display: none; }

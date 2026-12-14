@@ -31,7 +31,11 @@ const nodeTitle = (path) => (path.length ? tx(path[path.length - 1]) : t('root_p
 // --------------------------------------------------------------------------
 
 function applyStaticText() {
-  document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll('[data-i18n]').forEach((el) => {
+    el.textContent = t(el.dataset.i18n);
+    // The site's name and subtitle are Sanskrit in every interface language.
+    if (['site_title', 'tagline'].includes(el.dataset.i18n)) el.lang = contentLang();
+  });
   document.querySelectorAll('[data-i18n-label]').forEach((el) => {
     el.setAttribute('aria-label', t(el.dataset.i18nLabel));
   });
@@ -221,7 +225,16 @@ async function viewHome() {
     title: `${t('site_title')} – ${t('tagline')}`,
     body: [
       h('h1', { tabindex: '-1', lang: contentLang() }, t('site_title')),
-      h('p', { class: 'lead' }, t('home_intro')),
+      h('p', { class: 'subtitle', lang: contentLang() }, t('tagline')),
+      // The owner's introduction is Sanskrit in every interface language.
+      ...t('home_intro').split('\n').map((para) => h('p', { class: 'intro', lang: contentLang() }, para)),
+      (() => {
+        // The owner's note on contributing: a lead sentence, then numbered steps.
+        const [lead, ...steps] = t('home_steps').split('\n');
+        return h('div', { class: 'how-to', lang: contentLang() },
+          h('p', { class: 'intro' }, lead),
+          h('ol', {}, steps.map((s) => h('li', {}, s))));
+      })(),
       h('p', { class: 'muted' }, t('home_help')),
       h('p', {}, h('a', { href: href.contribute(), class: 'btn' }, t('add_part'))),
       h('h2', {}, t('categories')),
@@ -309,6 +322,12 @@ async function viewNode(route) {
   const heading = path.length ? nodeTitle(path) : tx(g.name_sa);
   const body = [breadcrumb(crumbs), h('h1', { tabindex: '-1', lang: L }, heading)];
   if (!path.length && g.description_sa) body.push(...paragraphs(g.description_sa));
+  if (!path.length && g.levels?.length) {
+    body.push(h('p', { class: 'muted structure-line' }, t('structure_levels', { names: g.levels.map(tx).join(' › ') })));
+  }
+  if (!path.length && g.section_names?.length) {
+    body.push(h('p', { class: 'muted structure-line' }, t('structure_parts', { names: g.section_names.map(tx).join(', ') })));
+  }
 
   if (node) {
     const art = h('div', { class: 'sections' });

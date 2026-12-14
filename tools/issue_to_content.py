@@ -24,6 +24,8 @@ FIELDS = {
     "category": "विभागः (Category id)",
     "grantha": "ग्रन्थः (Grantha name)",
     "grantha_id": "ग्रन्थसङ्केतः (Grantha id, for an existing grantha)",
+    "levels": "स्तराणां नामानि (Names of the grantha's levels, optional)",
+    "section_names": "अंशानां नामानि (Names of the parts of each passage, optional)",
     "original_path": "मूलस्थानम् (Original path, only when correcting an existing part)",
     "path": "स्थानम् (Path: one level per line)",
     "sections": "पाठांशाः (Sections)",
@@ -54,10 +56,14 @@ def parse_issue_body(body):
 
 
 def parse_sections(text):
-    """'## heading' lines start a section; the lines after it are its text."""
+    """'## heading' lines start a section; the lines after it are its text.
+
+    Text before the first '## ' line is a section without a heading, so a
+    passage that has only one undivided text needs no heading at all.
+    """
     sections, heading, buf, started = [], "", [], False
     for line in (text or "").split("\n"):
-        if line.startswith("## "):
+        if line.startswith("## ") or line.rstrip() == "##":
             if started or "\n".join(buf).strip():
                 sections.append({"heading": heading, "text": "\n".join(buf).strip("\n")})
             heading, buf, started = line[3:].strip(), [], True
@@ -92,6 +98,10 @@ def change_from_fields(f):
     }
     if f.get("original_path"):
         change["original_path"] = lines(f["original_path"])
+    # Only a filled-in field changes the grantha's division.
+    for key in ("levels", "section_names"):
+        if lines(f.get(key)):
+            change[key] = lines(f[key])
     return change
 
 

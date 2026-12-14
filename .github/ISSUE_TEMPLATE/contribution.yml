@@ -7,7 +7,7 @@ body:
     attributes:
       value: |
         धन्यवादः! An editor will read this and, once approved, it appears on the website automatically.
-        Please keep the field names as they are. In "पाठांशाः (Sections)" start each section with a line like `## भाष्यम्`.
+        Please keep the field names as they are. Every grantha is divided in its own way, so use the grantha's own divisions and names.
   - type: input
     id: action
     attributes:
@@ -24,13 +24,22 @@ body:
     id: grantha
     attributes:
       label: "ग्रन्थः (Grantha name)"
-      description: "For example: न्यायसूत्राणि"
     validations:
       required: true
   - type: input
     id: grantha_id
     attributes:
       label: "ग्रन्थसङ्केतः (Grantha id, for an existing grantha)"
+  - type: textarea
+    id: levels
+    attributes:
+      label: "स्तराणां नामानि (Names of the grantha's levels, optional)"
+      description: "How the grantha is divided, from the top down, one name per line, for example only कारिका, or प्रकरणम् and कारिका. Leave empty to keep the grantha's current division."
+  - type: textarea
+    id: section_names
+    attributes:
+      label: "अंशानां नामानि (Names of the parts of each passage, optional)"
+      description: "If every passage has several parts (for example मूलम् and व्याख्या), one name per line in their order. Leave empty if passages are not divided or to keep the current names."
   - type: textarea
     id: original_path
     attributes:
@@ -40,12 +49,12 @@ body:
     id: path
     attributes:
       label: "स्थानम् (Path: one level per line)"
-      description: "For example three lines: प्रथमोऽध्यायः, प्रथमाह्निकम्, सूत्रम्–१"
+      description: "Where this passage is in the grantha, from the top level down, one per line, using the grantha's own divisions."
   - type: textarea
     id: sections
     attributes:
       label: "पाठांशाः (Sections)"
-      description: "Start each section with a line like ## सूत्रम् or ## भाष्यम्, then its text."
+      description: "If the passage has several parts, start each part with a line ## and its name, then its text. If it is one undivided text, just write the text."
   - type: textarea
     id: note
     attributes:

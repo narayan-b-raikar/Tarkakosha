@@ -123,6 +123,32 @@ class ContentTest(unittest.TestCase):
         C.apply_change(self.root, {"action": "delete_node", "grantha_id": "nyayasutrani", "path": ["अ१"]})
         self.assertEqual([n["path"] for n in self.grantha()["nodes"]], [["अ२", "आ१", "सू१"]])
 
+    def test_grantha_keeps_its_own_division(self):
+        base = {"action": "save", "category_id": "navya", "grantha_name": "कारिकावली", "path": ["कारिका–१"],
+                "sections": [{"heading": "", "text": "नूतनजलधररुचये"}]}
+        C.apply_change(self.root, dict(base, levels=["कारिका", "कारिका"], section_names=["मूलम्", " ", "व्याख्या"]))
+        g = self.grantha("navya", "karikavali")
+        self.assertEqual(g["levels"], ["कारिका"])
+        self.assertEqual(g["section_names"], ["मूलम्", "व्याख्या"])
+        self.assertEqual(g["nodes"][0]["sections"], [{"heading": "", "text": "नूतनजलधररुचये"}])
+        # A change without the keys leaves the division alone.
+        C.apply_change(self.root, dict(base, path=["कारिका–२"]))
+        self.assertEqual(self.grantha("navya", "karikavali")["levels"], ["कारिका"])
+        # An empty list removes it.
+        C.apply_change(self.root, dict(base, path=["कारिका–३"], levels=[], section_names=[]))
+        g = self.grantha("navya", "karikavali")
+        self.assertNotIn("levels", g)
+        self.assertNotIn("section_names", g)
+        self.assertEqual(C.validate(C.load(self.root)), [])
+
+    def test_bad_division_is_reported(self):
+        g = self.grantha()
+        g["levels"] = "अध्यायः"
+        g["section_names"] = [1, 2]
+        C.write_json(self.root / "granthas" / "prachina" / "nyayasutrani.json", g)
+        errors = C.validate(C.load(self.root))
+        self.assertTrue(any("section_names" in e for e in errors))
+
     def test_add_category(self):
         C.apply_change(self.root, {"action": "add_category", "category_name": "लेखाः"})
         ids = [c["id"] for c in C.read_json(self.root / "categories.json")]
@@ -193,6 +219,23 @@ class IssueTest(unittest.TestCase):
             summary = Path(tmp) / "summary.md"
             self.assertEqual(I.main(["--event", str(event), "--content", str(root), "--summary", str(summary)]), 1)
             self.assertIn("could not be applied", summary.read_text(encoding="utf-8"))
+
+    def test_division_fields_and_undivided_text(self):
+        body = self.BODY.replace(
+            "### मूलस्थानम्",
+            "### स्तराणां नामानि (Names of the grantha's levels, optional)\n\nप्रकरणम्\nकारिका\n\n"
+            "### अंशानां नामानि (Names of the parts of each passage, optional)\n\n_No response_\n\n"
+            "### मूलस्थानम्").replace(
+            "## सूत्रम्\nपंक्तिः १\nपंक्तिः २\n\n## भाष्यम्\nव्याख्या", "केवलं मूलपाठः\n\nद्वितीया पङ्क्तिः")
+        change = I.change_from_fields(I.parse_issue_body(body))
+        self.assertEqual(change["levels"], ["प्रकरणम्", "कारिका"])
+        self.assertNotIn("section_names", change)
+        self.assertEqual(change["sections"], [{"heading": "", "text": "केवलं मूलपाठः\n\nद्वितीया पङ्क्तिः"}])
+        self.assertNotIn("levels", I.change_from_fields(I.parse_issue_body(self.BODY)))
+
+    def test_bare_heading_marker(self):
+        self.assertEqual(I.parse_sections("मूलम्\n##\nटीका"), [
+            {"heading": "", "text": "मूलम्"}, {"heading": "", "text": "टीका"}])
 
     def test_labels_match_issue_template(self):
         template = (ROOT / ".github" / "ISSUE_TEMPLATE" / "contribution.yml").read_text(encoding="utf-8")

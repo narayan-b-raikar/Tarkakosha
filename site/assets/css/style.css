@@ -162,6 +162,25 @@ h3 { font-size: 1.15rem; margin: 0 0 0.25rem; }
 .error-summary h2 { margin-top: 0; border: 0; color: var(--danger); }
 .result { border: 3px solid var(--primary); border-radius: var(--radius); padding: 0.75rem 1rem; margin-bottom: 1rem; }
 
+/* ---------- corrections, status, history and the guide ---------- */
+.passage-info p { margin: 0.2rem 0; color: var(--muted); }
+.text-section .variants h2, .text-section .variants h3 { font-size: 1rem; border: 0; margin: 0.75rem 0 0.25rem; }
+.text-section .variants li { font-size: 1.05rem; line-height: 1.7; }
+.text-section p.correct-link { font-size: 1rem; line-height: 1.5; margin: 0.25rem 0 0; }
+.discussion-links, .history { margin: 1rem 0; }
+.history summary { cursor: pointer; }
+.history-entries li { margin-bottom: 0.75rem; }
+.history-entries p { margin: 0.15rem 0; }
+.status-filter select { margin-bottom: 0.5rem; }
+.fix-form .check { margin: 0.3rem 0; }
+.fix-row, .fix-part { margin: 0.75rem 0; }
+.fix-row label, .fix-part label { display: block; font-weight: 700; margin-top: 0.5rem; }
+.current-text { background: var(--bg); }
+.inline-list { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; }
+.guide { margin-top: 2rem; }
+.guide h3 { margin-top: 1.25rem; }
+.guide li { margin: 0.3rem 0; line-height: 1.7; }
+
 /* ---------- forms and buttons ---------- */
 input[type="text"], input[type="search"], select, textarea {
   font: inherit; color: var(--text); background: var(--surface);

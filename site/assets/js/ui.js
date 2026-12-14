@@ -69,6 +69,11 @@ export const href = {
     const qs = new URLSearchParams(params).toString();
     return `#/contribute${qs ? `?${qs}` : ''}`;
   },
+  fix: (params = {}) => {
+    const qs = new URLSearchParams(params).toString();
+    return `#/fix${qs ? `?${qs}` : ''}`;
+  },
+  help: () => '#/help',
   about: () => '#/about',
 };
 
@@ -99,6 +104,16 @@ export function parseRoute(hash = location.hash) {
       p: parsePathParam(params.get('p')),
       mode: params.get('mode') || 'new',
     };
+    case 'fix': return {
+      name: 'fix',
+      g: params.get('g') || '',
+      p: parsePathParam(params.get('p')),
+      s: Number.parseInt(params.get('s') || '0', 10) || 0,
+      k: params.get('k') || 'correction',
+      f: params.get('f') || '',
+      r: params.get('r') || '',
+    };
+    case 'help': return { name: 'help' };
     case 'about': return { name: 'about' };
     default: return { name: 'notfound' };
   }

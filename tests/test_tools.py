@@ -299,6 +299,107 @@ class IssueTest(unittest.TestCase):
             self.assertIn(f"id: {key}", template, key)
 
 
+class FixTest(unittest.TestCase):
+    """Small corrections, variant readings and proofreading status."""
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        self.root = make_content(self.tmp)
+        g = C.read_json(self.root / "granthas" / "prachina" / "nyayasutrani.json")
+        g["nodes"][0]["sections"] = [{"heading": "सूत्रम्", "text": "प्रमाणप्रमेयसंशयप्रयोजनदृष्टान्त"},
+                                     {"heading": "भाष्यम्", "text": "प्रमाणतोऽर्थप्रतिपत्तौ प्रवृत्तिसामर्थ्यात्"}]
+        C.write_json(self.root / "granthas" / "prachina" / "nyayasutrani.json", g)
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp)
+
+    def node(self):
+        return C.read_json(self.root / "granthas" / "prachina" / "nyayasutrani.json")["nodes"][0]
+
+    def fix(self, **kw):
+        f = {"grantha_id": "nyayasutrani", "path": ["अ१", "आ१", "सू१"], "part": "2", "heading": "भाष्यम्"}
+        f.update(kw)
+        return C.apply_fix(self.root, f, login="reader-1", issue=5, date="2026-12-14")
+
+    def test_correction_changes_only_that_place_and_records_history(self):
+        self.fix(kind="correction", find="प्रवृत्तिसामर्थ्यात्", replace="प्रवृत्तिसामर्थ्यादर्थवत्")
+        n = self.node()
+        self.assertEqual(n["sections"][1]["text"], "प्रमाणतोऽर्थप्रतिपत्तौ प्रवृत्तिसामर्थ्यादर्थवत्")
+        self.assertEqual(n["editors"], ["reader-1"])
+        hist = C.read_history(self.root, "nyayasutrani")
+        self.assertEqual(hist[0]["before"], "प्रवृत्तिसामर्थ्यात्")
+        self.assertEqual(hist[0]["login"], "reader-1")
+        self.assertEqual(C.validate(C.load(self.root)), [])
+
+    def test_correction_needs_words_that_occur_once(self):
+        with self.assertRaises(C.ContentError):
+            self.fix(kind="correction", find="नास्ति", replace="x")
+        with self.assertRaises(C.ContentError):
+            self.fix(kind="correction", find="प्र", replace="x")
+        with self.assertRaises(C.ContentError):
+            self.fix(kind="correction", heading="टीका", find="प्रमाणतो", replace="x")
+
+    def test_variant_and_status(self):
+        self.fix(kind="variant", find="प्रमाणतो", reading="प्रमाणेनार्थ", source="काशी-संस्करणम्, पृ. ३")
+        self.fix(kind="status", status="proofread")
+        n = self.node()
+        self.assertEqual(n["status"], "proofread")
+        self.assertEqual(n["sections"][1]["variants"][0]["source"], "काशी-संस्करणम्, पृ. ३")
+        with self.assertRaises(C.ContentError):
+            self.fix(kind="variant", find="प्रमाणतो", reading="x", source="")
+        with self.assertRaises(C.ContentError):
+            self.fix(kind="status", status="done")
+        self.fix(kind="status", status="")
+        self.assertNotIn("status", self.node())
+
+    def test_saving_a_passage_keeps_status_and_variants(self):
+        self.fix(kind="variant", find="प्रमाणतो", reading="प्रमाणेन", source="क")
+        self.fix(kind="status", status="verified")
+        n = self.node()
+        C.apply_change(self.root, {"action": "save", "grantha_id": "nyayasutrani", "path": n["path"],
+                                   "original_path": n["path"], "sections": n["sections"][:1] + [
+                                       {"heading": "भाष्यम्", "text": n["sections"][1]["text"]}],
+                                   "editor": "reader-2"})
+        n = self.node()
+        self.assertEqual(n["status"], "verified")
+        self.assertEqual(n["editors"], ["reader-1", "reader-2"])
+        self.assertTrue(n["sections"][1].get("variants"))
+
+    def test_issue_end_to_end_and_kind(self):
+        body = (
+            "### प्रकारः (Kind)\n\ncorrection\n\n"
+            "### ग्रन्थसङ्केतः (Grantha id)\n\nnyayasutrani\n\n"
+            "### स्थानम् (Place: one level per line)\n\nअ१\nआ१\nसू१\n\n"
+            "### अंशसङ्ख्या (Part number)\n\n1\n\n"
+            "### अंशनाम (Part name)\n\nसूत्रम्\n\n"
+            "### वर्तमानः पाठः (Words now in the text)\n\nप्रयोजनदृष्टान्त\n\n"
+            "### शुद्धः पाठः (Corrected words)\n\nप्रयोजनं दृष्टान्तः\n\n"
+            "### पाठभेदः (Other reading)\n\n_No response_\n\n"
+            "### टिप्पणी (Note)\n\n_No response_\n")
+        event = Path(self.tmp) / "event.json"
+        event.write_text(json.dumps({"issue": {"number": 9, "body": body, "created_at": "2026-12-14T00:00:00Z",
+                                               "user": {"login": "someone"}}}), encoding="utf-8")
+        summary = Path(self.tmp) / "summary.md"
+        args = ["--event", str(event), "--content", str(self.root), "--summary", str(summary)]
+        self.assertEqual(I.main(args), 0)
+        self.assertEqual(self.node()["sections"][0]["text"], "प्रमाणप्रमेयसंशयप्रयोजनं दृष्टान्तः")
+        self.assertEqual(self.node()["editors"], ["someone"])
+        # The same correction again no longer finds the old words, so it is not applied twice.
+        self.assertEqual(I.main(args), 1)
+
+    def test_fix_labels_match_issue_template(self):
+        template = (ROOT / ".github" / "ISSUE_TEMPLATE" / "correction.yml").read_text(encoding="utf-8")
+        for key, label in I.FIX_FIELDS.items():
+            self.assertIn(f'label: "{label}"', template, key)
+            self.assertIn(f"id: {key}", template, key)
+
+    def test_build_copies_history(self):
+        self.fix(kind="status", status="proofread")
+        out = Path(self.tmp) / "site"
+        self.assertEqual(B.build(self.root, ROOT / "site", out), [])
+        self.assertTrue((out / "data" / "history" / "nyayasutrani.json").exists())
+
+
 class ServeTest(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.mkdtemp()

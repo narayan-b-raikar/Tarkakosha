@@ -10,7 +10,7 @@ import { t, tx, contentLang, href } from './ui.js';
 import { loadCatalog, loadGrantha, postChange } from './data.js';
 import { kndaToDeva, hasKannada } from './translit.js';
 
-const MAX_URL = 7000;
+export const MAX_URL = 7000;
 let dirty = false;
 
 export function editorIsDirty() { return dirty; }

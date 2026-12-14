@@ -1,122 +1,218 @@
-# ತರ್ಕಕೋಷಃ · तर्ककोषः · Tarkakosha
+# Tarkakosha · तर्ककोषः
 
-ನ್ಯಾಯಶಾಸ್ತ್ರದ ಗ್ರಂಥಗಳು, ಲೇಖನಗಳು ಮತ್ತು ಪಾರಿಭಾಷಿಕ ಪದಗಳಿಗಾಗಿ ಮುಕ್ತ, ಎಲ್ಲರಿಗೂ ಬಳಸಲು ಸುಲಭವಾದ (accessible) ಜಾಲತಾಣ.
-An open, accessible reference site for Nyāya texts, articles and technical terms.
+**An open, accessible digital library of Nyāya texts.**
+*न्यायशास्त्रसम्बद्धः एकः स्वतन्त्रः ग्रन्थालयः ।*
 
----
+Website: <https://narayan-b-raikar.github.io/Tarkakosha/>
 
-## ಕನ್ನಡದಲ್ಲಿ
+Tarkakosha brings together the classical texts of the Nyāya and Vaiśeṣika schools, with their commentaries, in a form that anyone can read, search, cite and correct. The site works fully with the keyboard and with screen readers, shows every text in Devanagari, Kannada or Roman (IAST) script, and keeps every passage as plain, versioned data on GitHub, so that each correction is recorded, attributed and reversible.
 
-### ಇದು ಹೇಗೆ ಕೆಲಸ ಮಾಡುತ್ತದೆ
+## Contents
 
-- ಎಲ್ಲ ಪಠ್ಯವೂ `content/` ಫೋಲ್ಡರ್‌ನಲ್ಲಿರುವ JSON ಕಡತಗಳಲ್ಲಿ ಇರುತ್ತದೆ. ಸರ್ವರ್ ಅಥವಾ ಡೇಟಾಬೇಸ್ ಬೇಕಿಲ್ಲ.
-- `main` ಶಾಖೆಗೆ ಬದಲಾವಣೆ ಬಂದಾಗಲೆಲ್ಲ GitHub Actions ತಾಣವನ್ನು ಕಟ್ಟಿ GitHub Pages‌ಗೆ ಹಾಕುತ್ತದೆ.
-- ಬಳಕೆದಾರರು ತಮ್ಮ GitHub ಖಾತೆಯಿಂದ ಸೈನ್ ಇನ್ ಆಗಿ, ತಾಣದ “ಕೊಡುಗೆ ನೀಡಿ” ಫಾರ್ಮ್ ಮೂಲಕ ಪಠ್ಯ ಕಳುಹಿಸುತ್ತಾರೆ. ಅದು ಒಂದು GitHub Issue ಆಗಿ ಬರುತ್ತದೆ.
-- ನೀವು (ಮಾಲೀಕರು) ಆ Issue‌ಗೆ `approved` ಎಂಬ ಲೇಬಲ್ ಹಾಕಿದರೆ, ಬದಲಾವಣೆ ತಾನಾಗಿಯೇ `content/` ಗೆ ಸೇರಿ ತಾಣ ನವೀಕರಣಗೊಳ್ಳುತ್ತದೆ. ಒಪ್ಪದಿದ್ದರೆ Issue ಮುಚ್ಚಿ.
+- [What the library holds](#what-the-library-holds)
+- [Reading the texts](#reading-the-texts)
+- [Correcting and improving the texts](#correcting-and-improving-the-texts)
+- [For editors](#for-editors)
+- [How a text is structured](#how-a-text-is-structured)
+- [Sources and licences](#sources-and-licences)
+- [Accessibility](#accessibility)
+- [Running the site on your own computer](#running-the-site-on-your-own-computer)
+- [Publishing from GitHub](#publishing-from-github)
+- [Project layout](#project-layout)
+- [Tests and checks](#tests-and-checks)
+- [Licence](#licence)
 
-### ಗ್ರಂಥದ ವಿಭಾಗಗಳು
+## What the library holds
 
-ಪ್ರತಿಯೊಂದು ಗ್ರಂಥವೂ ತನ್ನದೇ ರೀತಿಯಲ್ಲಿ ವಿಭಾಗವಾಗಿರುತ್ತದೆ (ಕೇವಲ ಕಾರಿಕೆಗಳು; ಅಧ್ಯಾಯ, ಸೂತ್ರ; ಮೂಲ, ವ್ಯಾಖ್ಯಾನ ಇತ್ಯಾದಿ). ತಾಣ ಯಾವುದೇ ಒಂದು ವಿಭಾಗ ಕ್ರಮವನ್ನು ಊಹಿಸುವುದಿಲ್ಲ.
+The library is organised in six categories: ancient texts (प्राचीनग्रन्थाः), later texts (अर्वाचीनग्रन्थाः), Navya-Nyāya texts (नव्यग्रन्थाः), articles (लेखाः), a glossary of technical terms (न्यायपारिभाषिकपदावली) and introductions to the authors (ग्रन्थकर्तृपरिचयः). It currently holds twelve full texts:
 
-- “ಸ್ಥಾನ” ಎಂದರೆ ಪಠ್ಯ ಗ್ರಂಥದಲ್ಲಿ ಎಲ್ಲಿದೆ ಎಂಬುದು, ಗ್ರಂಥದ ತನ್ನದೇ ಹಂತಗಳಲ್ಲಿ. ಎಷ್ಟು ಹಂತಗಳಾದರೂ ಸರಿ, ಒಂದೇ ಹಂತವೂ ಸಾಕು.
-- “ಭಾಗ” ಎಂದರೆ ಒಂದು ಪಠ್ಯದೊಳಗಿನ ಬೇರೆ ಬೇರೆ ಅಂಶಗಳು (ಉದಾ: ಮೂಲ, ವ್ಯಾಖ್ಯಾನ). ಪಠ್ಯ ವಿಭಾಗವಾಗಿಲ್ಲದಿದ್ದರೆ ಹೆಸರಿಲ್ಲದ ಒಂದು ಭಾಗ ಸಾಕು.
-- ಒಂದು ಗ್ರಂಥದ ವಿಭಾಗ ಕ್ರಮವನ್ನು ಫಾರ್ಮ್‌ನ “ಗ್ರಂಥದ ವಿಭಾಗ ಕ್ರಮ” ಭಾಗದಲ್ಲಿ ಒಮ್ಮೆ ಬರೆದರೆ (ಹಂತಗಳ ಹೆಸರುಗಳು, ಭಾಗಗಳ ಹೆಸರುಗಳು), ಆ ಗ್ರಂಥಕ್ಕೆ ಪಠ್ಯ ಸೇರಿಸುವಾಗ ಫಾರ್ಮ್ ಅದೇ ಹೆಸರುಗಳನ್ನು ತೋರಿಸುತ್ತದೆ.
-- ಒಂದೇ ವ್ಯಾಖ್ಯಾನ ಎರಡು ಅಥವಾ ಹೆಚ್ಚು ಸೂತ್ರಗಳಿಗೆ ಒಟ್ಟಿಗೆ ಇದ್ದರೆ, ಅದನ್ನು ಮೊದಲ ಸೂತ್ರದಲ್ಲಿ ಒಮ್ಮೆ ಮಾತ್ರ ಬರೆಯಿರಿ. ಆ ಭಾಗದ “ಜೊತೆಯಲ್ಲಿ ವ್ಯಾಖ್ಯಾನಿಸಿದ ಇತರ ಭಾಗಗಳು” ಪೆಟ್ಟಿಗೆಯಲ್ಲಿ ಉಳಿದ ಸೂತ್ರಗಳನ್ನು ಸಾಲಿಗೊಂದರಂತೆ ಬರೆಯಿರಿ (ಅದೇ ಆಹ್ನಿಕದಲ್ಲಿದ್ದರೆ ಹೆಸರು ಮಾತ್ರ ಸಾಕು; ಬೇರೆಡೆಯಿದ್ದರೆ “ಅ › ಆ › ಇ” ಎಂದು ಪೂರ್ಣ ಸ್ಥಾನ). ತಾಣವು ಆ ವ್ಯಾಖ್ಯಾನವನ್ನು ಪ್ರತಿಯೊಂದು ಸೂತ್ರದ ಕೆಳಗೂ, ಅದು ಯಾವ ಸೂತ್ರಗಳಿಗೆ ಒಟ್ಟಿಗಿನ ವ್ಯಾಖ್ಯಾನ ಎಂಬ ಸೂಚನೆಯೊಂದಿಗೆ ತೋರಿಸುತ್ತದೆ. ಇನ್ನೂ ಇಲ್ಲದ ಸ್ಥಾನಗಳು ಖಾಲಿಯಾಗಿ ಸೇರುತ್ತವೆ. ಗಿಟ್‌ಹಬ್ ಇಶ್ಯೂ ಮೂಲಕ ಬರೆಯುವಾಗ ಭಾಗದ “##” ಶೀರ್ಷಿಕೆಯ ಕೆಳಗೆ “@ सूत्रम्–२४” ರೀತಿಯ ಸಾಲುಗಳನ್ನು ಬರೆಯಿರಿ.
+| Text | Divided by | Parts of each passage |
+| --- | --- | --- |
+| न्यायसूत्राणि (Gautama) | adhyāya › āhnika › sūtra | sūtra, topic |
+| सवात्स्यायनभाष्यं न्यायदर्शनम् | adhyāya › āhnika › sūtra | introduction, sūtra, bhāṣya |
+| वैशेषिकसूत्राणि (Kaṇāda) | adhyāya › āhnika › sūtra | sūtra |
+| वैशेषिकदर्शनम्, with Upaskāra, Vivṛti and Bhāṣya | adhyāya › āhnika › sūtra | sūtra, three commentaries, variant readings |
+| तर्कभाषा, with Prakāśikā | padārtha › prakaraṇa › sentence | mūla, Prakāśikā |
+| न्यायसंग्रहः, with Nyāyārthamañjūṣā | vakṣaskāra › nyāya | mūla, Nyāyārthamañjūṣā |
+| न्यायसिद्धान्तमुक्तावली, with Kārikāvalī and Muktāvalīsaṅgraha | khaṇḍa › kārikā | kārikā, Muktāvalī, Muktāvalīsaṅgraha |
+| तर्कसङ्ग्रहः, with Dīpikā | topic › sentence | mūla, Dīpikā |
+| तर्कसङ्ग्रहः, with Nyāyabodhinī | topic › sentence | mūla, Nyāyabodhinī |
+| तर्कसङ्ग्रहः, with Dīpikā, Prakāśikā, Bālapriyā and Prasāraṇā | section › topic › sentence | argument, mūla, four commentaries |
+| पारिभाषिकपदार्थसङ्ग्रहः | topic | text |
+| सर्वतन्त्रसिद्धान्तपदार्थलक्षणसंग्रहः (letter अ) | letter › term | definition, text |
 
-### ಗಿಟ್‌ಹಬ್‌ನಿಂದಲೇ ಲೈವ್ ಮಾಡುವುದು (ಒಮ್ಮೆ ಮಾತ್ರ)
+The first page of every text describes the text and its source, and lists all its passages.
 
-1. ಈ ರೆಪೊದ **Settings → Pages** ತೆರೆಯಿರಿ.
-2. **Build and deployment → Source** ನಲ್ಲಿ **GitHub Actions** ಆರಿಸಿ.
-3. **Actions** ಟ್ಯಾಬ್‌ನಲ್ಲಿ “Deploy site” ಮುಗಿಯುವವರೆಗೆ ಕಾಯಿರಿ (ಅಥವಾ ಅಲ್ಲಿಂದ *Run workflow* ಒತ್ತಿ).
-4. ತಾಣ ಇಲ್ಲಿ ಕಾಣುತ್ತದೆ: `https://<ನಿಮ್ಮ-ಬಳಕೆದಾರ-ಹೆಸರು>.github.io/Tarkakosha/`
+## Reading the texts
 
-### ನಿಮ್ಮ ಕಂಪ್ಯೂಟರ್‌ನಲ್ಲಿ ನೇರವಾಗಿ ಸಂಪಾದಿಸುವುದು
+- **Browse** by category and text from the home page, or through the table of contents beside every page. Each passage has its own page and address, so it can be bookmarked, shared and cited. *Previous* and *Next* links lead through the text in order.
+- **Search** the whole library or one category. Searches can be typed in Devanagari, Kannada script or plain Roman letters: `nyaya`, `nyAya` and `nyāya` all find न्याय.
+- **Choose how to read** under *Settings*: the script of the texts (Devanagari, Kannada or IAST), the interface language (Sanskrit, Kannada or English), the text size (80% to 200%) and a light, dark or high-contrast theme. The choices are remembered on that device.
+- **Commentaries that explain several passages together** are written once and shown under each passage they explain, with a note naming all of them.
+- Each passage shows its **proofreading status**, the **GitHub names of the people who corrected it**, any **variant readings** with their sources, and a **history of changes**.
 
-1. [Python 3](https://www.python.org/downloads/) ಸ್ಥಾಪಿಸಿ (“Add python.exe to PATH” ಆರಿಸಿ).
-2. `START_HERE.bat` ಮೇಲೆ ಎರಡು ಬಾರಿ ಒತ್ತಿ. ಬ್ರೌಸರ್‌ನಲ್ಲಿ `http://127.0.0.1:8000/` ತೆರೆಯುತ್ತದೆ.
-3. ಅಲ್ಲಿ ಮಾಡಿದ ಬದಲಾವಣೆಗಳು ನೇರವಾಗಿ `content/` ಕಡತಗಳಲ್ಲಿ ಉಳಿಯುತ್ತವೆ.
-4. ನಂತರ `git add content`, `git commit`, `git push` ಮಾಡಿದರೆ ಲೈವ್ ತಾಣ ನವೀಕರಣಗೊಳ್ಳುತ್ತದೆ.
+## Correcting and improving the texts
 
----
+Anyone can correct a text. The only requirement is a free GitHub account, created at <https://github.com/signup> with an email address. Signing in uses GitHub's own official sign-in, which is free and works in India as elsewhere. Tarkakosha itself stores no passwords and relies on no other service.
 
-## In English
+A step-by-step guide in Sanskrit, Hindi, Kannada and English is on the site under **Guide**. In short:
 
-### How it works
+1. Open the passage and choose **Correct …** under the part that needs attention. Words selected beforehand are filled in automatically.
+2. Choose what to do:
+   - **Correct a few words.** Give a few words exactly as they now appear (enough to occur only once in that part) and the corrected words.
+   - **Add a variant reading** with its source (edition and page, or manuscript). The reading is listed under the passage; the main text is unchanged.
+   - **Set the proofreading status**: *not yet proofread*, *proofread once* or *verified*.
+   - **Report an error** when the right reading is uncertain.
+3. Press **Send through GitHub**. GitHub opens with every field already filled in; sign in and press **Create**.
 
-- All text lives in JSON files under `content/`. There is no server or database.
-- Every change on `main` makes GitHub Actions build the site and publish it on GitHub Pages.
-- Readers sign in with their GitHub account and use the site's “Contribute” form. Their text arrives as a GitHub Issue.
-- When you (the owner, or anyone with write access) add the label `approved` to that issue, the change is written into `content/`, committed and published automatically. To reject it, close the issue.
+The form checks the change before it is sent, for example that the words to be corrected occur exactly once, so that a correction cannot land in the wrong place. Input in Kannada script is converted to Devanagari.
 
-### How a text is divided
+**What happens next.** Every change arrives as a GitHub issue and is applied by an automated workflow:
 
-Every text is divided in its own way (only kārikās; adhyāya and sūtra; mūla and vyākhyā; …). Nothing in the site assumes one division.
+- Changes from the repository's owner and collaborators, and from contributors who already have **five** changes applied, are applied at once, and the site is republished within a few minutes.
+- Other changes wait for an editor's approval. GitHub notifies the contributor when the change is applied.
+- Each applied change is committed in the contributor's name, their GitHub name is added to the passage's list of correctors, and the change is recorded in the passage's history.
 
-- The **place** (`path`) says where a passage is, using the text's own levels. Any number of levels; one is enough.
-- The **parts** (`sections`) are the pieces of one passage, such as root text and commentary. An undivided passage is one part without a name.
-- A grantha may describe its own division with two optional lists, `levels` and `section_names`. The form shows these names as level labels and as buttons for adding parts, and fills a new passage with those parts. Contributors can set them in the form's “How this text is divided” box.
-- **Joint commentary.** When one commentary explains two or more sūtras together, write it once, in the first passage, and list the other passages in that part's “Other passages this part also explains” box, one per line: a sibling by its name alone, anything else as a full place joined with “ › ”. The site shows the part under every passage it covers, with a note naming all of them, and adds any listed place that does not exist yet as an empty passage. In a GitHub issue, put lines such as `@ सूत्रम्–२४` right under the part's `##` heading.
+**Discussion.** Every passage links to the questions already raised about it and offers to start a new discussion. Discussions are GitHub issues, tagged so that they can be found from the passage.
 
-### Going live from GitHub (once)
+**Undoing a change.** The history of a passage offers *Propose undoing this change* for each correction. It fills in the correction form with the change reversed, and is handled like any other correction.
 
-1. Open **Settings → Pages** in this repository.
-2. Under **Build and deployment → Source**, choose **GitHub Actions**.
-3. Wait for “Deploy site” to finish on the **Actions** tab (or start it there with *Run workflow*).
-4. The site is at `https://<your-username>.github.io/Tarkakosha/`.
+**Larger contributions.** To rewrite a whole passage, move it, change its parts, or add a new passage or a new text, use the full form under **Contribute**. These follow the same trust rule; deleting a passage always waits for an editor.
 
-### Editing on your own computer
+## For editors
 
-1. Install [Python 3](https://www.python.org/downloads/). Nothing else is needed.
-2. Run `START_HERE.bat` (Windows) or `python tools/serve.py`. It opens `http://127.0.0.1:8000/`.
-3. The editor saves straight into `content/`. Commit and push to publish.
+Editors are the repository's owner and anyone given write access to it.
 
-### Layout
+- **Approve** a waiting change by adding the label `approved` to its issue. The workflow applies it, comments, closes the issue and republishes the site. If the change can no longer be applied (for example, because the text has changed in the meantime), the workflow explains why on the issue and marks it `needs-review` again.
+- **Reject** a change by closing its issue.
+- **Reports** (label `report`) are never applied automatically; they are notes for an editor.
+- **Deletions** of passages always wait for approval.
+- A contributor is trusted after five applied changes by default. The number can be changed with the repository variable `TRUST_AFTER` (*Settings › Secrets and variables › Actions › Variables*).
 
-| Path | What it holds |
-| --- | --- |
-| `content/categories.json` | The list of categories |
-| `content/granthas/<category>/<id>.json` | One file per grantha: its name and its nodes (path + sections) |
-| `site/` | The website: `index.html`, `assets/css`, `assets/js` (plain JavaScript modules, no build step) |
-| `tools/build.py` | Checks `content/` and builds the site into `_site/` |
-| `tools/serve.py` | Local editing server (listens only on 127.0.0.1) |
-| `tools/issue_to_content.py` | Turns an approved contribution issue into a content change |
-| `.github/workflows/` | `deploy.yml` (publish), `ci.yml` (checks on pull requests), `contribution.yml` (approved issues) |
-| `tests/` | Python and Node tests |
+The labels the workflows use (`contribution`, `correction`, `approved`, `needs-review`, `applied`, `report`, `discussion`) are created automatically by the deployment workflow.
 
-### A grantha file
+## How a text is structured
+
+All content is plain JSON under `content/`. There is no database and no server-side code.
+
+- `content/categories.json` lists the categories.
+- `content/granthas/<category>/<id>.json` holds one text.
+- `content/history/<id>.json` records the corrections applied to one text through the site.
+
+Every text is divided in its own way, and nothing in the site assumes one division. A text consists of **passages** (`nodes`). Each passage has:
+
+- a **place** (`path`): where it stands in the text, using the text's own levels from the top down (for example adhyāya › āhnika › sūtra). Any number of levels is allowed; one is enough.
+- one or more **parts** (`sections`): the pieces of the passage, such as root text and commentary. An undivided passage has a single part without a heading.
+
+A text may name its levels and its usual parts in `levels` and `section_names`; the forms use these names. A part that explains several passages together is written once and lists the other passages in `also`.
 
 ```json
 {
   "id": "nyayasootrani",
   "name_sa": "न्यायसूत्राणि",
   "category_id": "pracheenagranthah",
-  "description_sa": "",
+  "description_sa": "…",
   "levels": ["अध्यायः", "आह्निकम्", "सूत्रम्"],
   "section_names": ["सूत्रम्", "भाष्यम्"],
   "nodes": [
     {
       "path": ["प्रथमोऽध्यायः", "प्रथमाह्निकम्", "सूत्रम्–१"],
+      "status": "proofread",
+      "editors": ["github-user"],
       "sections": [
         { "heading": "सूत्रम्", "text": "…" },
-        { "heading": "भाष्यम्", "text": "…" }
+        {
+          "heading": "भाष्यम्",
+          "text": "…",
+          "also": [["प्रथमोऽध्यायः", "प्रथमाह्निकम्", "सूत्रम्–२"]],
+          "variants": [{ "anchor": "…", "reading": "…", "source": "…" }]
+        }
       ]
     }
   ]
 }
 ```
 
-`path` is the place of the passage in the book, using the book's own levels. A blank line inside `text` starts a new paragraph. `description_sa`, `levels` and `section_names` are optional. A part may also carry `"also"`: a list of the full paths of the other passages it explains jointly, for example `"also": [["सप्तमोऽध्यायः", "द्वितीयाह्निकम्", "सूत्रम्–२४"]]`. Renaming or deleting a passage through the tools keeps these links right.
+| Field | Meaning |
+| --- | --- |
+| `description_sa`, `levels`, `section_names` | Optional description and division of the text |
+| `path` | The place of the passage, one name per level |
+| `sections[].text` | The text of a part; a blank line starts a new paragraph |
+| `sections[].also` | Other passages this part explains jointly (full paths) |
+| `sections[].variants` | Variant readings: the words in the text (`anchor`), the other reading and its source |
+| `status` | `proofread` or `verified`; absent when not yet proofread |
+| `editors` | GitHub user names of the people whose corrections were applied |
 
-### Accessibility
+`python tools/build.py --check` validates every file against these rules.
 
-- Works fully with the keyboard and with screen readers. Checked against WCAG rules with axe-core; still to be tried with NVDA and JAWS.
-- Skip link, landmarks, one main heading per page; focus moves to the page heading after each navigation; results and errors are announced.
-- No single-key shortcuts that clash with screen-reader keys.
-- Text can be read in Devanagari, Kannada or IAST; the interface is in Sanskrit, Kannada or English.
-- Search accepts Devanagari, Kannada or plain Roman letters (`nyaya`, `nyAya`, `nyāya`).
-- Light, dark and high-contrast themes, and text size from 80% to 200%.
+## Sources and licences
 
-### Checks
+Each text's description, shown on its first page, names its source and its licence. Texts taken from other projects keep their original licences:
+
+- *Sarvatantrasiddhāntapadārthalakṣaṇasaṃgraha*: Sanskrit Wikisource, CC BY-SA 3.0.
+- *Tarkasaṅgraha* with *Nyāyabodhinī*: Sanskrit Wikisource, CC BY-SA 4.0.
+- *Nyāyabhāṣya* of Vātsyāyana: SARIT, CC BY-SA 3.0.
+
+The other texts were supplied as files by the project owner, without a stated licence; their descriptions record where they came from and how they were divided.
+
+## Accessibility
+
+Accessibility is a primary requirement of the project, not an addition.
+
+- Every function works with the keyboard alone and with screen readers. Pages have a skip link, landmarks and a single main heading; focus moves to the new heading after each navigation; search results, form errors and saved changes are announced.
+- Forms list their errors in a summary that links to each field, and mark invalid fields for assistive technology.
+- Sanskrit, Hindi, Kannada and English text is marked with its language, so that screen readers pronounce it correctly.
+- There are no single-key shortcuts that could conflict with screen-reader commands.
+- Text size can be raised to 200%, and light, dark and high-contrast themes are available.
+- Pages are checked automatically against WCAG rules with axe-core. Testing with NVDA and JAWS is welcome; please report any difficulty through the site or as an issue.
+
+## Running the site on your own computer
+
+The site is plain HTML, CSS and JavaScript modules; the front end has no build step. Only [Python 3](https://www.python.org/downloads/) is needed.
+
+**Edit locally, saving straight into `content/`:**
+
+```
+python tools/serve.py
+```
+
+On Windows, double-click `START_HERE.bat`. The site opens at <http://127.0.0.1:8000/>. The local server listens only on this computer, and in this mode the forms save directly into `content/` instead of opening GitHub. Commit and push the changes to publish them.
+
+**Build the published site:**
+
+```
+python tools/build.py --out _site --repo <owner>/<name>
+```
+
+This validates `content/`, copies `site/` and writes the data files (catalogue, texts, search index and histories) into `_site/`. The `--repo` option enables the contribution and correction links.
+
+## Publishing from GitHub
+
+GitHub Actions publishes the site to GitHub Pages whenever `main` changes. To set this up once:
+
+1. In the repository, open **Settings › Pages**.
+2. Under **Build and deployment › Source**, choose **GitHub Actions**.
+3. Wait for *Deploy website* to finish on the **Actions** tab, or start it there with *Run workflow*.
+
+The site is then available at `https://<owner>.github.io/<repository>/`.
+
+## Project layout
+
+| Path | Contents |
+| --- | --- |
+| `content/` | All texts, categories and correction histories (JSON) |
+| `site/index.html` | The single page of the website |
+| `site/assets/js/` | Plain JavaScript modules: pages and navigation (`app.js`), correction form (`fix.js`), full editor (`editor.js`), guide (`help.js`), interface text (`i18n.js`), scripts and search folding (`translit.js`) |
+| `site/assets/css/` | Styles, including the dark and high-contrast themes |
+| `tools/content.py` | Rules for the content and the code that applies changes |
+| `tools/build.py` | Validates `content/` and builds the site |
+| `tools/serve.py` | Local editing server |
+| `tools/issue_to_content.py` | Turns a contribution or correction issue into a content change |
+| `.github/ISSUE_TEMPLATE/` | The issue forms the website fills in: contribution, correction and discussion |
+| `.github/workflows/` | `deploy.yml` (publish), `ci.yml` (checks), `contribution.yml` (apply contributions) |
+| `tests/` | Python tests (`test_tools.py`) and JavaScript tests (`tests/js/`) |
+
+## Tests and checks
 
 ```
 python tools/build.py --check
@@ -124,6 +220,8 @@ python -m unittest discover -s tests
 node --test tests/js/*.test.mjs
 ```
 
-### License
+The same checks run on every pull request.
 
-GPL-3.0, see `LICENSE`. Texts taken from other sources keep their own licences, which each text's description states (for example, the Sarvalakshana from Sanskrit Wikisource and the Nyaya Bhashya from SARIT are CC BY-SA 3.0, and the Tarkasangraha with Nyayabodhini from Sanskrit Wikisource is CC BY-SA 4.0). Some texts were supplied as files by the project owner with no licence stated; their descriptions say where they came from.
+## Licence
+
+The software is licensed under the GNU General Public License, version 3; see [`LICENSE`](LICENSE). The texts keep the licences stated in their descriptions, as described under [Sources and licences](#sources-and-licences).

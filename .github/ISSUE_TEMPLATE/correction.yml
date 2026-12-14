@@ -1,0 +1,65 @@
+name: "संशोधनम् (Correct a passage)"
+description: "Correct a few words, add a variant reading, set the proofreading status or report an error. The website's own form fills this in for you."
+title: "संशोधनम्: "
+labels: ["correction"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        धन्यवादः! Please use the website's "correct" button: it fills in every field below.
+        Corrections from trusted contributors are applied at once; others are applied when an editor approves them.
+  - type: input
+    id: kind
+    attributes:
+      label: "प्रकारः (Kind)"
+      description: "correction, variant, status or report"
+      value: "correction"
+    validations:
+      required: true
+  - type: input
+    id: grantha_id
+    attributes:
+      label: "ग्रन्थसङ्केतः (Grantha id)"
+    validations:
+      required: true
+  - type: textarea
+    id: path
+    attributes:
+      label: "स्थानम् (Place: one level per line)"
+  - type: input
+    id: part
+    attributes:
+      label: "अंशसङ्ख्या (Part number)"
+      description: "1 for the first part of the passage, 2 for the second, and so on."
+  - type: input
+    id: heading
+    attributes:
+      label: "अंशनाम (Part name)"
+  - type: textarea
+    id: find
+    attributes:
+      label: "वर्तमानः पाठः (Words now in the text)"
+      description: "Copy a few words exactly as they are now, enough that they occur only once in that part."
+  - type: textarea
+    id: replace
+    attributes:
+      label: "शुद्धः पाठः (Corrected words)"
+  - type: textarea
+    id: reading
+    attributes:
+      label: "पाठभेदः (Other reading)"
+  - type: input
+    id: source
+    attributes:
+      label: "आकरः (Source of the other reading)"
+      description: "Edition, page or manuscript."
+  - type: input
+    id: status
+    attributes:
+      label: "शोधनस्थितिः (Proofreading status)"
+      description: "proofread, verified, or empty for not yet proofread."
+  - type: textarea
+    id: note
+    attributes:
+      label: "टिप्पणी (Note)"
+      description: "Optional: your source, or what is wrong (for a report)."

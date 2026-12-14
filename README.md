@@ -26,7 +26,7 @@ Tarkakosha brings together the classical texts of the Nyāya and Vaiśeṣika sc
 
 ## What the library holds
 
-The home page lists the texts in the order of the Nyāya tradition: introductions to the authors (ग्रन्थकर्तृपरिचयः), ancient texts (प्राचीनग्रन्थाः), later texts (अर्वाचीनग्रन्थाः) and Navya-Nyāya texts (नव्यग्रन्थाः), followed by three works shown with all their commentaries (तत्त्वचिन्तामणिः, न्यायसिद्धान्तमुक्तावली and तर्कसङ्ग्रहः) and a glossary of technical terms (पारिभाषिकपदार्थकोषः). The group lists name each work once; a work with several commentaries opens a page that lists them. The library currently holds twelve full texts:
+The home page lists the texts in the order of the Nyāya tradition: introductions to the authors (ग्रन्थकर्तृपरिचयः), ancient texts (प्राचीनग्रन्थाः), later texts (अर्वाचीनग्रन्थाः) and Navya-Nyāya texts (नव्यग्रन्थाः), followed by three works shown with all their commentaries (तत्त्वचिन्तामणिः, न्यायसिद्धान्तमुक्तावली and तर्कसङ्ग्रहः) and a glossary of technical terms (पारिभाषिकपदार्थकोषः). The group lists name each work once; a work with several commentaries opens a page that lists them. The library currently holds sixteen texts:
 
 | Group | Text | Divided by | Parts of each passage |
 | --- | --- | --- | --- |
@@ -36,12 +36,16 @@ The home page lists the texts in the order of the Nyāya tradition: introduction
 | प्राचीनग्रन्थाः | वैशेषिकदर्शनम्, with Upaskāra, Vivṛti and Bhāṣya | adhyāya › āhnika › sūtra | sūtra, three commentaries, variant readings |
 | अर्वाचीनग्रन्थाः | तर्कभाषा, with Prakāśikā | padārtha › prakaraṇa › sentence | mūla, Prakāśikā |
 | अर्वाचीनग्रन्थाः | न्यायसंग्रहः, with Nyāyārthamañjūṣā | vakṣaskāra › nyāya | mūla, Nyāyārthamañjūṣā |
+| अर्वाचीनग्रन्थाः | न्यायकुसुमाञ्जलिः (Udayana) | stabaka › kārikā | kārikā, prose |
+| नव्यग्रन्थाः | तत्त्वचिन्तामणिः (Gaṅgeśa) | khaṇḍa › vāda | text |
 | नव्यग्रन्थाः | न्यायसिद्धान्तमुक्तावली, with Kārikāvalī and Muktāvalīsaṅgraha | khaṇḍa › kārikā | kārikā, Muktāvalī, Muktāvalīsaṅgraha |
 | नव्यग्रन्थाः | तर्कसङ्ग्रहः, with Dīpikā | topic › sentence | mūla, Dīpikā |
 | नव्यग्रन्थाः | तर्कसङ्ग्रहः, with Nyāyabodhinī | topic › sentence | mūla, Nyāyabodhinī |
 | नव्यग्रन्थाः | तर्कसङ्ग्रहः, with Dīpikā, Prakāśikā, Bālapriyā and Prasāraṇā | section › topic › sentence | argument, mūla, four commentaries |
 | नव्यग्रन्थाः | पारिभाषिकपदार्थसङ्ग्रहः | topic | text |
 | पारिभाषिकपदार्थकोषः | सर्वतन्त्रसिद्धान्तपदार्थलक्षणसंग्रहः (letter अ) | letter › term | definition, text |
+| पारिभाषिकपदार्थकोषः | पारिभाषिकपदार्थावली | letter › term | explanation |
+| पारिभाषिकपदार्थकोषः | न्यायकोशः (Jhalakikar, third edition, 1928) | letter › term | explanation |
 
 The first page of every text says what the text is and lists all its passages. The source and licence of a text are shown at its end: below the list of passages, and after its last passage.
 
@@ -159,6 +163,9 @@ Each text's source and licence are shown at the end of the text. Texts taken fro
 - *Sarvatantrasiddhāntapadārthalakṣaṇasaṃgraha*: Sanskrit Wikisource, CC BY-SA.
 - *Tarkasaṅgraha* with *Nyāyabodhinī*: Sanskrit Wikisource, CC BY-SA.
 - *Nyāyabhāṣya* of Vātsyāyana: SARIT, CC BY-SA.
+- *Nyāyakusumāñjali* of Udayana: Sanskrit Wikisource, CC BY-SA. Errors from an old font conversion were corrected by script; the text still needs proofreading.
+- *Tattvacintāmaṇi* of Gaṅgeśa: Sanskrit Wikisource (from the Rashtriya Sanskrit Sansthan digital edition), CC BY-SA. The text still needs proofreading.
+- *Nyāyakośa* of Bhīmācārya Jhalakīkar, third edition revised by Vāsudev Shāstrī Abhyankar (Bhandarkar Oriental Research Institute, 1928): machine-read text of the printed book. Headwords were found by script, so some entries remain inside the entry before them; the text still needs proofreading.
 
 ## Accessibility
 

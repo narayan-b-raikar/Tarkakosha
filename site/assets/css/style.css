@@ -172,6 +172,8 @@ h3 { font-size: 1.15rem; margin: 0 0 0.25rem; }
 .history-entries li { margin-bottom: 0.75rem; }
 .history-entries p { margin: 0.15rem 0; }
 .status-filter select { margin-bottom: 0.5rem; }
+.source-note { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--border, #ccc); font-size: 0.95em; }
+.source-note h2 { font-size: 1.1em; }
 .fix-form .check { margin: 0.3rem 0; }
 .fix-row, .fix-part { margin: 0.75rem 0; }
 .fix-row label, .fix-part label { display: block; font-weight: 700; margin-top: 0.5rem; }

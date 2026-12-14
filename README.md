@@ -41,7 +41,7 @@ The library is organised in six categories: ancient texts (प्राचीन
 | पारिभाषिकपदार्थसङ्ग्रहः | topic | text |
 | सर्वतन्त्रसिद्धान्तपदार्थलक्षणसंग्रहः (letter अ) | letter › term | definition, text |
 
-The first page of every text describes the text and its source, and lists all its passages.
+The first page of every text says what the text is and lists all its passages. The source and licence of a text are shown at its end: below the list of passages, and after its last passage.
 
 ## Reading the texts
 
@@ -112,6 +112,7 @@ A text may name its levels and its usual parts in `levels` and `section_names`; 
   "name_sa": "न्यायसूत्राणि",
   "category_id": "pracheenagranthah",
   "description_sa": "…",
+  "source_sa": "…",
   "levels": ["अध्यायः", "आह्निकम्", "सूत्रम्"],
   "section_names": ["सूत्रम्", "भाष्यम्"],
   "nodes": [
@@ -135,7 +136,9 @@ A text may name its levels and its usual parts in `levels` and `section_names`; 
 
 | Field | Meaning |
 | --- | --- |
-| `description_sa`, `levels`, `section_names` | Optional description and division of the text |
+| `description_sa` | Optional one-line description: what the text is |
+| `source_sa` | Optional source and licence, shown at the end of the text |
+| `levels`, `section_names` | Optional names of the text's levels and usual parts, used by the forms |
 | `path` | The place of the passage, one name per level |
 | `sections[].text` | The text of a part; a blank line starts a new paragraph |
 | `sections[].also` | Other passages this part explains jointly (full paths) |
@@ -147,7 +150,7 @@ A text may name its levels and its usual parts in `levels` and `section_names`; 
 
 ## Sources and licences
 
-Each text's description, shown on its first page, names its source and its licence. Texts taken from other projects keep their original licences:
+Each text's source and licence are shown at the end of the text. Texts taken from other projects keep their original licences:
 
 - *Sarvatantrasiddhāntapadārthalakṣaṇasaṃgraha*: Sanskrit Wikisource, CC BY-SA.
 - *Tarkasaṅgraha* with *Nyāyabodhinī*: Sanskrit Wikisource, CC BY-SA.

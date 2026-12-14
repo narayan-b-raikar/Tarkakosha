@@ -210,20 +210,14 @@ function copyLinkButton() {
   }, t('copy_link'));
 }
 
-function countNote(text) {
-  return h('span', { class: 'muted' }, ` (${text})`);
-}
-
 async function viewHome() {
   const catalog = await loadCatalog();
   const cats = h('ul', { class: 'card-list' });
   for (const c of catalog.categories) {
     cats.append(h('li', { class: 'card' },
       h('h3', {}, h('a', { href: href.category(c.id), lang: contentLang() }, tx(c.name_sa))),
-      h('p', { class: 'muted' }, t('granthas_count', { n: c.granthas.length })),
       c.granthas.length ? h('ul', { class: 'plain' }, c.granthas.map((g) => h('li', {},
-        h('a', { href: href.grantha(g.id), lang: contentLang() }, tx(g.name_sa)),
-        countNote(t('parts_count', { n: g.parts }))))) : null));
+        h('a', { href: href.grantha(g.id), lang: contentLang() }, tx(g.name_sa))))) : null));
   }
   return {
     title: `${t('site_title')} – ${t('tagline')}`,
@@ -259,8 +253,7 @@ async function viewCategory(route) {
       h('h1', { tabindex: '-1', lang: contentLang() }, tx(cat.name_sa)),
       cat.granthas.length
         ? h('ul', { class: 'plain big-links' }, cat.granthas.map((g) => h('li', {},
-          h('a', { href: href.grantha(g.id), lang: contentLang() }, tx(g.name_sa)),
-          countNote(t('parts_count', { n: g.parts })))))
+          h('a', { href: href.grantha(g.id), lang: contentLang() }, tx(g.name_sa)))))
         : h('p', {}, t('no_granthas')),
     ],
   };
@@ -438,9 +431,6 @@ function historyBox(g, node) {
 
 /** On a text's first page: how much is proofread, and the passages of one status. */
 function statusFilter(g) {
-  const n = g.nodes.length;
-  const ver = g.nodes.filter((x) => x.status === 'verified').length;
-  const done = ver + g.nodes.filter((x) => x.status === 'proofread').length;
   const select = h('select', { id: 'status-filter' },
     h('option', { value: 'all' }, t('filter_all')),
     ['none', 'proofread', 'verified'].map((st) => h('option', { value: st }, t(`status_filter_${st}`))));
@@ -457,8 +447,13 @@ function statusFilter(g) {
   });
   return h('section', { class: 'status-filter', 'aria-labelledby': 'status-filter-h' },
     h('h2', { id: 'status-filter-h' }, t('filter_heading')),
-    h('p', {}, t('filter_summary', { n, done, ver })),
     h('label', { for: 'status-filter' }, t('filter_label')), ' ', select, count, list);
+}
+
+function sourceNote(g) {
+  return h('section', { class: 'source-note', 'aria-labelledby': 'source-note-h' },
+    h('h2', { id: 'source-note-h' }, t('source_heading')),
+    ...paragraphs(g.source_sa));
 }
 
 async function viewNode(route) {
@@ -485,12 +480,6 @@ async function viewNode(route) {
   const heading = path.length ? nodeTitle(path) : tx(g.name_sa);
   const body = [breadcrumb(crumbs), h('h1', { tabindex: '-1', lang: L }, heading)];
   if (!path.length && g.description_sa) body.push(...paragraphs(g.description_sa));
-  if (!path.length && g.levels?.length) {
-    body.push(h('p', { class: 'muted structure-line' }, t('structure_levels', { names: g.levels.map(tx).join(' › ') })));
-  }
-  if (!path.length && g.section_names?.length) {
-    body.push(h('p', { class: 'muted structure-line' }, t('structure_parts', { names: g.section_names.map(tx).join(', ') })));
-  }
 
   if (node) {
     body.push(passageInfo(node));
@@ -523,6 +512,11 @@ async function viewNode(route) {
         h('a', { href: href.node(g.id, c.path), lang: L }, tx(c.name)))))
       : fullTreeList(g.id, tree));
   }
+
+  // Source and licence come at the end of the text: on its first page below the
+  // contents, and on its last passage below the reading.
+  const isLast = node && g.nodes.indexOf(node) === g.nodes.length - 1;
+  if (g.source_sa && (!path.length || isLast)) body.push(sourceNote(g));
 
   if (node) {
     const i = g.nodes.indexOf(node);

@@ -58,6 +58,25 @@ Proofreading and corrections.  A passage may also carry
 and a section may carry "variants", other readings of words in it with their
 source: [{"anchor": "words in the text", "reading": "...", "source": "..."}].
 History of applied corrections is kept in content/history/<grantha id>.json.
+
+Reading pages.  By default every passage has a page of its own.  A text
+without commentary, such as the bare sūtras, can instead be read like a book:
+
+    "page_level"     2 shows every passage under an āhnika (level 2) on the
+                     āhnika's page, one after another, without part headings
+    "hidden_sections" names of parts kept in the data but not shown on a
+                     page of passages (for example "विषयः", a note on each sūtra's
+                     topic), so the reading is the passages alone
+
+Extracts.  content/views.json lists texts made from one part of another
+text, for example the kārikās alone from a text with commentary:
+
+    [{"id": "karikavali", "name_sa": "...", "category_id": "karikah",
+      "of": "nyayasiddhantamuktavali", "section": "कारिका",
+      "description_sa": "..."}]
+
+They are built when the site is built and are not edited themselves: each
+passage links to its place in the full text, where it is corrected.
 """
 import json
 import os
@@ -124,7 +143,41 @@ def load(root):
             key = gid if gid not in granthas else f"{gid}@{f}"
             granthas[key] = g
             files[key] = f
-    return {"categories": categories, "granthas": granthas, "files": files}
+    views_file = root / "views.json"
+    views = read_json(views_file) if views_file.exists() else []
+    return {"categories": categories, "granthas": granthas, "files": files, "views": views}
+
+
+def derived_granthas(data):
+    """The extracts listed in views.json, built from their full texts."""
+    out = []
+    by_id = {g.get("id"): g for g in data["granthas"].values() if isinstance(g, dict)}
+    for v in data.get("views") or []:
+        src = by_id.get(v.get("of"))
+        if not src:
+            continue
+        section = nfc(v.get("section", ""))
+        levels = clean_names(src.get("levels"), "levels", MAX_LEVELS)
+        nodes = []
+        for n in normalized_grantha(src)["nodes"]:
+            texts = [s["text"] for s in n["sections"] if s["heading"] == section and s["text"].strip()]
+            if texts:
+                nodes.append({"path": n["path"], "sections": [{"heading": "", "text": "\n\n".join(texts)}]})
+        depth = max((len(n["path"]) for n in nodes), default=1)
+        g = {
+            "id": v["id"],
+            "name_sa": nfc(v.get("name_sa", "")),
+            "category_id": v.get("category_id"),
+            "description_sa": nfc(v.get("description_sa", "")),
+            "source_sa": nfc(src.get("source_sa", "")),
+            "view_of": src["id"],
+            "page_level": max(depth - 1, 1),
+            "nodes": nodes,
+        }
+        if levels:
+            g["levels"] = levels
+        out.append(g)
+    return out
 
 
 def clean_path(path):
@@ -307,6 +360,12 @@ def validate(data):
                 clean_names(g.get(key), key, MAX_LEVELS if key == "levels" else MAX_NAMES)
             except ContentError as exc:
                 errors.append(f"{where}: {exc}")
+        pl = g.get("page_level")
+        if pl is not None and (not isinstance(pl, int) or isinstance(pl, bool) or not 1 <= pl <= MAX_LEVELS):
+            errors.append(f"{where}: page_level must be a whole number from 1 to {MAX_LEVELS}")
+        hs = g.get("hidden_sections", [])
+        if not isinstance(hs, list) or not all(isinstance(x, str) and x for x in hs):
+            errors.append(f"{where}: hidden_sections must be a list of names")
         nodes = g.get("nodes")
         if not isinstance(nodes, list):
             errors.append(f"{where}: nodes must be a list")
@@ -332,6 +391,24 @@ def validate(data):
             if tuple(a) not in seen:
                 errors.append(f"{where}: node {i + 1}: part {heading or '(no name)'} is shared with "
                               f"{' › '.join(a)}, which does not exist")
+    gids = {g.get("id") for g in data["granthas"].values() if isinstance(g, dict)}
+    views = data.get("views") or []
+    if not isinstance(views, list):
+        return errors + ["views.json must be a list"]
+    for v in views:
+        vid = v.get("id") if isinstance(v, dict) else None
+        if not isinstance(vid, str) or not ID_RE.match(vid):
+            errors.append(f"views.json: bad id {vid!r}")
+            continue
+        if vid in gids:
+            errors.append(f"views.json: id {vid} is already used")
+        gids.add(vid)
+        if v.get("of") not in gids:
+            errors.append(f"views.json: {vid}: unknown text {v.get('of')!r}")
+        if v.get("category_id") not in cat_ids:
+            errors.append(f"views.json: {vid}: unknown category_id {v.get('category_id')!r}")
+        if not nfc(v.get("name_sa", "")).strip() or not nfc(v.get("section", "")).strip():
+            errors.append(f"views.json: {vid}: name_sa and section are needed")
     return errors
 
 

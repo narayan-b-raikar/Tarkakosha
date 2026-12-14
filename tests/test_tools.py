@@ -235,6 +235,41 @@ class BuildTest(unittest.TestCase):
             self.assertTrue((out / ".nojekyll").exists())
 
 
+    def test_view_takes_one_part_and_is_not_searched(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = make_content(tmp)
+            C.write_json(root / "views.json", [{
+                "id": "sootramatram", "name_sa": "सूत्रमात्रम्", "category_id": "navya",
+                "of": "nyayasutrani", "section": "सूत्रम्",
+            }])
+            data = C.load(root)
+            self.assertEqual(C.validate(data), [])
+            views = C.derived_granthas(data)
+            self.assertEqual(len(views), 1)
+            v = views[0]
+            self.assertEqual(v["view_of"], "nyayasutrani")
+            self.assertEqual(v["page_level"], 2)
+            self.assertEqual(v["nodes"][0]["sections"], [{"heading": "", "text": "प्रमाण"}])
+            out = Path(tmp) / "_site"
+            self.assertEqual(B.build(root, ROOT / "site", out, repo="owner/repo"), [])
+            self.assertTrue((out / "data" / "granthas" / "sootramatram.json").exists())
+            search = json.loads((out / "data" / "search.json").read_text(encoding="utf-8"))
+            self.assertFalse(any(e.get("g") == "sootramatram" for e in search))
+
+    def test_bad_view_and_page_fields_are_reported(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = make_content(tmp)
+            g = C.read_json(root / "granthas" / "prachina" / "nyayasutrani.json")
+            g["page_level"] = 0
+            g["hidden_sections"] = "विषयः"
+            C.write_json(root / "granthas" / "prachina" / "nyayasutrani.json", g)
+            C.write_json(root / "views.json", [{"id": "x", "name_sa": "x", "category_id": "navya", "of": "missing", "section": "सूत्रम्"}])
+            errors = C.validate(C.load(root))
+            self.assertTrue(any("page_level" in e for e in errors))
+            self.assertTrue(any("hidden_sections" in e for e in errors))
+            self.assertTrue(any("missing" in e for e in errors))
+
+
 class IssueTest(unittest.TestCase):
     BODY = (
         "### क्रिया (Action: save or delete)\n\nsave\n\n"

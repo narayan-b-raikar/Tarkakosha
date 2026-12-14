@@ -31,6 +31,45 @@ function findTreeItem(tree, path) {
 const pathLabel = (path) => (path.length ? path.map(tx).join(' › ') : t('root_part'));
 const nodeTitle = (path) => (path.length ? tx(path[path.length - 1]) : t('root_part'));
 
+/** A text read like a book (bare sūtras, kārikās) has pages at this level; the
+ *  passages below it are shown one after another on that page. 0: every passage
+ *  has its own page. */
+const pageLevel = (g) => (Number.isInteger(g?.page_level) && g.page_level > 0 ? g.page_level : 0);
+
+/** The paths of a book's pages, in the order of the text. */
+function bookPages(g) {
+  const pl = pageLevel(g);
+  const out = [];
+  const seen = new Set();
+  for (const n of g.nodes) {
+    if (n.path.length < pl) continue;
+    const p = n.path.slice(0, pl);
+    const k = JSON.stringify(p);
+    if (!seen.has(k)) { seen.add(k); out.push(p); }
+  }
+  return out;
+}
+
+const DEVA_DIGITS = '०१२३४५६७८९';
+const devaNum = (n) => String(n).replace(/[0-9]/g, (d) => DEVA_DIGITS[d]);
+
+/** "१.२.५": the place of each level above the passage, then the passage's own
+ *  number from its name ("सूत्रम्–५"). Null when the name has no number. */
+function passageNumber(tree, path) {
+  const m = /[–-]\s*([०-९0-9]+)\s*$/.exec(path[path.length - 1] || '');
+  if (!m) return null;
+  const parts = [];
+  let cur = tree;
+  for (const name of path.slice(0, -1)) {
+    const i = cur.children.findIndex((c) => c.name === name);
+    if (i < 0) return null;
+    parts.push(devaNum(i + 1));
+    cur = cur.children[i];
+  }
+  parts.push(devaNum(m[1]));
+  return parts.join('.');
+}
+
 // --------------------------------------------------------------------------
 // Header, settings and sidebar
 // --------------------------------------------------------------------------
@@ -109,18 +148,18 @@ async function refreshAll(focusId) {
   if (focusId) document.getElementById(focusId)?.focus();
 }
 
-function treeList(gid, item, current, depth = 0) {
+function treeList(gid, item, current, depth = 0, limit = 0) {
   const ul = h('ul', { class: depth ? 'tree' : 'tree tree-root' });
   for (const child of item.children) {
-    const isCurrent = samePath(child.path, current);
+    const isCurrent = samePath(child.path, limit ? current.slice(0, limit) : current);
     const open = child.children.length > 0 && startsWithPath(current, child.path);
     const link = h('a', {
       href: href.node(gid, child.path), lang: contentLang(),
       'aria-current': isCurrent ? 'page' : null,
     }, tx(child.name));
     const li = h('li');
-    if (child.children.length) {
-      const sub = treeList(gid, child, current, depth + 1);
+    if (child.children.length && !(limit && depth + 1 >= limit)) {
+      const sub = treeList(gid, child, current, depth + 1, limit);
       sub.hidden = !open;
       const btn = h('button', {
         type: 'button', class: 'tree-toggle', 'aria-expanded': open ? 'true' : 'false',
@@ -154,7 +193,7 @@ async function renderSidebar(currentGid = '', currentPath = []) {
         href: href.grantha(g.id), lang: contentLang(),
         'aria-current': isCur && !currentPath.length ? 'page' : null,
       }, tx(g.name_sa)));
-      if (isCur && grantha) li.append(treeList(g.id, buildTree(grantha.nodes), currentPath));
+      if (isCur && grantha) li.append(treeList(g.id, buildTree(grantha.nodes), currentPath, 0, pageLevel(grantha)));
       items.append(li);
     }
     if (!cat.granthas.length) items.append(h('li', { class: 'muted' }, t('no_granthas')));
@@ -247,11 +286,51 @@ async function viewWork(route) {
   };
 }
 
-function fullTreeList(gid, item) {
-  if (!item.children.length) return null;
-  return h('ul', { class: 'contents-list' }, item.children.map((c) => h('li', {},
-    h('a', { href: href.node(gid, c.path), lang: contentLang() }, tx(c.name)),
-    fullTreeList(gid, c))));
+/** A book page: every passage under it, one after another, each with its
+ *  number, without part headings. Parts named in hidden_sections are left out.
+ *  In an extract each number leads to the passage in the full text. */
+function bookPage(g, tree, pagePath) {
+  const L = contentLang();
+  const out = [];
+  const corrections = [];
+  const hidden = new Set(g.hidden_sections || []);
+  let list = null;
+  let first = true;
+  g.nodes.forEach((n, i) => {
+    if (!startsWithPath(n.path, pagePath)) return;
+    const texts = n.sections.filter((s) => !hidden.has(s.heading) && String(s.text).trim());
+    if (samePath(n.path, pagePath)) { texts.forEach((s) => out.push(...paragraphs(s.text))); return; }
+    if (!list) { list = h('ul', { class: 'passage-list' }); out.push(list); }
+    const num = passageNumber(tree, n.path) || tx(n.path[n.path.length - 1]);
+    const label = g.view_of
+      ? h('a', { href: href.node(g.view_of, n.path), class: 'passage-no', lang: L }, num)
+      : h('span', { class: 'passage-no', lang: L }, num);
+    list.append(h('li', { id: `p${i}`, tabindex: '-1' }, label,
+      h('div', { class: 'passage-text' }, ...texts.flatMap((s) => paragraphs(s.text)))));
+    if (!g.view_of) {
+      corrections.push(h('li', {}, h('a', { href: href.fix({ g: g.id, p: JSON.stringify(n.path) }), lang: L },
+        t('correct_this', { name: num }))));
+    }
+    first = false;
+  });
+  if (first && !out.length) out.push(h('p', { class: 'muted' }, t('empty_part')));
+  return { out, corrections };
+}
+
+/** Buttons to the page before and after, in a book. */
+function bookPager(g, path, label, where) {
+  const pages = bookPages(g);
+  const pl = pageLevel(g);
+  const i = path.length >= pl
+    ? pages.findIndex((p) => samePath(p, path.slice(0, pl)))
+    : pages.findIndex((p) => startsWithPath(p, path));
+  if (i < 0) return null;
+  const prev = pages[i - 1];
+  const next = path.length >= pl ? pages[i + 1] : pages[i];
+  if (!prev && !next) return null;
+  return h('nav', { class: `pager pager-${where}`, 'aria-label': label },
+    pagerLink(g.id, prev && { path: prev }, 'prev', t('prev')),
+    pagerLink(g.id, next && { path: next }, 'next', t('next')));
 }
 
 /** The editing and proofreading tools of a page, kept together in one menu so
@@ -485,15 +564,21 @@ async function viewNode(route) {
   if (!info) return viewNotFound();
   const g = await loadGrantha(route.id);
   const tree = buildTree(g.nodes);
-  const path = route.path;
+  const pl = pageLevel(g);
+  let path = route.path;
+  // In a book an address of one passage opens its page, at that passage.
+  let target = null;
+  if (pl && path.length > pl) { target = path; path = path.slice(0, pl); }
   let item = path.length ? findTreeItem(tree, path) : tree;
   if (!item && route.moved) {
     // An old address whose part has another name here opens the text's first page.
-    path.length = 0;
+    path = [];
+    target = null;
     item = tree;
     history.replaceState(null, '', href.grantha(g.id));
   }
   if (!item) return viewNotFound();
+  const book = pl > 0 && path.length === pl;
   const node = item.index >= 0 ? g.nodes[item.index] : null;
 
   const L = contentLang();
@@ -511,14 +596,23 @@ async function viewNode(route) {
 
   // Under the heading: moving between passages, the link, and one menu that
   // holds every editing and proofreading tool, so none of them sits in the text.
-  const top = pager(g, path, node, t('pager'), 'top');
+  const top = pl ? bookPager(g, path, t('pager'), 'top') : pager(g, path, node, t('pager'), 'top');
   if (top) body.push(top);
   const corrections = [];
   const tools = h('div', { class: 'page-tools' }, copyLinkButton());
   body.push(tools);
   if (!path.length && g.description_sa) body.push(...paragraphs(g.description_sa));
 
-  if (node) {
+  let focus = null;
+  if (book) {
+    const page = bookPage(g, tree, path);
+    body.push(h('div', { class: 'sections book' }, ...page.out));
+    corrections.push(...page.corrections);
+    if (target) {
+      const ti = g.nodes.findIndex((x) => samePath(x.path, target));
+      if (ti >= 0) focus = `#p${ti}`;
+    }
+  } else if (node) {
     const art = h('div', { class: 'sections' });
     const parts = sectionsForNode(g, node);
     if (!parts.length) art.append(h('p', { class: 'muted' }, t('empty_part')));
@@ -533,36 +627,42 @@ async function viewNode(route) {
     });
     body.push(art);
   }
-  tools.append(toolsMenu([
-    node ? passageInfo(node) : null,
+  const full = g.view_of ? findGranthaInfo(g.view_of) : null;
+  tools.append(toolsMenu(g.view_of ? [
+    full ? h('ul', { class: 'tools-list' }, h('li', {}, t('view_full_text'), ' ',
+      h('a', { href: href.node(g.view_of, path), lang: L }, tx(full.name_sa)))) : null,
+  ] : [
+    node && !book ? passageInfo(node) : null,
     corrections.length ? h('ul', { class: 'tools-list' }, corrections) : null,
     editActions(g.id, path, !!node, info),
-    node ? discussionLinks(g, path) : null,
-    node ? historyBox(g, node) : null,
+    node && !book ? discussionLinks(g, path) : null,
+    node && !book ? historyBox(g, node) : null,
     !path.length && g.nodes.length ? statusFilter(g) : null,
   ]));
 
-  if (item.children.length) {
+  // The parts directly under this page, one level at a time: a text's first
+  // page lists its first divisions only (adhyāyas), each of those its own.
+  if (item.children.length && !book) {
     body.push(h('h2', {}, path.length ? t('children') : t('contents')));
-    body.push(path.length
-      ? h('ul', { class: 'contents-list' }, item.children.map((c) => h('li', {},
-        h('a', { href: href.node(g.id, c.path), lang: L }, tx(c.name)))))
-      : fullTreeList(g.id, tree));
+    body.push(h('ul', { class: 'contents-list' }, item.children.map((c) => h('li', {},
+      h('a', { href: href.node(g.id, c.path), lang: L }, tx(c.name))))));
   }
 
   // Source and licence come at the end of the text: on its first page below the
   // contents, and on its last passage below the reading.
-  const isLast = node && g.nodes.indexOf(node) === g.nodes.length - 1;
+  const isLast = book
+    ? samePath(bookPages(g).slice(-1)[0] || [], path)
+    : node && g.nodes.indexOf(node) === g.nodes.length - 1;
   if (g.source_sa && (!path.length || isLast)) body.push(sourceNote(g));
 
-  if (node) {
-    const end = pager(g, path, node, t('pager_end'), 'end');
+  if (node || book) {
+    const end = book ? bookPager(g, path, t('pager_end'), 'end') : pager(g, path, node, t('pager_end'), 'end');
     if (end) body.push(end);
   }
   await renderSidebar(g.id, path);
   const gname = tx(g.name_sa);
   const title = path.length ? `${heading} – ${gname} – ${t('site_title')}` : `${gname} – ${t('site_title')}`;
-  return { title, body, sidebarDone: true };
+  return { title, body, sidebarDone: true, focus };
 }
 
 function escapeRe(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
@@ -737,6 +837,9 @@ async function route({ keepFocus = false } = {}) {
     };
   }
   document.body.classList.toggle('home', r.name === 'home');
+  // The home page has its own search box; the one in the header is hidden there.
+  const headerSearch = document.getElementById('search-form');
+  if (headerSearch) headerSearch.hidden = r.name === 'home';
   container.replaceChildren(...result.body);
   container.removeAttribute('aria-busy');
   document.title = result.title;
@@ -747,7 +850,12 @@ async function route({ keepFocus = false } = {}) {
   });
   // Move focus to the new heading so screen readers start reading the new
   // page, except on the very first load, when the reader starts at the top.
-  if (!firstRender && !keepFocus) {
+  const target = result.focus ? container.querySelector(result.focus) : null;
+  if (target) {
+    // An address of one passage in a book: go to that passage on its page.
+    target.focus();
+    target.scrollIntoView?.({ block: 'start' });
+  } else if (!firstRender && !keepFocus) {
     container.querySelector('h1')?.focus();
     window.scrollTo(0, 0);
   }

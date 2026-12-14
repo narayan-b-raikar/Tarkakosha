@@ -104,6 +104,9 @@ function applyStaticText() {
   document.querySelectorAll('[data-i18n-label]').forEach((el) => {
     el.setAttribute('aria-label', t(el.dataset.i18nLabel));
   });
+  document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+    el.setAttribute('placeholder', t(el.dataset.i18nPlaceholder));
+  });
   document.getElementById('site-title').lang = contentLang();
 }
 
@@ -789,7 +792,7 @@ async function viewKosha(route) {
   const catalog = await loadCatalog();
   const cat = catalog.categories.find((c) => c.id === KOSHA_CATEGORY);
   const L = contentLang();
-  const input = h('input', { id: 'kosha-input', type: 'search', value: route.q, autocomplete: 'off', 'aria-describedby': 'kosha-hint' });
+  const input = h('input', { id: 'kosha-input', type: 'search', value: route.q, autocomplete: 'off', placeholder: t('search_placeholder'), 'aria-describedby': 'kosha-hint' });
   const form = h('form', { class: 'inline-search', role: 'search', 'aria-label': t('kosha_search') },
     h('label', { for: 'kosha-input' }, t('kosha_term')),
     input,

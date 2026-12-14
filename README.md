@@ -26,7 +26,7 @@ Tarkakosha brings together the classical texts of the Nyāya and Vaiśeṣika sc
 
 ## What the library holds
 
-The home page lists the texts in the order of the Nyāya tradition: introductions to the authors (ग्रन्थकर्तृपरिचयः), ancient texts (प्राचीनग्रन्थाः), later texts (अर्वाचीनग्रन्थाः) and Navya-Nyāya texts (नव्यग्रन्थाः), followed by three works shown with all their commentaries (तत्त्वचिन्तामणिः, न्यायसिद्धान्तमुक्तावली and तर्कसङ्ग्रहः), the sūtra texts on their own (सूत्राणि), the kārikās on their own (कारिकाः), a glossary of technical terms (पारिभाषिकपदार्थकोषः) and supplementary works (परिशिष्टम्). The group lists name each work once; a work with several commentaries opens a page that lists them, and a work whose commentaries are joined in one text, such as तर्कसङ्ग्रहः, opens that text, where every passage shows the mūla with all its commentaries. The library currently holds twenty texts, and two kārikā collections drawn from them:
+The home page lists the texts in the order of the Nyāya tradition: introductions to the authors (ग्रन्थकर्तृपरिचयः), ancient texts (प्राचीनग्रन्थाः), later texts (अर्वाचीनग्रन्थाः) and Navya-Nyāya texts (नव्यग्रन्थाः), followed by three works shown with all their commentaries (तत्त्वचिन्तामणिः, न्यायसिद्धान्तमुक्तावली and तर्कसङ्ग्रहः), the sūtra texts on their own (सूत्राणि), the kārikās on their own (कारिकाः), a glossary of technical terms (पारिभाषिकपदार्थकोषः) and supplementary works (परिशिष्टम्). The group lists name each work once; a work with several commentaries opens a page that lists them, and a work whose commentaries are joined in one text, such as तर्कसङ्ग्रहः, opens that text, where every passage shows the mūla with all its commentaries. The library currently holds twenty-one texts, and two kārikā collections drawn from them:
 
 | Group | Text | Divided by | Parts of each passage |
 | --- | --- | --- | --- |
@@ -47,6 +47,7 @@ The home page lists the texts in the order of the Nyāya tradition: introduction
 | सूत्राणि | वैशेषिकसूत्राणि (Kaṇāda) | adhyāya › āhnika › sūtra | sūtra |
 | कारिकाः | भाषापरिच्छेदः (कारिकावली), from the Muktāvalī | khaṇḍa › kārikā | kārikā |
 | कारिकाः | न्यायकुसुमाञ्जलिकारिकाः, from the Kusumāñjali | stabaka › kārikā | kārikā |
+| कारिकाः | तार्किकरक्षाकारिकाः (Varadarāja), checked against the 1903 Varanasi print | pariccheda › kārikā | kārikā |
 | पारिभाषिकपदार्थकोषः | सर्वतन्त्रसिद्धान्तपदार्थलक्षणसंग्रहः (letter अ) | letter › term | definition, text |
 | पारिभाषिकपदार्थकोषः | पारिभाषिकपदार्थावली | letter › term | explanation |
 | पारिभाषिकपदार्थकोषः | न्यायकोशः (Jhalakikar, third edition, 1928) | letter › term | explanation |

@@ -50,7 +50,10 @@ def search_index(data):
     rows = []
     for g in data["granthas"].values():
         for n in C.normalized_grantha(g)["nodes"]:
-            body = "\n".join(f"{s['heading']}\n{s['text']}" for s in n["sections"])
+            body = "\n".join(
+                "\n".join([s["heading"], C.strip_note_marks(s["text"]), *s.get("notes", [])])
+                for s in n["sections"]
+            )
             rows.append({"g": g["id"], "p": n["path"], "t": body})
     return rows
 

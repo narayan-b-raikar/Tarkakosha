@@ -57,6 +57,7 @@ The first page of every text says what the text is and lists its main divisions;
 - **Choose how to read** under *Settings*: the script of the texts (Devanagari, Kannada or IAST), the interface language (Sanskrit, Kannada or English), the text size (80% to 200%) and a light, dark or high-contrast theme. The choices are remembered on that device.
 - **Commentaries that explain several passages together** are written once and shown under each passage they explain, with a note naming all of them.
 - Each passage shows its **proofreading status**, the **GitHub names of the people who corrected it**, any **variant readings** with their sources, and a **history of changes**.
+- **Footnotes** appear in the text as numbered links. Each leads to its note under that part, and a link after the note returns to the same place in the text.
 
 ## Correcting and improving the texts
 
@@ -134,7 +135,8 @@ A text may name its levels and its usual parts in `levels` and `section_names`; 
           "heading": "भाष्यम्",
           "text": "…",
           "also": [["प्रथमोऽध्यायः", "प्रथमाह्निकम्", "सूत्रम्–२"]],
-          "variants": [{ "anchor": "…", "reading": "…", "source": "…" }]
+          "variants": [{ "anchor": "…", "reading": "…", "source": "…" }],
+          "notes": ["…"]
         }
       ]
     }
@@ -154,6 +156,7 @@ A text may name its levels and its usual parts in `levels` and `section_names`; 
 | `sections[].text` | The text of a part; a blank line starts a new paragraph |
 | `sections[].also` | Other passages this part explains jointly (full paths) |
 | `sections[].variants` | Variant readings: the words in the text (`anchor`), the other reading and its source |
+| `sections[].notes` | Footnotes of the part. The text marks the place of each with `[^1]`, `[^2]`, … (numbered from 1 within the part); every marker must name a note in the list |
 | `status` | `proofread` or `verified`; absent when not yet proofread |
 | `editors` | GitHub user names of the people whose corrections were applied |
 

@@ -14,6 +14,7 @@ import {
 import { renderFix, passageToken, fixableParts } from './fix.js';
 import { viewHelp } from './help.js';
 import { homeBody, homeTitle, workList, editionsOf } from './home.js';
+import { splitNoteMarks } from './notes.js';
 
 const view = () => document.getElementById('view');
 let firstRender = true;
@@ -239,19 +240,62 @@ function breadcrumb(items) {
   return h('nav', { class: 'breadcrumb', 'aria-label': t('breadcrumb') }, ol);
 }
 
-/** Blank lines separate paragraphs (P key in NVDA); single newlines stay as line breaks. */
-function paragraphs(text) {
+/** Move focus to an element on this page without changing the address,
+ *  which holds the page's own route. */
+function jumpTo(id) {
+  return (e) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    e.preventDefault();
+    el.focus();
+    el.scrollIntoView?.({ block: 'center' });
+  };
+}
+
+/** Blank lines separate paragraphs (P key in NVDA); single newlines stay as line breaks.
+ *  With a note prefix, each [^N] becomes a link to note N below the part. */
+function paragraphs(text, notePrefix = null) {
   const out = [];
+  const seen = new Set();
   for (const para of String(text).split(/\n\s*\n/)) {
     if (!para.trim()) continue;
     const p = h('p', { lang: contentLang() });
     para.split('\n').forEach((line, i) => {
       if (i) p.append(h('br'));
-      p.append(tx(line));
+      for (const piece of splitNoteMarks(line)) {
+        if (typeof piece === 'string') { p.append(tx(piece)); continue; }
+        if (!notePrefix) continue;
+        const k = piece.note;
+        // The first mark of a note is where its back link returns.
+        const a = h('a', {
+          href: `#${notePrefix}-n${k}`, class: 'note-ref', lang: document.documentElement.lang,
+          'aria-label': t('note_ref', { n: k }), onclick: jumpTo(`${notePrefix}-n${k}`),
+        }, tx(devaNum(k)));
+        if (!seen.has(k)) { a.id = `${notePrefix}-r${k}`; seen.add(k); }
+        p.append(h('sup', {}, a));
+      }
     });
     out.push(p);
   }
   return out;
+}
+
+/** The footnotes of one part, each with a link back to its place in the text. */
+function noteList(section, notePrefix, underHeading) {
+  if (!section.notes?.length) return null;
+  const L = contentLang();
+  return h('div', { class: 'notes' },
+    h(underHeading ? 'h3' : 'h2', {}, t('notes_heading')),
+    h('ol', {}, section.notes.map((note, i) => {
+      const k = i + 1;
+      return h('li', { id: `${notePrefix}-n${k}`, tabindex: '-1' },
+        h('span', { class: 'note-no', lang: L }, tx(devaNum(k)), '. '),
+        h('span', { lang: L }, tx(note)), ' ',
+        h('a', {
+          href: `#${notePrefix}-r${k}`, class: 'note-back',
+          'aria-label': t('note_back', { n: k }), onclick: jumpTo(`${notePrefix}-r${k}`),
+        }, '↑'));
+    })));
 }
 
 function sourceLink(info) {
@@ -319,14 +363,18 @@ function bookPage(g, tree, pagePath) {
   g.nodes.forEach((n, i) => {
     if (!startsWithPath(n.path, pagePath)) return;
     const texts = n.sections.filter((s) => !hidden.has(s.heading) && String(s.text).trim());
-    if (samePath(n.path, pagePath)) { texts.forEach((s) => out.push(...paragraphs(s.text))); return; }
+    if (samePath(n.path, pagePath)) {
+      texts.forEach((s, j) => out.push(...paragraphs(s.text, `p${i}s${j}`), ...[noteList(s, `p${i}s${j}`, false)].filter(Boolean)));
+      return;
+    }
     if (!list) { list = h('ul', { class: 'passage-list' }); out.push(list); }
     const num = passageNumber(tree, n.path, numbersAreUnique(g)) || tx(n.path[n.path.length - 1]);
     const label = g.view_of
       ? h('a', { href: href.node(g.view_of, n.path), class: 'passage-no', lang: L }, num)
       : h('span', { class: 'passage-no', lang: L }, num);
     list.append(h('li', { id: `p${i}`, tabindex: '-1' }, label,
-      h('div', { class: 'passage-text' }, ...texts.flatMap((s) => paragraphs(s.text)))));
+      h('div', { class: 'passage-text' }, ...texts.flatMap((s, j) => [
+        ...paragraphs(s.text, `p${i}s${j}`), noteList(s, `p${i}s${j}`, false)]).filter(Boolean))));
     if (!g.view_of) {
       corrections.push(h('li', {}, h('a', { href: href.fix({ g: g.id, p: JSON.stringify(n.path) }), lang: L },
         t('correct_this', { name: num }))));
@@ -640,7 +688,8 @@ async function viewNode(route) {
       const sec = h('section', { class: s.members.length ? 'text-section joint' : 'text-section' },
         s.heading ? h('h2', { lang: L }, tx(s.heading)) : null,
         s.members.length ? jointNote(g.id, s.members, path) : null,
-        ...paragraphs(s.text),
+        ...paragraphs(s.text, `s${i + 1}`),
+        noteList(s, `s${i + 1}`, !!s.heading),
         variantList(s, !!s.heading));
       corrections.push(h('li', {}, correctLink(g.id, path, i + 1, s.heading, sec)));
       art.append(sec);

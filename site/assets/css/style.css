@@ -187,6 +187,12 @@ h3 { font-size: 1.15rem; margin: 0 0 0.25rem; }
 .passage-info p { margin: 0.2rem 0; color: var(--muted); }
 .text-section .variants h2, .text-section .variants h3 { font-size: 1rem; border: 0; margin: 0.75rem 0 0.25rem; }
 .text-section .variants li { font-size: 1.05rem; line-height: 1.7; }
+.notes { border-top: 1px solid currentColor; margin-top: 1rem; padding-top: 0.25rem; }
+.notes h2, .notes h3 { font-size: 1rem; border: 0; margin: 0.5rem 0 0.25rem; }
+.notes li { font-size: 1rem; line-height: 1.7; margin-bottom: 0.4rem; }
+.notes ol { list-style: none; padding-left: 0; }
+.note-ref { text-decoration: none; padding: 0 0.15em; }
+.note-ref:focus, .note-back:focus, .notes li:focus { outline: 3px solid currentColor; outline-offset: 2px; }
 .discussion-links, .history { margin: 1rem 0; }
 .history summary { cursor: pointer; }
 .history-entries li { margin-bottom: 0.75rem; }

@@ -404,6 +404,31 @@ class FixTest(unittest.TestCase):
         self.assertEqual(n["editors"], ["reader-1", "reader-2"])
         self.assertTrue(n["sections"][1].get("variants"))
 
+    def test_notes_are_checked_and_kept_when_text_is_edited(self):
+        self.assertEqual(C.clean_notes(["पृ० १ — टिप्पणी"], "पदम्[^1] इति"), ["पृ० १ — टिप्पणी"])
+        with self.assertRaises(C.ContentError):
+            C.clean_notes([], "पदम्[^1]")
+        with self.assertRaises(C.ContentError):
+            C.clean_notes(["अ"], "पदम्[^2]")
+        with self.assertRaises(C.ContentError):
+            C.clean_notes([""], "पदम्")
+        self.assertEqual(C.strip_note_marks("पदम्[^1] इति[^12]।"), "पदम् इति।")
+        n = self.node()
+        secs = [dict(x) for x in n["sections"]]
+        secs[1] = {"heading": secs[1]["heading"], "text": secs[1]["text"] + "[^1]", "notes": ["टिप्पणी"]}
+        C.apply_change(self.root, {"action": "save", "grantha_id": "nyayasutrani", "path": n["path"],
+                                   "original_path": n["path"], "sections": secs, "editor": "reader-2"})
+        self.assertEqual(self.node()["sections"][1]["notes"], ["टिप्पणी"])
+        # An edit sent without the notes keeps them while the text still marks them.
+        secs[1] = {"heading": secs[1]["heading"], "text": "नूतनः पाठः[^1]"}
+        C.apply_change(self.root, {"action": "save", "grantha_id": "nyayasutrani", "path": n["path"],
+                                   "original_path": n["path"], "sections": secs, "editor": "reader-2"})
+        self.assertEqual(self.node()["sections"][1]["notes"], ["टिप्पणी"])
+        secs[1] = {"heading": secs[1]["heading"], "text": "पाठः[^3]"}
+        with self.assertRaises(C.ContentError):
+            C.apply_change(self.root, {"action": "save", "grantha_id": "nyayasutrani", "path": n["path"],
+                                       "original_path": n["path"], "sections": secs, "editor": "reader-2"})
+
     def test_issue_end_to_end_and_kind(self):
         body = (
             "### प्रकारः (Kind)\n\ncorrection\n\n"

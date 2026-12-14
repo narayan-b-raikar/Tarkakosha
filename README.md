@@ -41,7 +41,7 @@ The home page lists the texts in the order of the Nyāya tradition: introduction
 | अर्वाचीनग्रन्थाः | न्यायकुसुमाञ्जलिः (Udayana) | stabaka › kārikā | kārikā, prose |
 | नव्यग्रन्थाः | तत्त्वचिन्तामणिः (Gaṅgeśa) | khaṇḍa › vāda | text |
 | नव्यग्रन्थाः | न्यायसिद्धान्तमुक्तावली, with Kārikāvalī and Muktāvalīsaṅgraha | khaṇḍa › kārikā | kārikā, Muktāvalī, Muktāvalīsaṅgraha |
-| नव्यग्रन्थाः | तर्कसङ्ग्रहः, with Dīpikā, Nyāyabodhinī, Prakāśikā, Bālapriyā and Prasāraṇā | topic › sentence | mūla, five commentaries; the introductory essays at the end |
+| नव्यग्रन्थाः | तर्कसङ्ग्रहः, with Dīpikā, Nyāyabodhinī, Prakāśikā, Bālapriyā, Prasāraṇā and Kiraṇāvalī (on the Dīpikā) | topic › sentence | mūla, six commentaries; the introductory essays at the end |
 | नव्यग्रन्थाः | पारिभाषिकपदार्थसङ्ग्रहः | topic | text |
 | सूत्राणि | न्यायसूत्राणि (Gautama) | adhyāya › āhnika › sūtra | sūtra (a note on its topic is kept in the data) |
 | सूत्राणि | वैशेषिकसूत्राणि (Kaṇāda) | adhyāya › āhnika › sūtra | sūtra |

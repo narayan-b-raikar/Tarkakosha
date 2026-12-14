@@ -56,9 +56,28 @@ const devaNum = (n) => String(n).replace(/[0-9]/g, (d) => DEVA_DIGITS[d]);
 /** "१.२.५": the place of each level above the passage, then the passage's own
  *  number from its name ("सूत्रम्–५"). A level with only one part is left out.
  *  Null when the name has no number. */
-function passageNumber(tree, path) {
-  const m = /[–-]\s*([०-९0-9]+)\s*$/.exec(path[path.length - 1] || '');
+const NUM_RE = /[–-]\s*([०-९0-9]+)\s*$/;
+
+/** True when no two passages of the text share a number, so a passage's own
+ *  number names it without the numbers of the parts above it. */
+function numbersAreUnique(g) {
+  if (g._uniqueNums === undefined) {
+    const seen = new Set();
+    g._uniqueNums = g.nodes.every((n) => {
+      const m = NUM_RE.exec(n.path[n.path.length - 1] || '');
+      if (!m) return true;
+      if (seen.has(m[1])) return false;
+      seen.add(m[1]);
+      return true;
+    });
+  }
+  return g._uniqueNums;
+}
+
+function passageNumber(tree, path, unique = false) {
+  const m = NUM_RE.exec(path[path.length - 1] || '');
   if (!m) return null;
+  if (unique) return devaNum(m[1]);
   const parts = [];
   let cur = tree;
   for (const name of path.slice(0, -1)) {
@@ -302,7 +321,7 @@ function bookPage(g, tree, pagePath) {
     const texts = n.sections.filter((s) => !hidden.has(s.heading) && String(s.text).trim());
     if (samePath(n.path, pagePath)) { texts.forEach((s) => out.push(...paragraphs(s.text))); return; }
     if (!list) { list = h('ul', { class: 'passage-list' }); out.push(list); }
-    const num = passageNumber(tree, n.path) || tx(n.path[n.path.length - 1]);
+    const num = passageNumber(tree, n.path, numbersAreUnique(g)) || tx(n.path[n.path.length - 1]);
     const label = g.view_of
       ? h('a', { href: href.node(g.view_of, n.path), class: 'passage-no', lang: L }, num)
       : h('span', { class: 'passage-no', lang: L }, num);

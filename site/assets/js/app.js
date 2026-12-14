@@ -253,16 +253,34 @@ function fullTreeList(gid, item) {
     fullTreeList(gid, c))));
 }
 
-function actionsBar(gid, path, isNode, info) {
+/** The editing and proofreading tools of a page, kept together in one menu so
+ *  they do not come between the passages while one reads. Closed at first;
+ *  Escape closes it and puts the focus back on its button. */
+function toolsMenu(items) {
+  const panel = h('div', { class: 'tools-panel' }, ...items.filter(Boolean));
+  const menu = h('details', { class: 'tools-menu' },
+    h('summary', { class: 'btn btn-quiet' }, t('tools_menu')), panel);
+  menu.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !menu.open) return;
+    menu.open = false;
+    menu.querySelector('summary').focus();
+    e.stopPropagation();
+  });
+  return menu;
+}
+
+/** The links and buttons that change a part, for the editing menu. */
+function editActions(gid, path, isNode, info) {
   const p = JSON.stringify(path);
-  const bar = h('div', { class: 'actions' }, copyLinkButton());
-  if (isNode) bar.append(h('a', { class: 'btn btn-quiet', href: href.fix({ g: gid, p }) }, t('edit_part')));
-  bar.append(h('a', { class: 'btn btn-quiet', href: href.contribute({ g: gid, p, mode: 'child' }) }, t('add_inside')));
+  const list = h('ul', { class: 'tools-list' });
+  const add = (el) => list.append(h('li', {}, el));
+  if (isNode) add(h('a', { href: href.fix({ g: gid, p }) }, t('edit_part')));
+  add(h('a', { href: href.contribute({ g: gid, p, mode: 'child' }) }, t('add_inside')));
   const src = sourceLink(info);
-  if (src) bar.append(src);
+  if (src) { src.className = ''; add(src); }
   if (site.mode === 'local' && isNode) {
-    bar.append(h('button', {
-      type: 'button', class: 'btn btn-danger',
+    add(h('button', {
+      type: 'button', class: 'btn btn-danger btn-small',
       onclick: async () => {
         if (!confirm(t('confirm_delete', { name: pathLabel(path) }))) return;
         try {
@@ -273,7 +291,7 @@ function actionsBar(gid, path, isNode, info) {
       },
     }, t('delete_part')));
   }
-  return bar;
+  return list;
 }
 
 /** A joint commentary: say which passages it explains together, before its text,
@@ -306,9 +324,26 @@ function commonParent(paths) {
 
 function pagerLink(gid, node, rel, label) {
   if (!node) return h('span');
-  return h('a', { href: href.node(gid, node.path), rel, class: `pager-${rel}` },
-    h('span', { class: 'pager-dir' }, label), ' ',
-    h('span', { lang: contentLang() }, pathLabel(node.path)));
+  const arrow = h('span', { 'aria-hidden': 'true', class: 'pager-arrow' }, rel === 'prev' ? '← ' : ' →');
+  return h('a', { href: href.node(gid, node.path), rel, class: `btn btn-quiet pager-${rel}` },
+    rel === 'prev' ? arrow : null,
+    h('span', { class: 'pager-dir' }, label), ': ',
+    h('span', { class: 'pager-name', lang: contentLang() }, pathLabel(node.path)),
+    rel === 'next' ? arrow : null);
+}
+
+/** Buttons to the passage before and after this page. On a page that is not a
+ *  passage itself (the text's first page, or a heading over passages), "next"
+ *  is its first passage. */
+function pager(g, path, node, label, where) {
+  const i = node ? g.nodes.indexOf(node) : g.nodes.findIndex((x) => startsWithPath(x.path, path));
+  if (i < 0) return null;
+  const prev = g.nodes[i - 1];
+  const next = node ? g.nodes[i + 1] : g.nodes[i];
+  if (!prev && !next) return null;
+  return h('nav', { class: `pager pager-${where}`, 'aria-label': label },
+    pagerLink(g.id, prev, 'prev', t('prev')),
+    pagerLink(g.id, next, 'next', t('next')));
 }
 
 const LOGIN = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/;
@@ -466,10 +501,17 @@ async function viewNode(route) {
 
   const heading = path.length ? nodeTitle(path) : tx(g.name_sa);
   const body = [breadcrumb(crumbs), h('h1', { tabindex: '-1', lang: L }, heading)];
+
+  // Under the heading: moving between passages, the link, and one menu that
+  // holds every editing and proofreading tool, so none of them sits in the text.
+  const top = pager(g, path, node, t('pager'), 'top');
+  if (top) body.push(top);
+  const corrections = [];
+  const tools = h('div', { class: 'page-tools' }, copyLinkButton());
+  body.push(tools);
   if (!path.length && g.description_sa) body.push(...paragraphs(g.description_sa));
 
   if (node) {
-    body.push(passageInfo(node));
     const art = h('div', { class: 'sections' });
     const parts = sectionsForNode(g, node);
     if (!parts.length) art.append(h('p', { class: 'muted' }, t('empty_part')));
@@ -479,18 +521,19 @@ async function viewNode(route) {
         s.members.length ? jointNote(g.id, s.members, path) : null,
         ...paragraphs(s.text),
         variantList(s, !!s.heading));
-      sec.append(h('p', { class: 'correct-link' }, correctLink(g.id, path, i + 1, s.heading, sec)));
+      corrections.push(h('li', {}, correctLink(g.id, path, i + 1, s.heading, sec)));
       art.append(sec);
     });
     body.push(art);
   }
-  body.push(actionsBar(g.id, path, !!node, info));
-  if (node) {
-    const talk = discussionLinks(g, path);
-    if (talk) body.push(talk);
-    body.push(historyBox(g, node));
-  }
-  if (!path.length && g.nodes.length) body.push(statusFilter(g));
+  tools.append(toolsMenu([
+    node ? passageInfo(node) : null,
+    corrections.length ? h('ul', { class: 'tools-list' }, corrections) : null,
+    editActions(g.id, path, !!node, info),
+    node ? discussionLinks(g, path) : null,
+    node ? historyBox(g, node) : null,
+    !path.length && g.nodes.length ? statusFilter(g) : null,
+  ]));
 
   if (item.children.length) {
     body.push(h('h2', {}, path.length ? t('children') : t('contents')));
@@ -506,12 +549,8 @@ async function viewNode(route) {
   if (g.source_sa && (!path.length || isLast)) body.push(sourceNote(g));
 
   if (node) {
-    const i = g.nodes.indexOf(node);
-    if (g.nodes[i - 1] || g.nodes[i + 1]) {
-      body.push(h('nav', { class: 'pager', 'aria-label': t('pager') },
-        pagerLink(g.id, g.nodes[i - 1], 'prev', t('prev')),
-        pagerLink(g.id, g.nodes[i + 1], 'next', t('next'))));
-    }
+    const end = pager(g, path, node, t('pager_end'), 'end');
+    if (end) body.push(end);
   }
   await renderSidebar(g.id, path);
   const gname = tx(g.name_sa);

@@ -54,7 +54,8 @@ const DEVA_DIGITS = '०१२३४५६७८९';
 const devaNum = (n) => String(n).replace(/[0-9]/g, (d) => DEVA_DIGITS[d]);
 
 /** "१.२.५": the place of each level above the passage, then the passage's own
- *  number from its name ("सूत्रम्–५"). Null when the name has no number. */
+ *  number from its name ("सूत्रम्–५"). A level with only one part is left out.
+ *  Null when the name has no number. */
 function passageNumber(tree, path) {
   const m = /[–-]\s*([०-९0-9]+)\s*$/.exec(path[path.length - 1] || '');
   if (!m) return null;
@@ -63,7 +64,7 @@ function passageNumber(tree, path) {
   for (const name of path.slice(0, -1)) {
     const i = cur.children.findIndex((c) => c.name === name);
     if (i < 0) return null;
-    parts.push(devaNum(i + 1));
+    if (cur.children.length > 1) parts.push(devaNum(i + 1));
     cur = cur.children[i];
   }
   parts.push(devaNum(m[1]));

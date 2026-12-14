@@ -5,7 +5,7 @@ import {
   settings, loadSettings, saveSettings, t, tx, contentLang, href, parseRoute,
 } from './ui.js';
 import {
-  loadSite, loadCatalog, loadGrantha, findGranthaInfo, search, postChange, loadHistory,
+  loadSite, loadCatalog, loadGrantha, findGranthaInfo, search, koshaSearch, postChange, loadHistory,
 } from './data.js';
 import { kndaToDeva, hasKannada, hasDevanagari } from './translit.js';
 import {
@@ -225,8 +225,9 @@ async function viewCategory(route) {
     body: [
       breadcrumb([{ href: href.home(), label: t('home') }, { label: tx(cat.name_sa), lang: contentLang() }]),
       h('h1', { tabindex: '-1', lang: contentLang() }, tx(cat.name_sa)),
+      cat.id === KOSHA_CATEGORY ? h('p', {}, h('a', { href: href.kosha(), class: 'btn' }, t('kosha_search'))) : null,
       cat.granthas.length ? workList(cat.granthas, 'plain big-links') : h('p', {}, t('no_granthas')),
-    ],
+    ].filter(Boolean),
   };
 }
 
@@ -485,7 +486,13 @@ async function viewNode(route) {
   const g = await loadGrantha(route.id);
   const tree = buildTree(g.nodes);
   const path = route.path;
-  const item = path.length ? findTreeItem(tree, path) : tree;
+  let item = path.length ? findTreeItem(tree, path) : tree;
+  if (!item && route.moved) {
+    // An old address whose part has another name here opens the text's first page.
+    path.length = 0;
+    item = tree;
+    history.replaceState(null, '', href.grantha(g.id));
+  }
   if (!item) return viewNotFound();
   const node = item.index >= 0 ? g.nodes[item.index] : null;
 
@@ -605,6 +612,59 @@ async function viewSearch(route) {
   return { title: `${t('search_results')}${route.q ? `: ${route.q}` : ''} – ${t('site_title')}`, body };
 }
 
+// The category that holds the glossaries of technical terms.
+export const KOSHA_CATEGORY = 'nyayaparibhashikapadavalee';
+
+/** कोषान्वेषणम्: one search in every glossary, the results glossary by glossary. */
+async function viewKosha(route) {
+  const catalog = await loadCatalog();
+  const cat = catalog.categories.find((c) => c.id === KOSHA_CATEGORY);
+  const L = contentLang();
+  const input = h('input', { id: 'kosha-input', type: 'search', value: route.q, autocomplete: 'off', 'aria-describedby': 'kosha-hint' });
+  const form = h('form', { class: 'inline-search', role: 'search', 'aria-label': t('kosha_search') },
+    h('label', { for: 'kosha-input' }, t('kosha_term')),
+    input,
+    h('button', { class: 'btn', type: 'submit' }, t('search_button')));
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    location.hash = href.kosha(input.value.trim());
+  });
+  const body = [
+    breadcrumb([{ href: href.home(), label: t('home') }, { label: t('kosha_search') }]),
+    h('h1', { tabindex: '-1' }, t('kosha_search')),
+    h('p', {}, t('kosha_intro')),
+    cat ? h('ul', { class: 'plain' }, cat.granthas.map((g) => h('li', {},
+      h('a', { href: href.grantha(g.id), lang: L }, tx(g.name_sa))))) : null,
+    form,
+    h('p', { class: 'muted', id: 'kosha-hint' }, t('search_hint')),
+  ].filter(Boolean);
+
+  if (route.q.trim()) {
+    const groups = await koshaSearch(kndaToDeva(route.q), KOSHA_CATEGORY);
+    const total = groups.reduce((n, g) => n + g.head.length + g.body.length, 0);
+    body.push(h('p', { role: 'status' }, total ? t('search_count', { n: total }) : t('search_none')));
+    const LIMIT = 100;
+    groups.forEach((group, i) => {
+      const info = findGranthaInfo(group.id);
+      const rows = [...group.head, ...group.body];
+      const id = `kosha-${i}`;
+      const section = h('section', { class: 'kosha-group', 'aria-labelledby': id },
+        h('h2', { id, lang: L }, tx(info?.name_sa || group.id)));
+      if (!rows.length) section.append(h('p', { class: 'muted' }, t('kosha_none_here')));
+      else {
+        let note = t('kosha_split', { n: group.head.length, m: group.body.length });
+        if (rows.length > LIMIT) note += ` ${t('search_more', { n: LIMIT })}`;
+        section.append(h('p', {}, note));
+        section.append(h('ol', { class: 'results' }, rows.slice(0, LIMIT).map((row) => h('li', {},
+          h('a', { href: href.node(row.g, row.p), lang: L }, tx(String(row.p[row.p.length - 1] || ''))),
+          h('p', { lang: L, class: 'snippet' }, snippet(row.t, group.words))))));
+      }
+      body.push(section);
+    });
+  }
+  return { title: `${t('kosha_search')}${route.q ? `: ${route.q}` : ''} – ${t('site_title')}`, body };
+}
+
 function viewAbout() {
   const body = [
     h('h1', { tabindex: '-1' }, t('about')),
@@ -637,8 +697,20 @@ function showError(message) {
 // Router
 // --------------------------------------------------------------------------
 
+// Texts that were joined into another keep working at their old addresses.
+const MOVED = {
+  tarkasangrahadipika: 'tarkasangrahah',
+  tarkasangrahanyayabodhini: 'tarkasangrahah',
+  tarkasangrahaprakashika: 'tarkasangrahah',
+};
+
 async function route({ keepFocus = false } = {}) {
   const r = parseRoute();
+  if (r.name === 'node' && MOVED[r.id]) {
+    r.id = MOVED[r.id];
+    r.moved = true;
+    history.replaceState(null, '', href.node(r.id, r.path));
+  }
   showError('');
   const container = view();
   container.setAttribute('aria-busy', 'true');
@@ -650,6 +722,7 @@ async function route({ keepFocus = false } = {}) {
       case 'work': result = await viewWork(r); break;
       case 'node': result = await viewNode(r); break;
       case 'search': result = await viewSearch(r); break;
+      case 'kosha': result = await viewKosha(r); break;
       case 'contribute': result = await renderEditor(r, site); break;
       case 'fix': result = await renderFix(r, site); break;
       case 'help': result = viewHelp(); break;
@@ -663,6 +736,7 @@ async function route({ keepFocus = false } = {}) {
       body: [h('h1', { tabindex: '-1' }, t('load_error')), h('p', {}, String(err.message || err))],
     };
   }
+  document.body.classList.toggle('home', r.name === 'home');
   container.replaceChildren(...result.body);
   container.removeAttribute('aria-busy');
   document.title = result.title;

@@ -26,7 +26,7 @@ Tarkakosha brings together the classical texts of the Nyāya and Vaiśeṣika sc
 
 ## What the library holds
 
-The home page lists the texts in the order of the Nyāya tradition: introductions to the authors (ग्रन्थकर्तृपरिचयः), ancient texts (प्राचीनग्रन्थाः), later texts (अर्वाचीनग्रन्थाः) and Navya-Nyāya texts (नव्यग्रन्थाः), followed by three works shown with all their commentaries (तत्त्वचिन्तामणिः, न्यायसिद्धान्तमुक्तावली and तर्कसङ्ग्रहः) and a glossary of technical terms (पारिभाषिकपदार्थकोषः). The group lists name each work once; a work with several commentaries opens a page that lists them. The library currently holds sixteen texts:
+The home page lists the texts in the order of the Nyāya tradition: introductions to the authors (ग्रन्थकर्तृपरिचयः), ancient texts (प्राचीनग्रन्थाः), later texts (अर्वाचीनग्रन्थाः) and Navya-Nyāya texts (नव्यग्रन्थाः), followed by three works shown with all their commentaries (तत्त्वचिन्तामणिः, न्यायसिद्धान्तमुक्तावली and तर्कसङ्ग्रहः) and a glossary of technical terms (पारिभाषिकपदार्थकोषः). The group lists name each work once; a work with several commentaries opens a page that lists them, and a work whose commentaries are joined in one text, such as तर्कसङ्ग्रहः, opens that text, where every passage shows the mūla with all its commentaries. The library currently holds fourteen texts:
 
 | Group | Text | Divided by | Parts of each passage |
 | --- | --- | --- | --- |
@@ -39,9 +39,7 @@ The home page lists the texts in the order of the Nyāya tradition: introduction
 | अर्वाचीनग्रन्थाः | न्यायकुसुमाञ्जलिः (Udayana) | stabaka › kārikā | kārikā, prose |
 | नव्यग्रन्थाः | तत्त्वचिन्तामणिः (Gaṅgeśa) | khaṇḍa › vāda | text |
 | नव्यग्रन्थाः | न्यायसिद्धान्तमुक्तावली, with Kārikāvalī and Muktāvalīsaṅgraha | khaṇḍa › kārikā | kārikā, Muktāvalī, Muktāvalīsaṅgraha |
-| नव्यग्रन्थाः | तर्कसङ्ग्रहः, with Dīpikā | topic › sentence | mūla, Dīpikā |
-| नव्यग्रन्थाः | तर्कसङ्ग्रहः, with Nyāyabodhinī | topic › sentence | mūla, Nyāyabodhinī |
-| नव्यग्रन्थाः | तर्कसङ्ग्रहः, with Dīpikā, Prakāśikā, Bālapriyā and Prasāraṇā | section › topic › sentence | argument, mūla, four commentaries |
+| नव्यग्रन्थाः | तर्कसङ्ग्रहः, with Dīpikā, Nyāyabodhinī, Prakāśikā, Bālapriyā and Prasāraṇā | topic › sentence | mūla, five commentaries; the introductory essays at the end |
 | नव्यग्रन्थाः | पारिभाषिकपदार्थसङ्ग्रहः | topic | text |
 | पारिभाषिकपदार्थकोषः | सर्वतन्त्रसिद्धान्तपदार्थलक्षणसंग्रहः (letter अ) | letter › term | definition, text |
 | पारिभाषिकपदार्थकोषः | पारिभाषिकपदार्थावली | letter › term | explanation |
@@ -52,6 +50,7 @@ The first page of every text says what the text is and lists all its passages. T
 ## Reading the texts
 
 - **Browse** by group and work from the home page, or through the table of contents beside every page. Each passage has its own page and address, so it can be bookmarked, shared and cited. *Previous* and *Next* links lead through the text in order.
+- **Search the glossaries** on the *कोषान्वेषणम्* (glossary search) page: one search covers every glossary, and the results are shown glossary by glossary, the matching headwords first and then the explanations that mention the word.
 - **Search** the whole library or one category. Searches can be typed in Devanagari, Kannada script or plain Roman letters: `nyaya`, `nyAya` and `nyāya` all find न्याय.
 - **Choose how to read** under *Settings*: the script of the texts (Devanagari, Kannada or IAST), the interface language (Sanskrit, Kannada or English), the text size (80% to 200%) and a light, dark or high-contrast theme. The choices are remembered on that device.
 - **Commentaries that explain several passages together** are written once and shown under each passage they explain, with a note naming all of them.

@@ -99,6 +99,11 @@ mark { background: var(--mark); color: inherit; padding: 0 0.1em; }
 /* ---------- layout ---------- */
 .layout { display: grid; grid-template-columns: minmax(15rem, 22rem) 1fr; gap: 1.5rem; padding: 1.25rem; max-width: 90rem; margin: 0 auto; }
 .toc { align-self: start; position: sticky; top: 0.5rem; max-height: calc(100vh - 1rem); overflow: auto; }
+/* The home page reads title, introduction, search, then the list of texts:
+   its own search form and list stand in for the header search and the sidebar. */
+body.home .header-search, body.home .toc { display: none; }
+body.home .layout { grid-template-columns: 1fr; max-width: 64rem; }
+.kosha-group { margin-top: 1.5rem; }
 .toc-details > summary { font-weight: 700; cursor: pointer; padding: 0.25rem 0; }
 main { min-width: 0; }
 #view {

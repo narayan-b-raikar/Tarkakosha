@@ -128,7 +128,8 @@ export function homeBody(catalog) {
     h('section', { 'aria-labelledby': 'home-search-h' },
       sa('h2', { id: 'home-search-h' }, SEARCH_HEADING),
       sa('p', {}, SEARCH_NOTE),
-      searchForm()),
+      searchForm(),
+      h('p', {}, h('a', { href: href.kosha() }, t('kosha_search')), ': ', t('kosha_short'))),
 
     h('section', { 'aria-labelledby': 'home-index-h' },
       sa('h2', { id: 'home-index-h' }, INDEX_HEADING),

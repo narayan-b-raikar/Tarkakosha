@@ -2,7 +2,7 @@
   "id": "nyayabhashyam",
   "name_sa": "सवात्स्यायनभाष्यं न्यायदर्शनम्",
   "category_id": "pracheenagranthah",
-  "description_sa": "वात्स्यायनभाष्यसहितं गौतमीयं न्यायदर्शनम्। अध्याय-आह्निक-सूत्रक्रमेण विभक्तम्। सूत्रात् पूर्वं भाष्यकारस्य अवतरणिका, पश्चात् भाष्यम्। सूत्रसङ्ख्या SARIT-संस्करणानुसारम्।\nस्रोतः - SARIT (https://sarit.indology.info/vatsyayana-nyayabhasya.xml), यत्र रोमनलिप्या (IAST) अस्ति; अत्र देवनागर्यां परिवर्तितम्, स्पष्टाः टङ्कणदोषाः शोधिताः, सम्पादकीयटिप्पण्यः निष्कासिताः। मूलग्रन्थः - Nyāyadarśanam with Vātsyāyana's Bhāṣya … ed. Taranatha Nyaya-Tarkatirtha and Amarendramohan Tarkatirtha, Calcutta Sanskrit Series 18, Calcutta, 1936–1944। अङ्कनम् - Young Buddhist Association, University of Tokyo (2011); TEI - Dominik Wujastyk (2013); संशोधनम् - Patrick McAllister (2015)।\nअनुज्ञा - CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/)। अतः अस्य पाठस्य परिवर्तितं रूपम् अपि अनयैव अनुज्ञया लभ्यते। केचन टङ्कणदोषाः अद्यापि स्युः।",
+  "description_sa": "वात्स्यायनभाष्यसहितं गौतमीयं न्यायदर्शनम्।", "source_sa": "स्रोतः - SARIT (https://sarit.indology.info/vatsyayana-nyayabhasya.xml); अत्र देवनागर्यां परिवर्तितम्। मूलग्रन्थः - तारानाथन्यायतर्कतीर्थ-अमरेन्द्रमोहनतर्कतीर्थाभ्यां सम्पादितः, Calcutta Sanskrit Series, 1936–1944। अङ्कनम् - Young Buddhist Association (University of Tokyo), Dominik Wujastyk, Patrick McAllister।\nअनुज्ञा - CC BY-SA।",
   "levels": [
     "अध्यायः",
     "आह्निकम्",

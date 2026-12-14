@@ -1,7 +1,9 @@
 # Tarkakosha · तर्ककोषः
 
 **An open, accessible digital library of Nyāya texts.**
-*न्यायशास्त्रसम्बद्धः एकः स्वतन्त्रः ग्रन्थालयः ।*
+*यस्तर्केणानुसन्धत्ते स धर्मं वेद नेतरः । (मनुस्मृतिः १२.१०६)*
+
+*न्यायशास्त्रसम्बद्धः एकः स्वतन्त्रः ग्रन्थकोषः*
 
 Website: <https://narayan-b-raikar.github.io/Tarkakosha/>
 
@@ -24,28 +26,28 @@ Tarkakosha brings together the classical texts of the Nyāya and Vaiśeṣika sc
 
 ## What the library holds
 
-The library is organised in six categories: ancient texts (प्राचीनग्रन्थाः), later texts (अर्वाचीनग्रन्थाः), Navya-Nyāya texts (नव्यग्रन्थाः), articles (लेखाः), a glossary of technical terms (न्यायपारिभाषिकपदावली) and introductions to the authors (ग्रन्थकर्तृपरिचयः). It currently holds twelve full texts:
+The home page lists the texts in the order of the Nyāya tradition: introductions to the authors (ग्रन्थकर्तृपरिचयः), ancient texts (प्राचीनग्रन्थाः), later texts (अर्वाचीनग्रन्थाः) and Navya-Nyāya texts (नव्यग्रन्थाः), followed by three works shown with all their commentaries (तत्त्वचिन्तामणिः, न्यायसिद्धान्तमुक्तावली and तर्कसङ्ग्रहः) and a glossary of technical terms (पारिभाषिकपदार्थकोषः). The group lists name each work once; a work with several commentaries opens a page that lists them. The library currently holds twelve full texts:
 
-| Text | Divided by | Parts of each passage |
-| --- | --- | --- |
-| न्यायसूत्राणि (Gautama) | adhyāya › āhnika › sūtra | sūtra, topic |
-| सवात्स्यायनभाष्यं न्यायदर्शनम् | adhyāya › āhnika › sūtra | introduction, sūtra, bhāṣya |
-| वैशेषिकसूत्राणि (Kaṇāda) | adhyāya › āhnika › sūtra | sūtra |
-| वैशेषिकदर्शनम्, with Upaskāra, Vivṛti and Bhāṣya | adhyāya › āhnika › sūtra | sūtra, three commentaries, variant readings |
-| तर्कभाषा, with Prakāśikā | padārtha › prakaraṇa › sentence | mūla, Prakāśikā |
-| न्यायसंग्रहः, with Nyāyārthamañjūṣā | vakṣaskāra › nyāya | mūla, Nyāyārthamañjūṣā |
-| न्यायसिद्धान्तमुक्तावली, with Kārikāvalī and Muktāvalīsaṅgraha | khaṇḍa › kārikā | kārikā, Muktāvalī, Muktāvalīsaṅgraha |
-| तर्कसङ्ग्रहः, with Dīpikā | topic › sentence | mūla, Dīpikā |
-| तर्कसङ्ग्रहः, with Nyāyabodhinī | topic › sentence | mūla, Nyāyabodhinī |
-| तर्कसङ्ग्रहः, with Dīpikā, Prakāśikā, Bālapriyā and Prasāraṇā | section › topic › sentence | argument, mūla, four commentaries |
-| पारिभाषिकपदार्थसङ्ग्रहः | topic | text |
-| सर्वतन्त्रसिद्धान्तपदार्थलक्षणसंग्रहः (letter अ) | letter › term | definition, text |
+| Group | Text | Divided by | Parts of each passage |
+| --- | --- | --- | --- |
+| प्राचीनग्रन्थाः | न्यायसूत्राणि (Gautama) | adhyāya › āhnika › sūtra | sūtra, topic |
+| प्राचीनग्रन्थाः | सवात्स्यायनभाष्यं न्यायदर्शनम् | adhyāya › āhnika › sūtra | introduction, sūtra, bhāṣya |
+| प्राचीनग्रन्थाः | वैशेषिकसूत्राणि (Kaṇāda) | adhyāya › āhnika › sūtra | sūtra |
+| प्राचीनग्रन्थाः | वैशेषिकदर्शनम्, with Upaskāra, Vivṛti and Bhāṣya | adhyāya › āhnika › sūtra | sūtra, three commentaries, variant readings |
+| अर्वाचीनग्रन्थाः | तर्कभाषा, with Prakāśikā | padārtha › prakaraṇa › sentence | mūla, Prakāśikā |
+| अर्वाचीनग्रन्थाः | न्यायसंग्रहः, with Nyāyārthamañjūṣā | vakṣaskāra › nyāya | mūla, Nyāyārthamañjūṣā |
+| नव्यग्रन्थाः | न्यायसिद्धान्तमुक्तावली, with Kārikāvalī and Muktāvalīsaṅgraha | khaṇḍa › kārikā | kārikā, Muktāvalī, Muktāvalīsaṅgraha |
+| नव्यग्रन्थाः | तर्कसङ्ग्रहः, with Dīpikā | topic › sentence | mūla, Dīpikā |
+| नव्यग्रन्थाः | तर्कसङ्ग्रहः, with Nyāyabodhinī | topic › sentence | mūla, Nyāyabodhinī |
+| नव्यग्रन्थाः | तर्कसङ्ग्रहः, with Dīpikā, Prakāśikā, Bālapriyā and Prasāraṇā | section › topic › sentence | argument, mūla, four commentaries |
+| नव्यग्रन्थाः | पारिभाषिकपदार्थसङ्ग्रहः | topic | text |
+| पारिभाषिकपदार्थकोषः | सर्वतन्त्रसिद्धान्तपदार्थलक्षणसंग्रहः (letter अ) | letter › term | definition, text |
 
-The first page of every text describes the text and its source, and lists all its passages.
+The first page of every text says what the text is and lists all its passages. The source and licence of a text are shown at its end: below the list of passages, and after its last passage.
 
 ## Reading the texts
 
-- **Browse** by category and text from the home page, or through the table of contents beside every page. Each passage has its own page and address, so it can be bookmarked, shared and cited. *Previous* and *Next* links lead through the text in order.
+- **Browse** by group and work from the home page, or through the table of contents beside every page. Each passage has its own page and address, so it can be bookmarked, shared and cited. *Previous* and *Next* links lead through the text in order.
 - **Search** the whole library or one category. Searches can be typed in Devanagari, Kannada script or plain Roman letters: `nyaya`, `nyAya` and `nyāya` all find न्याय.
 - **Choose how to read** under *Settings*: the script of the texts (Devanagari, Kannada or IAST), the interface language (Sanskrit, Kannada or English), the text size (80% to 200%) and a light, dark or high-contrast theme. The choices are remembered on that device.
 - **Commentaries that explain several passages together** are written once and shown under each passage they explain, with a note naming all of them.
@@ -53,7 +55,7 @@ The first page of every text describes the text and its source, and lists all it
 
 ## Correcting and improving the texts
 
-Anyone can correct a text. The only requirement is a free GitHub account, created at <https://github.com/signup> with an email address. Signing in uses GitHub's own official sign-in, which is free and works in India as elsewhere. Tarkakosha itself stores no passwords and relies on no other service.
+Anyone can correct a text. The only requirement is a free GitHub account, created at <https://github.com/signup> with an email address.
 
 A step-by-step guide in Sanskrit, Hindi, Kannada and English is on the site under **Guide**. In short:
 
@@ -110,8 +112,10 @@ A text may name its levels and its usual parts in `levels` and `section_names`; 
 {
   "id": "nyayasootrani",
   "name_sa": "न्यायसूत्राणि",
+  "work_sa": "न्यायसूत्राणि",
   "category_id": "pracheenagranthah",
   "description_sa": "…",
+  "source_sa": "…",
   "levels": ["अध्यायः", "आह्निकम्", "सूत्रम्"],
   "section_names": ["सूत्रम्", "भाष्यम्"],
   "nodes": [
@@ -135,7 +139,10 @@ A text may name its levels and its usual parts in `levels` and `section_names`; 
 
 | Field | Meaning |
 | --- | --- |
-| `description_sa`, `levels`, `section_names` | Optional description and division of the text |
+| `work_sa` | Optional name of the main work, when the file is one edition or commentary of it; texts with the same `work_sa` are listed together |
+| `description_sa` | Optional one-line description: what the text is |
+| `source_sa` | Optional source and licence, shown at the end of the text |
+| `levels`, `section_names` | Optional names of the text's levels and usual parts, used by the forms |
 | `path` | The place of the passage, one name per level |
 | `sections[].text` | The text of a part; a blank line starts a new paragraph |
 | `sections[].also` | Other passages this part explains jointly (full paths) |
@@ -147,13 +154,11 @@ A text may name its levels and its usual parts in `levels` and `section_names`; 
 
 ## Sources and licences
 
-Each text's description, shown on its first page, names its source and its licence. Texts taken from other projects keep their original licences:
+Each text's source and licence are shown at the end of the text. Texts taken from other projects keep their original licences:
 
-- *Sarvatantrasiddhāntapadārthalakṣaṇasaṃgraha*: Sanskrit Wikisource, CC BY-SA 3.0.
-- *Tarkasaṅgraha* with *Nyāyabodhinī*: Sanskrit Wikisource, CC BY-SA 4.0.
-- *Nyāyabhāṣya* of Vātsyāyana: SARIT, CC BY-SA 3.0.
-
-The other texts were supplied as files by the project owner, without a stated licence; their descriptions record where they came from and how they were divided.
+- *Sarvatantrasiddhāntapadārthalakṣaṇasaṃgraha*: Sanskrit Wikisource, CC BY-SA.
+- *Tarkasaṅgraha* with *Nyāyabodhinī*: Sanskrit Wikisource, CC BY-SA.
+- *Nyāyabhāṣya* of Vātsyāyana: SARIT, CC BY-SA.
 
 ## Accessibility
 
@@ -224,4 +229,4 @@ The same checks run on every pull request.
 
 ## Licence
 
-The software is licensed under the GNU General Public License, version 3; see [`LICENSE`](LICENSE). The texts keep the licences stated in their descriptions, as described under [Sources and licences](#sources-and-licences).
+The software is licensed under the GNU General Public License (GPL); see [`LICENSE`](LICENSE). The texts keep the licences stated in their descriptions, as described under [Sources and licences](#sources-and-licences).

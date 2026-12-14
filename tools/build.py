@@ -30,6 +30,7 @@ def catalog(data):
         by_cat.setdefault(g.get("category_id"), []).append({
             "id": g["id"],
             "name_sa": C.nfc(g.get("name_sa", "")),
+            "work_sa": C.nfc(g.get("work_sa", "")),
             "description_sa": C.nfc(g.get("description_sa", "")),
             "parts": len(g.get("nodes", [])),
             "levels": C.clean_names(g.get("levels"), "levels", C.MAX_LEVELS),

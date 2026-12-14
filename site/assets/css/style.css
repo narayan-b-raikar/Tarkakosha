@@ -172,6 +172,8 @@ h3 { font-size: 1.15rem; margin: 0 0 0.25rem; }
 .history-entries li { margin-bottom: 0.75rem; }
 .history-entries p { margin: 0.15rem 0; }
 .status-filter select { margin-bottom: 0.5rem; }
+.source-note { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--border, #ccc); font-size: 0.95em; }
+.source-note h2 { font-size: 1.1em; }
 .fix-form .check { margin: 0.3rem 0; }
 .fix-row, .fix-part { margin: 0.75rem 0; }
 .fix-row label, .fix-part label { display: block; font-weight: 700; margin-top: 0.5rem; }
@@ -242,3 +244,10 @@ input[aria-invalid="true"], textarea[aria-invalid="true"] { border: 2px solid va
 .editor details.structure > summary { font-weight: 700; cursor: pointer; }
 .editor details.structure textarea { width: 100%; }
 .quick-add[hidden] { display: none; }
+
+/* Home page, from the owner's sketch. */
+.motto { font-size: 1.15rem; font-style: italic; margin: 0.25rem 0 0.75rem; }
+.motto cite { font-size: 0.9em; font-style: normal; color: var(--muted); }
+.mangala { text-align: center; font-size: 1.2rem; line-height: 1.9; margin: 1.25rem 0; }
+.welcome { font-weight: 600; }
+#home-search { min-width: min(100%, 22rem); }

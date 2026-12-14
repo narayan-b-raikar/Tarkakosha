@@ -63,6 +63,7 @@ export const href = {
   home: () => '#/',
   category: (id) => `#/c/${enc(id)}`,
   grantha: (id) => `#/g/${enc(id)}`,
+  work: (name) => `#/w/${enc(name)}`,
   node: (id, path) => `#/g/${[id, ...path].map(enc).join('/')}`,
   search: (q, c = 'all') => `#/search?${new URLSearchParams({ q, c })}`,
   contribute: (params = {}) => {
@@ -96,6 +97,7 @@ export function parseRoute(hash = location.hash) {
   switch (segs[0]) {
     case undefined: return { name: 'home' };
     case 'c': return { name: 'category', id: segs[1] || '' };
+    case 'w': return { name: 'work', id: segs[1] || '' };
     case 'g': return { name: 'node', id: segs[1] || '', path: segs.slice(2) };
     case 'search': return { name: 'search', q: params.get('q') || '', c: params.get('c') || 'all' };
     case 'contribute': return {

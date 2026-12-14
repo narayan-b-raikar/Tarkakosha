@@ -10,6 +10,7 @@ The output folder contains site/ as it is plus a data/ folder:
     data/catalog.json            categories and granthas (small, loaded first)
     data/granthas/<id>.json      one grantha with all its parts
     data/search.json             every part, for the search page
+    data/history/<id>.json       applied corrections of one grantha (when there are any)
 """
 import argparse
 import shutil
@@ -69,6 +70,15 @@ def data_files(data, repo="", branch="main", mode="static"):
     return files
 
 
+def history_files(content_dir, data):
+    out = {}
+    for g in data["granthas"].values():
+        hist = C.read_history(content_dir, g["id"])
+        if hist:
+            out[f"data/history/{g['id']}.json"] = hist
+    return out
+
+
 def build(content_dir, site_dir, out_dir, repo="", branch="main"):
     data = C.load(content_dir)
     problems = C.validate(data)
@@ -78,7 +88,7 @@ def build(content_dir, site_dir, out_dir, repo="", branch="main"):
     if out_dir.exists():
         shutil.rmtree(out_dir)
     shutil.copytree(site_dir, out_dir)
-    for rel, obj in data_files(data, repo, branch).items():
+    for rel, obj in {**data_files(data, repo, branch), **history_files(content_dir, data)}.items():
         C.write_json(out_dir / rel, obj)
     (out_dir / ".nojekyll").write_text("", encoding="utf-8")
     return []

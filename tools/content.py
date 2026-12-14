@@ -45,6 +45,16 @@ optional lists, which the editor shows as guidance:
 
     "levels"         names of the levels of "path", from the top down
     "section_names"  names of the parts that each passage usually has, in order
+
+Proofreading and corrections.  A passage may also carry
+
+    "status"   "proofread" (checked once) or "verified" (checked again);
+               no key means it has not been proofread yet
+    "editors"  GitHub user names of the people whose changes were applied
+
+and a section may carry "variants", other readings of words in it with their
+source: [{"anchor": "words in the text", "reading": "...", "source": "..."}].
+History of applied corrections is kept in content/history/<grantha id>.json.
 """
 import json
 import os
@@ -61,6 +71,12 @@ MAX_NAMES = 20
 MAX_ALSO = 50
 PATH_SEP = "›"
 STRUCTURE_KEYS = ("levels", "section_names")
+# Proofreading status of a passage.  No "status" key means "not yet proofread".
+STATUSES = ("proofread", "verified")
+MAX_VARIANTS = 50
+MAX_EDITORS = 100
+MAX_FIX = 5000
+LOGIN_RE = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$")
 
 
 class ContentError(ValueError):
@@ -175,6 +191,50 @@ def clean_also(also, node_path=None):
     return out
 
 
+def clean_variants(variants):
+    """Other readings of words in a section: [{anchor, reading, source}]."""
+    if not variants:
+        return []
+    if not isinstance(variants, list):
+        raise ContentError("variants must be a list")
+    out = []
+    for v in variants:
+        if not isinstance(v, dict):
+            raise ContentError("each variant must be an object with anchor, reading and source")
+        item = {k: nfc(v.get(k, "")).strip() for k in ("anchor", "reading", "source")}
+        if not item["reading"]:
+            raise ContentError("a variant has no reading")
+        if any(len(x) > MAX_FIX for x in item.values()):
+            raise ContentError("a variant is too long")
+        if item not in out:
+            out.append(item)
+    if len(out) > MAX_VARIANTS:
+        raise ContentError(f"more than {MAX_VARIANTS} variants in one part")
+    return out
+
+
+def clean_node_extras(n):
+    """The optional "status" and "editors" of a passage, checked."""
+    out = {}
+    status = n.get("status")
+    if status not in (None, ""):
+        if status not in STATUSES:
+            raise ContentError(f"unknown status {status!r}")
+        out["status"] = status
+    editors = n.get("editors")
+    if editors:
+        if not isinstance(editors, list) or not all(isinstance(e, str) and LOGIN_RE.match(e) for e in editors):
+            raise ContentError("editors must be a list of GitHub user names")
+        seen = []
+        for e in editors:
+            if e not in seen:
+                seen.append(e)
+        if len(seen) > MAX_EDITORS:
+            raise ContentError("too many editors")
+        out["editors"] = seen
+    return out
+
+
 def clean_sections(sections, node_path=None):
     if not isinstance(sections, list):
         raise ContentError("sections must be a list")
@@ -191,6 +251,9 @@ def clean_sections(sections, node_path=None):
             also = clean_also(s.get("also"), node_path)
             if also:
                 sec["also"] = also
+            variants = clean_variants(s.get("variants"))
+            if variants:
+                sec["variants"] = variants
             out.append(sec)
     return out
 
@@ -248,6 +311,7 @@ def validate(data):
             try:
                 p = clean_path(n.get("path", []) if isinstance(n, dict) else None)
                 secs = clean_sections(n.get("sections", []), p)
+                clean_node_extras(n)
             except (ContentError, AttributeError) as exc:
                 errors.append(f"{where}: node {i + 1}: {exc}")
                 continue
@@ -274,7 +338,7 @@ def normalized_grantha(g):
     out["nodes"] = []
     for n in g.get("nodes", []):
         p = clean_path(n.get("path", []))
-        out["nodes"].append({"path": p, "sections": clean_sections(n.get("sections", []), p)})
+        out["nodes"].append({"path": p, "sections": clean_sections(n.get("sections", []), p), **clean_node_extras(n)})
     return out
 
 
@@ -429,7 +493,15 @@ def apply_change(root, change):
         idx = paths.index(original)
         if path != original and path in paths:
             raise ContentError("another part already uses this path")
-        nodes[idx] = {"path": path, "sections": sections}
+        # Keep the passage's proofreading status, its editors and the variant
+        # readings of parts whose text did not change.
+        old = nodes[idx]
+        old_secs = {(x.get("heading", ""), x.get("text", "")): x for x in old.get("sections", [])}
+        for sec in sections:
+            prev = old_secs.get((sec["heading"], sec["text"]))
+            if prev and prev.get("variants") and not sec.get("variants"):
+                sec["variants"] = prev["variants"]
+        nodes[idx] = {"path": path, "sections": sections, **clean_node_extras(old)}
         if path != original:
             _retarget_also(nodes, original, path)
         verb = "Updated"
@@ -466,6 +538,130 @@ def apply_change(root, change):
     write_json(new_file, normalized_grantha(g))
     if old_file and Path(old_file).resolve() != new_file.resolve() and Path(old_file).exists():
         Path(old_file).unlink()
+    if change.get("editor"):
+        add_editor(nodes[[clean_path(n.get("path", [])) for n in nodes].index(path)], change["editor"])
+        write_json(new_file, normalized_grantha(g))
     label = " › ".join(path) or "(root)"
     extra = f" (also added empty place(s): {'; '.join(created)})" if created else ""
     return f"{verb} {g['id']}: {label}{extra}"
+
+
+# --------------------------------------------------------------------------
+# Small corrections (the website's "correct this" form, through GitHub issues)
+# --------------------------------------------------------------------------
+
+FIX_KINDS = ("correction", "variant", "status", "report")
+MAX_HISTORY = 5000
+
+
+def add_editor(node, login):
+    if not login or not LOGIN_RE.match(login):
+        return
+    eds = list(node.get("editors") or [])
+    if login not in eds:
+        eds.append(login)
+    node["editors"] = eds[-MAX_EDITORS:]
+
+
+def history_file(root, grantha_id):
+    return Path(root) / "history" / f"{grantha_id}.json"
+
+
+def read_history(root, grantha_id):
+    f = history_file(root, grantha_id)
+    if not f.exists():
+        return []
+    data = read_json(f)
+    return data if isinstance(data, list) else []
+
+
+def apply_fix(root, fix, login="", issue=None, date=""):
+    """Apply one small change to one passage and record it in its history.
+
+    fix = {"kind": "correction" | "variant" | "status",
+           "grantha_id", "path": [...], "part": 1-based number of the part,
+           "heading": the part's name (checked when given),
+           "find": the words now in the text, "replace": the corrected words,
+           "reading", "source" (variant), "status" (status: "", "proofread" or "verified")}
+
+    The words to find must occur exactly once in that part, so a correction
+    can never change the wrong place.  Returns (summary, history entry).
+    """
+    root = Path(root)
+    kind = (fix.get("kind") or "").strip()
+    if kind not in FIX_KINDS or kind == "report":
+        raise ContentError(f"this kind of change is not applied automatically: {kind!r}")
+    data = load(root)
+    gid = (fix.get("grantha_id") or "").strip()
+    g = data["granthas"].get(gid)
+    if not g:
+        raise ContentError(f"grantha {gid!r} not found")
+    gfile = data["files"][gid]
+    path = clean_path(fix.get("path") or [])
+    node = next((n for n in g.get("nodes", []) if clean_path(n.get("path", [])) == path), None)
+    if node is None:
+        raise ContentError("the passage was not found; it may have been moved")
+    entry = {"date": date, "login": login, "issue": issue, "kind": kind, "path": path}
+
+    if kind == "status":
+        new = (fix.get("status") or "").strip()
+        if new and new not in STATUSES:
+            raise ContentError(f"unknown status {new!r}")
+        old = node.get("status", "")
+        if new == old:
+            raise ContentError("the passage already has this status")
+        if new:
+            node["status"] = new
+        else:
+            node.pop("status", None)
+        entry.update({"before": old, "after": new})
+        summary = f"Status of {gid}: {' › '.join(path)} is now {new or 'not proofread'}"
+    else:
+        try:
+            part = int(str(fix.get("part") or "1").strip())
+        except ValueError:
+            raise ContentError("the part number must be a number")
+        secs = node.get("sections", [])
+        if not 1 <= part <= len(secs):
+            raise ContentError(f"this passage has no part number {part}")
+        sec = secs[part - 1]
+        heading = nfc(fix.get("heading") or "").strip()
+        if heading and heading != sec.get("heading", ""):
+            raise ContentError(f"part {part} is now called {sec.get('heading')!r}, not {heading!r}")
+        find = nfc(fix.get("find") or "").replace("\r\n", "\n")
+        if not find.strip():
+            raise ContentError("the words to look for are empty")
+        if len(find) > MAX_FIX:
+            raise ContentError("the words to look for are too long")
+        count = sec["text"].count(find)
+        if count == 0:
+            raise ContentError("the words to look for are not in that part (the text may have changed already)")
+        if count > 1:
+            raise ContentError(f"the words to look for occur {count} times in that part; give a few more words")
+        entry["heading"] = sec.get("heading", "")
+        if kind == "correction":
+            repl = nfc(fix.get("replace") or "").replace("\r\n", "\n")
+            if len(repl) > MAX_FIX:
+                raise ContentError("the corrected words are too long")
+            if repl == find:
+                raise ContentError("the corrected words are the same as the old ones")
+            sec["text"] = sec["text"].replace(find, repl, 1).rstrip()
+            entry.update({"before": find, "after": repl})
+            summary = f"Corrected {gid}: {' › '.join(path)}, part {part}"
+        else:
+            reading = nfc(fix.get("reading") or "").strip()
+            source = nfc(fix.get("source") or "").strip()
+            if not reading:
+                raise ContentError("the other reading is empty")
+            if not source:
+                raise ContentError("please name the source (edition or manuscript) of the other reading")
+            sec["variants"] = list(sec.get("variants") or []) + [{"anchor": find.strip(), "reading": reading, "source": source}]
+            entry.update({"anchor": find.strip(), "reading": reading, "source": source})
+            summary = f"Added a variant reading to {gid}: {' › '.join(path)}, part {part}"
+
+    add_editor(node, login)
+    write_json(gfile, normalized_grantha(g))
+    hist = read_history(root, gid)
+    hist.append(entry)
+    write_json(history_file(root, gid), hist[-MAX_HISTORY:])
+    return summary, entry

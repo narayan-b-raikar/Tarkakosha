@@ -1,10 +1,19 @@
-# When a maintainer adds the "approved" label to a contribution issue,
-# this applies it to content/, commits it to main and republishes the site.
-name: Apply approved contribution
+# Applies contributions and corrections sent through the website.
+#
+# Every contribution arrives as a GitHub issue (the website fills in the form).
+#  - From a trusted contributor it is applied at once: the repository's owner,
+#    members and collaborators, and anyone who already has TRUST_AFTER applied
+#    changes (5 unless the repository variable TRUST_AFTER says otherwise).
+#  - From anyone else it waits; a maintainer applies it by adding the label
+#    "approved", or closes the issue to reject it.
+#  - Deleting a passage always waits for a maintainer, and an error report
+#    ("report") is never applied automatically.
+# The change is committed in the contributor's name and the website is republished.
+name: Apply contribution
 
 on:
   issues:
-    types: [labeled]
+    types: [opened, labeled]
 
 permissions:
   contents: write
@@ -16,18 +25,14 @@ concurrency:
 
 jobs:
   apply:
-    if: github.event.label.name == 'approved' && contains(github.event.issue.labels.*.name, 'contribution')
+    if: >-
+      (contains(github.event.issue.labels.*.name, 'contribution') || contains(github.event.issue.labels.*.name, 'correction'))
+      && github.event.issue.state == 'open'
+      && (github.event.action == 'opened' || github.event.label.name == 'approved')
     runs-on: ubuntu-latest
+    outputs:
+      applied: ${{ steps.commit.outputs.applied }}
     steps:
-      - name: Check that a maintainer approved it
-        env:
-          GH_TOKEN: ${{ github.token }}
-          SENDER: ${{ github.event.sender.login }}
-        run: |
-          perm=$(gh api "repos/$GITHUB_REPOSITORY/collaborators/$SENDER/permission" --jq .permission)
-          echo "permission of the approver: $perm"
-          case "$perm" in admin|maintain|write) ;; *) echo "Only maintainers can approve."; exit 1;; esac
-
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.repository.default_branch }}
@@ -36,31 +41,78 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Apply the contribution
+      - name: Decide whether it can be applied now
+        id: decide
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ACTION: ${{ github.event.action }}
+          SENDER: ${{ github.event.sender.login }}
+          AUTHOR: ${{ github.event.issue.user.login }}
+          ASSOC: ${{ github.event.issue.author_association }}
+          NUMBER: ${{ github.event.issue.number }}
+          TRUST_AFTER: ${{ vars.TRUST_AFTER || '5' }}
+        run: |
+          kind=$(python tools/issue_to_content.py --event "$GITHUB_EVENT_PATH" --summary /dev/null --kind-only)
+          echo "kind: $kind"
+          go=no
+          if [ "$ACTION" = "labeled" ]; then
+            perm=$(gh api "repos/$GITHUB_REPOSITORY/collaborators/$SENDER/permission" --jq .permission)
+            echo "permission of the approver: $perm"
+            case "$perm" in admin|maintain|write) go=yes;; *) echo "Only maintainers can approve.";; esac
+          elif [ "$kind" = "report" ]; then
+            gh issue comment "$NUMBER" --repo "$GITHUB_REPOSITORY" --body "धन्यवादः। Thank you for the report. An editor will look at it."
+            gh issue edit "$NUMBER" --repo "$GITHUB_REPOSITORY" --add-label report
+          elif [ "$kind" = "delete" ] || [ "$kind" = "unknown" ]; then
+            go=no
+          else
+            case "$ASSOC" in OWNER|MEMBER|COLLABORATOR) go=yes;; esac
+            if [ "$go" = no ]; then
+              done_count=$(gh api -X GET search/issues -f q="repo:$GITHUB_REPOSITORY is:issue label:applied author:$AUTHOR" --jq .total_count || echo 0)
+              echo "applied changes by this contributor: $done_count (trusted from $TRUST_AFTER)"
+              if [ "$done_count" -ge "$TRUST_AFTER" ]; then go=yes; fi
+            fi
+          fi
+          if [ "$go" = no ] && [ "$ACTION" = "opened" ] && [ "$kind" != "report" ]; then
+            gh issue edit "$NUMBER" --repo "$GITHUB_REPOSITORY" --add-label needs-review
+            gh issue comment "$NUMBER" --repo "$GITHUB_REPOSITORY" --body "धन्यवादः। Thank you. An editor will review this change soon. After $TRUST_AFTER of your changes have been applied, your later changes go live at once."
+          fi
+          echo "go=$go" >> "$GITHUB_OUTPUT"
+
+      - name: Apply the change
         id: apply
+        if: steps.decide.outputs.go == 'yes'
         run: python tools/issue_to_content.py --event "$GITHUB_EVENT_PATH" --summary "$RUNNER_TEMP/summary.md"
 
-      - name: Commit and push
+      - name: Commit and push in the contributor's name
+        id: commit
+        if: steps.decide.outputs.go == 'yes'
         env:
           NUMBER: ${{ github.event.issue.number }}
+          AUTHOR: ${{ github.event.issue.user.login }}
+          AUTHOR_ID: ${{ github.event.issue.user.id }}
         run: |
           git config user.name "tarkakosha-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add content
           if git diff --cached --quiet; then
             echo "Nothing changed." > "$RUNNER_TEMP/summary.md"
+            echo "applied=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          printf 'Apply contribution #%s\n' "$NUMBER" > "$RUNNER_TEMP/msg.txt"
-          git commit -F "$RUNNER_TEMP/msg.txt"
+          printf 'Apply #%s by @%s\n' "$NUMBER" "$AUTHOR" > "$RUNNER_TEMP/msg.txt"
+          git commit -F "$RUNNER_TEMP/msg.txt" --author "$AUTHOR <$AUTHOR_ID+$AUTHOR@users.noreply.github.com>"
           git push
+          echo "applied=true" >> "$GITHUB_OUTPUT"
 
       - name: Thank and close the issue
+        if: steps.decide.outputs.go == 'yes'
         env:
           GH_TOKEN: ${{ github.token }}
           NUMBER: ${{ github.event.issue.number }}
         run: |
           gh issue comment "$NUMBER" --repo "$GITHUB_REPOSITORY" --body-file "$RUNNER_TEMP/summary.md"
+          gh label create applied --repo "$GITHUB_REPOSITORY" --color 0e8a16 --description "Applied to the website" --force >/dev/null || true
+          gh issue edit "$NUMBER" --repo "$GITHUB_REPOSITORY" --add-label applied --remove-label needs-review || true
           gh issue close "$NUMBER" --repo "$GITHUB_REPOSITORY"
 
       - name: Explain what went wrong
@@ -70,11 +122,12 @@ jobs:
           NUMBER: ${{ github.event.issue.number }}
         run: |
           gh issue comment "$NUMBER" --repo "$GITHUB_REPOSITORY" --body-file "$RUNNER_TEMP/summary.md"
-          gh issue edit "$NUMBER" --repo "$GITHUB_REPOSITORY" --remove-label approved
+          gh issue edit "$NUMBER" --repo "$GITHUB_REPOSITORY" --remove-label approved --add-label needs-review || true
 
   # Pushes made by this workflow do not start other workflows, so publish here.
   deploy:
     needs: apply
+    if: needs.apply.outputs.applied == 'true'
     permissions:
       contents: read
       pages: write

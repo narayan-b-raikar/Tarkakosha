@@ -1,0 +1,15 @@
+name: "चर्चा (Discuss a passage)"
+description: "Ask or discuss something about one passage. The website's discussion button fills in the place for you."
+title: "चर्चा: "
+labels: ["discussion"]
+body:
+  - type: textarea
+    id: place
+    attributes:
+      label: "स्थानम् (Place)"
+  - type: textarea
+    id: message
+    attributes:
+      label: "विषयः (Your question or comment)"
+    validations:
+      required: true

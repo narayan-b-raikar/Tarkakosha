@@ -12,6 +12,7 @@ reach it.  It needs no password because it only runs on your computer.
 """
 import argparse
 import json
+import time
 import mimetypes
 import sys
 import threading
@@ -73,7 +74,7 @@ def make_handler(content_dir, site_dir, port):
                 if problems:
                     return self._json(HTTPStatus.INTERNAL_SERVER_ERROR,
                                       {"ok": False, "message": "; ".join(problems)})
-                files = B.data_files(data, mode="local")
+                files = {**B.data_files(data, mode="local"), **B.history_files(content_dir, data)}
                 rel = path.lstrip("/")
                 if rel in files:
                     return self._json(HTTPStatus.OK, files[rel])
@@ -105,7 +106,11 @@ def make_handler(content_dir, site_dir, port):
                 if not isinstance(change, dict):
                     raise C.ContentError("change must be a JSON object")
                 with LOCK:
-                    summary = C.apply_change(content_dir, change)
+                    if change.get("action") == "fix":
+                        summary, _ = C.apply_fix(content_dir, change.get("fix") or {},
+                                                 date=time.strftime("%Y-%m-%d"))
+                    else:
+                        summary = C.apply_change(content_dir, change)
             except (C.ContentError, json.JSONDecodeError, UnicodeDecodeError) as exc:
                 return self._json(HTTPStatus.BAD_REQUEST, {"ok": False, "message": str(exc)})
             print("  saved: " + summary)

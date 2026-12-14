@@ -42,7 +42,7 @@ jobs:
         with:
           path: _site
 
-  # Makes sure the two labels used for contributions exist.
+  # Makes sure the labels used for contributions exist.
   labels:
     runs-on: ubuntu-latest
     permissions:
@@ -53,6 +53,11 @@ jobs:
         run: |
           gh label create contribution --repo "$GITHUB_REPOSITORY" --color 1d76db --description "Text sent through the website" --force
           gh label create approved --repo "$GITHUB_REPOSITORY" --color 0e8a16 --description "A maintainer approved it; it is added automatically" --force
+          gh label create correction --repo "$GITHUB_REPOSITORY" --color 5319e7 --description "A correction, variant reading or status sent through the website" --force
+          gh label create needs-review --repo "$GITHUB_REPOSITORY" --color fbca04 --description "Waits for an editor; add approved to apply it" --force
+          gh label create applied --repo "$GITHUB_REPOSITORY" --color 0e8a16 --description "Applied to the website" --force
+          gh label create report --repo "$GITHUB_REPOSITORY" --color d93f0b --description "An error reported by a reader" --force
+          gh label create discussion --repo "$GITHUB_REPOSITORY" --color c5def5 --description "Discussion about a passage" --force
 
   deploy:
     needs: build

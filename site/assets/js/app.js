@@ -5,12 +5,14 @@ import {
   settings, loadSettings, saveSettings, t, tx, contentLang, href, parseRoute,
 } from './ui.js';
 import {
-  loadSite, loadCatalog, loadGrantha, findGranthaInfo, search, postChange,
+  loadSite, loadCatalog, loadGrantha, findGranthaInfo, search, postChange, loadHistory,
 } from './data.js';
-import { kndaToDeva } from './translit.js';
+import { kndaToDeva, hasKannada, hasDevanagari } from './translit.js';
 import {
-  renderEditor, editorIsDirty, buildTree, sectionsForNode,
+  renderEditor, editorIsDirty, buildTree, sectionsForNode, issueUrl,
 } from './editor.js';
+import { renderFix, passageToken, fixableParts } from './fix.js';
+import { viewHelp } from './help.js';
 
 const view = () => document.getElementById('view');
 let firstRender = true;
@@ -238,7 +240,8 @@ async function viewHome() {
           h('ol', {}, steps.map((s) => h('li', {}, s))));
       })(),
       h('p', { class: 'muted' }, t('home_help')),
-      h('p', {}, h('a', { href: href.contribute(), class: 'btn' }, t('add_part'))),
+      h('p', {}, h('a', { href: href.contribute(), class: 'btn' }, t('add_part')), ' ',
+        h('a', { href: href.help() }, t('fx_guide_link'))),
       h('h2', {}, t('categories')),
       cats,
     ],
@@ -273,7 +276,7 @@ function fullTreeList(gid, item) {
 function actionsBar(gid, path, isNode, info) {
   const p = JSON.stringify(path);
   const bar = h('div', { class: 'actions' }, copyLinkButton());
-  if (isNode) bar.append(h('a', { class: 'btn btn-quiet', href: href.contribute({ g: gid, p, mode: 'edit' }) }, t('edit_part')));
+  if (isNode) bar.append(h('a', { class: 'btn btn-quiet', href: href.fix({ g: gid, p }) }, t('edit_part')));
   bar.append(h('a', { class: 'btn btn-quiet', href: href.contribute({ g: gid, p, mode: 'child' }) }, t('add_inside')));
   const src = sourceLink(info);
   if (src) bar.append(src);
@@ -328,6 +331,136 @@ function pagerLink(gid, node, rel, label) {
     h('span', { lang: contentLang() }, pathLabel(node.path)));
 }
 
+const LOGIN = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/;
+const githubUser = (login) => (LOGIN.test(login || '')
+  ? h('a', { href: `https://github.com/${login}` }, login) : null);
+
+/** The proofreading status of a passage and the people who corrected it. */
+function passageInfo(node) {
+  const box = h('div', { class: 'passage-info' },
+    h('p', { class: 'status-line' }, t('status_label', { status: t(`st_${node.status || 'none'}`) })));
+  const eds = (node.editors || []).map(githubUser).filter(Boolean);
+  if (eds.length) {
+    const items = [];
+    eds.forEach((a, i) => { if (i) items.push(', '); items.push(a); });
+    box.append(h('p', { class: 'editors-line' }, t('editors_label'), ' ', ...items));
+  }
+  return box;
+}
+
+/** Other readings of words in one part, each with its source. */
+function variantList(section, underHeading) {
+  if (!section.variants?.length) return null;
+  const L = contentLang();
+  return h('div', { class: 'variants' },
+    h(underHeading ? 'h3' : 'h2', {}, t('variants_heading')),
+    h('ul', {}, section.variants.map((v) => h('li', {},
+      h('span', { lang: L }, tx(v.anchor)), ' ] ', h('span', { lang: L }, tx(v.reading)),
+      ' (', t('fx_variant_src', { source: v.source }), ')'))));
+}
+
+/** "Correct this part": opens the correction form; words selected in the
+ *  part first are filled in as the words to correct. */
+function correctLink(gid, path, n, heading, sectionEl) {
+  const params = { g: gid, p: JSON.stringify(path), s: String(n) };
+  const name = heading ? tx(heading) : t('this_part');
+  const a = h('a', { href: href.fix(params) }, t('correct_this', { name }));
+  if (heading) a.lang = contentLang();
+  const take = () => {
+    const sel = window.getSelection?.();
+    const text = sel ? sel.toString().trim() : '';
+    const inside = text && sel.anchorNode && sectionEl.contains(sel.anchorNode);
+    a.href = inside && (hasDevanagari(text) || hasKannada(text))
+      ? href.fix({ ...params, f: text.slice(0, 300) }) : href.fix(params);
+  };
+  // Read the selection before following the link.
+  a.addEventListener('pointerdown', take);
+  a.addEventListener('keydown', (e) => { if (e.key === 'Enter') take(); });
+  return a;
+}
+
+function discussionLinks(g, path) {
+  if (!site.repo) return null;
+  const token = passageToken(g.id, path);
+  const place = `${g.name_sa}${path.length ? ` › ${path.join(' › ')}` : ''}`;
+  const q = `is:issue label:discussion in:title ${token}`;
+  const pageUrl = `${location.origin}${location.pathname}${href.node(g.id, path)}`;
+  return h('p', { class: 'discussion-links' },
+    h('a', { href: `https://github.com/${site.repo}/issues?q=${encodeURIComponent(q)}`, target: '_blank', rel: 'noopener' }, t('discussion')),
+    ' · ',
+    h('a', {
+      href: issueUrl({ ...site, issue_template: 'discussion.yml' }, { title: `चर्चा: ${place} [${token}]`, place: `${place}\n${pageUrl}` }),
+      target: '_blank', rel: 'noopener',
+    }, t('discussion_new')));
+}
+
+/** The corrections made to this passage through the site, newest first,
+ *  loaded when the reader opens the box. */
+function historyBox(g, node) {
+  const L = contentLang();
+  const list = h('div', { class: 'history-list', 'aria-live': 'polite' });
+  const box = h('details', { class: 'history' }, h('summary', {}, t('history_show')), list);
+  const parts = fixableParts(g, node);
+  const mine = (e) => parts.some((p) => JSON.stringify(p.path) === JSON.stringify(e.path))
+    || JSON.stringify(e.path) === JSON.stringify(node.path);
+  let loaded = false;
+  box.addEventListener('toggle', async () => {
+    if (!box.open || loaded) return;
+    loaded = true;
+    const rows = (await loadHistory(g.id)).filter(mine).reverse();
+    if (!rows.length) { list.replaceChildren(h('p', {}, t('history_none'))); return; }
+    list.replaceChildren(h('h2', {}, t('history')), h('ol', { class: 'history-entries' }, rows.map((e) => {
+      const who = githubUser(e.login) || '–';
+      const li = h('li', {},
+        h('p', {}, h('strong', {}, t(`h_${e.kind}`)),
+          e.heading ? [' (', h('span', { lang: L }, tx(e.heading)), ')'] : null,
+          ': ', who, e.date ? `, ${e.date}` : ''));
+      if (e.kind === 'correction') {
+        li.append(h('p', {}, t('h_before'), ' ', h('span', { lang: L }, tx(e.before || ''))),
+          h('p', {}, t('h_after'), ' ', h('span', { lang: L }, tx(e.after || ''))));
+        const n = parts.findIndex((p) => JSON.stringify(p.path) === JSON.stringify(e.path) && p.heading === e.heading);
+        if (e.after && n >= 0 && (site.repo || site.mode === 'local')) {
+          li.append(h('p', {}, h('a', {
+            href: href.fix({ g: g.id, p: JSON.stringify(node.path), s: String(n + 1), k: 'correction', f: e.after, r: e.before || '' }),
+          }, t('undo'))));
+        }
+      } else if (e.kind === 'variant') {
+        li.append(h('p', {}, h('span', { lang: L }, tx(e.anchor || '')), ' ] ', h('span', { lang: L }, tx(e.reading || '')),
+          ' (', t('fx_variant_src', { source: e.source || '' }), ')'));
+      } else if (e.kind === 'status') {
+        li.append(h('p', {}, t('h_before'), ' ', t(`st_${e.before || 'none'}`), '. ', t('h_after'), ' ', t(`st_${e.after || 'none'}`), '.'));
+      }
+      return li;
+    })));
+  });
+  return box;
+}
+
+/** On a text's first page: how much is proofread, and the passages of one status. */
+function statusFilter(g) {
+  const n = g.nodes.length;
+  const ver = g.nodes.filter((x) => x.status === 'verified').length;
+  const done = ver + g.nodes.filter((x) => x.status === 'proofread').length;
+  const select = h('select', { id: 'status-filter' },
+    h('option', { value: 'all' }, t('filter_all')),
+    ['none', 'proofread', 'verified'].map((st) => h('option', { value: st }, t(`status_filter_${st}`))));
+  const count = h('p', { role: 'status', class: 'muted' });
+  const list = h('ul', { class: 'contents-list', hidden: true });
+  select.addEventListener('change', () => {
+    const want = select.value;
+    if (want === 'all') { list.hidden = true; list.replaceChildren(); count.textContent = ''; return; }
+    const rows = g.nodes.filter((x) => (x.status || 'none') === want);
+    list.replaceChildren(...rows.map((x) => h('li', {},
+      h('a', { href: href.node(g.id, x.path), lang: contentLang() }, pathLabel(x.path)))));
+    list.hidden = !rows.length;
+    count.textContent = t('filter_count', { n: rows.length });
+  });
+  return h('section', { class: 'status-filter', 'aria-labelledby': 'status-filter-h' },
+    h('h2', { id: 'status-filter-h' }, t('filter_heading')),
+    h('p', {}, t('filter_summary', { n, done, ver })),
+    h('label', { for: 'status-filter' }, t('filter_label')), ' ', select, count, list);
+}
+
 async function viewNode(route) {
   await loadCatalog();
   const info = findGranthaInfo(route.id);
@@ -360,18 +493,28 @@ async function viewNode(route) {
   }
 
   if (node) {
+    body.push(passageInfo(node));
     const art = h('div', { class: 'sections' });
     const parts = sectionsForNode(g, node);
     if (!parts.length) art.append(h('p', { class: 'muted' }, t('empty_part')));
-    parts.forEach((s) => {
-      art.append(h('section', { class: s.members.length ? 'text-section joint' : 'text-section' },
+    parts.forEach((s, i) => {
+      const sec = h('section', { class: s.members.length ? 'text-section joint' : 'text-section' },
         s.heading ? h('h2', { lang: L }, tx(s.heading)) : null,
         s.members.length ? jointNote(g.id, s.members, path) : null,
-        ...paragraphs(s.text)));
+        ...paragraphs(s.text),
+        variantList(s, !!s.heading));
+      sec.append(h('p', { class: 'correct-link' }, correctLink(g.id, path, i + 1, s.heading, sec)));
+      art.append(sec);
     });
     body.push(art);
   }
   body.push(actionsBar(g.id, path, !!node, info));
+  if (node) {
+    const talk = discussionLinks(g, path);
+    if (talk) body.push(talk);
+    body.push(historyBox(g, node));
+  }
+  if (!path.length && g.nodes.length) body.push(statusFilter(g));
 
   if (item.children.length) {
     body.push(h('h2', {}, path.length ? t('children') : t('contents')));
@@ -487,6 +630,8 @@ async function route({ keepFocus = false } = {}) {
       case 'node': result = await viewNode(r); break;
       case 'search': result = await viewSearch(r); break;
       case 'contribute': result = await renderEditor(r, site); break;
+      case 'fix': result = await renderFix(r, site); break;
+      case 'help': result = viewHelp(); break;
       case 'about': result = viewAbout(); break;
       default: result = viewNotFound();
     }

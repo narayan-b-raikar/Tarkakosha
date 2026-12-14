@@ -1,7 +1,10 @@
-"""Turn an approved contribution issue into a content change.
+"""Turn a contribution or correction issue into a content change.
 
-GitHub Actions runs this when a maintainer adds the "approved" label to an
-issue made with .github/ISSUE_TEMPLATE/contribution.yml.
+GitHub Actions runs this for an issue made with
+.github/ISSUE_TEMPLATE/contribution.yml (a whole passage) or
+.github/ISSUE_TEMPLATE/correction.yml (a small correction, a variant reading
+or a proofreading status), once the workflow has decided that the change may
+be applied (a maintainer approved it, or its author is trusted).
 
     python tools/issue_to_content.py --event "$GITHUB_EVENT_PATH" --summary out.md
 
@@ -31,12 +34,32 @@ FIELDS = {
     "sections": "पाठांशाः (Sections)",
     "note": "टिप्पणी (Note for the editor)",
 }
+# These must match the labels in .github/ISSUE_TEMPLATE/correction.yml.
+FIX_FIELDS = {
+    "kind": "प्रकारः (Kind)",
+    "grantha_id": "ग्रन्थसङ्केतः (Grantha id)",
+    "path": "स्थानम् (Place: one level per line)",
+    "part": "अंशसङ्ख्या (Part number)",
+    "heading": "अंशनाम (Part name)",
+    "find": "वर्तमानः पाठः (Words now in the text)",
+    "replace": "शुद्धः पाठः (Corrected words)",
+    "reading": "पाठभेदः (Other reading)",
+    "source": "आकरः (Source of the other reading)",
+    "status": "शोधनस्थितिः (Proofreading status)",
+    "note": "टिप्पणी (Note)",
+}
+KINDS = {"correction", "variant", "status", "report"}
 NO_RESPONSE = "_No response_"
 
 
-def parse_issue_body(body):
+def is_fix(body):
+    return f"### {FIX_FIELDS['kind']}" in (body or "")
+
+
+def parse_issue_body(body, fields=None):
     """Split an issue-form body into {field id: text}."""
-    by_heading = {f"### {label}": key for key, label in FIELDS.items()}
+    fields = fields or FIELDS
+    by_heading = {f"### {label}": key for key, label in fields.items()}
     values, current, buf = {}, None, []
     for line in (body or "").replace("\r\n", "\n").split("\n"):
         key = by_heading.get(line.strip())
@@ -49,10 +72,30 @@ def parse_issue_body(body):
     if current:
         values[current] = "\n".join(buf)
     out = {}
-    for key in FIELDS:
-        v = values.get(key, "").strip("\n").strip()
+    for key in fields:
+        v = values.get(key, "").strip("\n")
+        # Keep the inner spacing of the words to find; trim only the ends.
+        v = v.strip()
         out[key] = "" if v == NO_RESPONSE else v
     return out
+
+
+def fix_from_fields(f):
+    kind = f.get("kind", "").strip().lower()
+    if kind not in KINDS:
+        raise C.ContentError(f"unknown kind {kind!r}")
+    return {
+        "kind": kind,
+        "grantha_id": f.get("grantha_id", "").strip(),
+        "path": lines(f.get("path")),
+        "part": f.get("part", "").strip() or "1",
+        "heading": f.get("heading", "").strip(),
+        "find": f.get("find", ""),
+        "replace": f.get("replace", ""),
+        "reading": f.get("reading", ""),
+        "source": f.get("source", ""),
+        "status": f.get("status", "").strip().lower(),
+    }
 
 
 def parse_sections(text):
@@ -125,14 +168,30 @@ def main(argv=None):
     ap.add_argument("--event", required=True, help="path to the GitHub event JSON")
     ap.add_argument("--content", default=str(ROOT / "content"))
     ap.add_argument("--summary", required=True, help="file to write a Markdown summary into")
+    ap.add_argument("--kind-only", action="store_true", help="only print the kind of change (save, delete, correction, ...)")
     args = ap.parse_args(argv)
 
     event = json.loads(Path(args.event).read_text(encoding="utf-8"))
     issue = event.get("issue") or {}
     number = issue.get("number")
+    body = issue.get("body") or ""
+    login = ((issue.get("user") or {}).get("login") or "")
+    if args.kind_only:
+        if is_fix(body):
+            print(parse_issue_body(body, FIX_FIELDS).get("kind", "").strip().lower() or "unknown")
+        else:
+            print("delete" if "delete" in parse_issue_body(body).get("action", "").lower() else "save")
+        return 0
     try:
-        change = change_from_fields(parse_issue_body(issue.get("body") or ""))
-        summary = C.apply_change(args.content, change)
+        if is_fix(body):
+            fix = fix_from_fields(parse_issue_body(body, FIX_FIELDS))
+            summary, _ = C.apply_fix(args.content, fix, login=login if C.LOGIN_RE.match(login) else "",
+                                     issue=number, date=(issue.get("created_at") or "")[:10])
+        else:
+            change = change_from_fields(parse_issue_body(body))
+            if change["action"] == "save" and C.LOGIN_RE.match(login):
+                change["editor"] = login
+            summary = C.apply_change(args.content, change)
         problems = C.validate(C.load(args.content))
         if problems:
             raise C.ContentError("; ".join(problems))

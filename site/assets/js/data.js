@@ -41,6 +41,7 @@ export function invalidate() {
   catalog = null;
   searchRows = null;
   granthas.clear();
+  histories.clear();
 }
 
 export async function loadSearch() {
@@ -89,4 +90,19 @@ export async function postChange(change) {
   if (!res.ok || !data.ok) throw new Error(data.message || `HTTP ${res.status}`);
   invalidate();
   return data.message;
+}
+
+const histories = new Map();
+/** Applied corrections of one grantha, newest last ([] when there are none yet). */
+export async function loadHistory(id) {
+  if (!/^[a-z0-9][a-z0-9_-]*$/.test(id)) return [];
+  if (!histories.has(id)) {
+    let rows = [];
+    try {
+      const res = await fetch(`data/history/${id}.json`, { cache: 'no-cache' });
+      if (res.ok) rows = await res.json();
+    } catch { /* offline or none yet */ }
+    histories.set(id, Array.isArray(rows) ? rows : []);
+  }
+  return histories.get(id);
 }

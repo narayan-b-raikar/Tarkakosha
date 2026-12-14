@@ -160,6 +160,61 @@ class ContentTest(unittest.TestCase):
         self.assertEqual(len(C.load(self.root)["categories"]), 2)
 
 
+class JointCommentaryTest(unittest.TestCase):
+    """One commentary written once and shown under several passages."""
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        self.root = make_content(self.tmp)
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp)
+
+    def nodes(self):
+        g = C.read_json(self.root / "granthas" / "prachina" / "nyayasutrani.json")
+        return {tuple(n["path"]): n for n in g["nodes"]}
+
+    def save(self, path, sections, **extra):
+        return C.apply_change(self.root, {"action": "save", "grantha_id": "nyayasutrani",
+                                          "path": path, "sections": sections, **extra})
+
+    def test_sibling_names_become_full_places_and_missing_ones_are_added(self):
+        msg = self.save(["अ१", "आ१", "सू२"], [
+            {"heading": "सूत्रम्", "text": "द्वितीयम्"},
+            {"heading": "भाष्यम्", "text": "सहव्याख्या", "also": ["सू३", "अ२ › आ१ › सू१", "सू२"]},
+        ])
+        self.assertIn("also added empty place", msg)
+        n = self.nodes()
+        self.assertEqual(n[("अ१", "आ१", "सू२")]["sections"][1]["also"],
+                         [["अ१", "आ१", "सू३"], ["अ२", "आ१", "सू१"]])
+        self.assertEqual(n[("अ१", "आ१", "सू३")]["sections"], [])
+        self.assertEqual(C.validate(C.load(self.root)), [])
+
+    def test_place_that_does_not_exist_is_reported(self):
+        g = C.read_json(self.root / "granthas" / "prachina" / "nyayasutrani.json")
+        g["nodes"][0]["sections"][0]["also"] = [["अ९", "सू१"]]
+        C.write_json(self.root / "granthas" / "prachina" / "nyayasutrani.json", g)
+        problems = C.validate(C.load(self.root))
+        self.assertTrue(any("does not exist" in p for p in problems), problems)
+
+    def test_rename_and_delete_keep_the_links_right(self):
+        self.save(["अ१", "आ१", "सू२"], [{"heading": "भाष्यम्", "text": "स", "also": ["सू१"]}])
+        self.save(["अ१", "आ१", "सू१-क"], [{"heading": "सूत्रम्", "text": "प्रमाण"}],
+                  original_path=["अ१", "आ१", "सू१"])
+        self.assertEqual(self.nodes()[("अ१", "आ१", "सू२")]["sections"][0]["also"], [["अ१", "आ१", "सू१-क"]])
+        C.apply_change(self.root, {"action": "delete_node", "grantha_id": "nyayasutrani",
+                                   "path": ["अ१", "आ१", "सू१-क"]})
+        self.assertNotIn("also", self.nodes()[("अ१", "आ१", "सू२")]["sections"][0])
+        self.assertEqual(C.validate(C.load(self.root)), [])
+
+    def test_issue_text_with_at_lines(self):
+        secs = I.parse_sections("## सूत्रम्\nमूलम्\n\n## उपस्कारः\n@ सूत्रम्–२४\n@ सूत्रम्–२५\nएतानि सूत्राणि\n@ न")
+        self.assertEqual(secs, [
+            {"heading": "सूत्रम्", "text": "मूलम्"},
+            {"heading": "उपस्कारः", "text": "एतानि सूत्राणि\n@ न", "also": ["सूत्रम्–२४", "सूत्रम्–२५"]},
+        ])
+
+
 class BuildTest(unittest.TestCase):
     def test_build_writes_data(self):
         with tempfile.TemporaryDirectory() as tmp:

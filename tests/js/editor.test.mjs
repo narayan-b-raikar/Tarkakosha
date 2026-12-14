@@ -1,7 +1,9 @@
 // The editor's helpers that do not need a browser.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildTree, sectionsToIssueText, issueUrl, nameLines, partNames } from '../../site/assets/js/editor.js';
+import {
+  buildTree, sectionsToIssueText, issueUrl, nameLines, partNames, sectionsForNode, alsoLabel,
+} from '../../site/assets/js/editor.js';
 import { parseRoute, href } from '../../site/assets/js/ui.js';
 
 test('tree keeps document order and nests levels', () => {
@@ -57,4 +59,34 @@ test('routes round-trip through links', () => {
   assert.deepEqual(c, { name: 'contribute', g: 'x', p: path, mode: 'edit' });
   assert.equal(parseRoute('#/contribute?p=notjson').p, null);
   assert.equal(parseRoute('#main').name, 'home');
+});
+
+test('a joint commentary is shown under every passage it explains, in the part order', () => {
+  const g = {
+    section_names: ['सूत्रम्', 'उपस्कारः', 'विवृतिः', 'भाष्यम्'],
+    nodes: [
+      { path: ['अ', 'सू२३'], sections: [
+        { heading: 'सूत्रम्', text: 'क' },
+        { heading: 'उपस्कारः', text: 'सह', also: [['अ', 'सू२४'], ['अ', 'सू२५']] },
+        { heading: 'भाष्यम्', text: 'भ२३' }] },
+      { path: ['अ', 'सू२४'], sections: [
+        { heading: 'सूत्रम्', text: 'ख' },
+        { heading: 'भाष्यम्', text: 'भ२४', also: [['अ', 'सू२५']] }] },
+      { path: ['अ', 'सू२५'], sections: [{ heading: 'सूत्रम्', text: 'ग' }] },
+    ],
+  };
+  const at25 = sectionsForNode(g, g.nodes[2]);
+  assert.deepEqual(at25.map((s) => s.heading), ['सूत्रम्', 'उपस्कारः', 'भाष्यम्']);
+  assert.deepEqual(at25[1].from, ['अ', 'सू२३']);
+  assert.deepEqual(at25[1].members, [['अ', 'सू२३'], ['अ', 'सू२४'], ['अ', 'सू२५']]);
+  const at24 = sectionsForNode(g, g.nodes[1]);
+  assert.deepEqual(at24.map((s) => s.heading), ['सूत्रम्', 'उपस्कारः', 'भाष्यम्']);
+  assert.equal(at24[2].from, null);
+  assert.equal(sectionsForNode(g, g.nodes[0])[0].members.length, 0);
+});
+
+test('joint places are written as sibling names, others in full', () => {
+  assert.equal(alsoLabel(['अ', 'सू२४'], ['अ', 'सू२३']), 'सू२४');
+  assert.equal(alsoLabel(['ब', 'सू१'], ['अ', 'सू२३']), 'ब › सू१');
+  assert.equal(sectionsToIssueText([{ heading: 'उपस्कारः', text: 'सह', also: ['सू२४'] }]), '## उपस्कारः\n@ सू२४\nसह');
 });

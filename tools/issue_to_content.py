@@ -60,17 +60,32 @@ def parse_sections(text):
 
     Text before the first '## ' line is a section without a heading, so a
     passage that has only one undivided text needs no heading at all.
+
+    Lines that start with '@' right after a heading (before any text) name the
+    other passages that this section also explains (joint commentary): a
+    name alone is a passage at the same level, 'a › b › c' is a full place.
     """
-    sections, heading, buf, started = [], "", [], False
+    sections = []
+    heading, buf, also, started = "", [], [], False
+
+    def close():
+        if started or "\n".join(buf).strip():
+            sec = {"heading": heading, "text": "\n".join(buf).strip("\n")}
+            if also:
+                sec["also"] = list(also)
+            sections.append(sec)
+
     for line in (text or "").split("\n"):
         if line.startswith("## ") or line.rstrip() == "##":
-            if started or "\n".join(buf).strip():
-                sections.append({"heading": heading, "text": "\n".join(buf).strip("\n")})
-            heading, buf, started = line[3:].strip(), [], True
+            close()
+            heading, buf, also, started = line[3:].strip(), [], [], True
+        elif line.lstrip().startswith("@") and not "\n".join(buf).strip():
+            name = line.lstrip()[1:].strip()
+            if name:
+                also.append(name)
         else:
             buf.append(line)
-    if started or "\n".join(buf).strip():
-        sections.append({"heading": heading, "text": "\n".join(buf).strip("\n")})
+    close()
     return sections
 
 

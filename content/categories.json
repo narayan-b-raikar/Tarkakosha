@@ -3,6 +3,7 @@
     "id": "granthakartruparichayah",
     "name_sa": "ग्रन्थकर्तॄणां परिचयः",
     "order": [
+      "nyayashastraparichayah",
       "nyayakoshagranthakritparichayah",
       "nyayavaisheshikacharyaparichayah"
     ]
@@ -23,6 +24,7 @@
       "nyayasarah",
       "lakshanavali",
       "nyayakusumanjalih",
+      "nyayaleelavatih",
       "tarkabhasha",
       "nyayasangrahah"
     ]
@@ -39,7 +41,21 @@
   },
   {
     "id": "vadagranthah",
-    "name_sa": "वादग्रन्थाः"
+    "name_sa": "वादग्रन्थाः",
+    "order": [
+      "akhyatavadah",
+      "karakavadarthah",
+      "samasavadah",
+      "vishayatavadah",
+      "muktivadavicharah",
+      "jnanalakshanavicharah",
+      "evakaravadah",
+      "shaktivadah",
+      "vyutpattivadah",
+      "navyanyayavadagranthah",
+      "ishvaravadah",
+      "vyutpattivadasiddhantamala"
+    ]
   },
   {
     "id": "lekhah",

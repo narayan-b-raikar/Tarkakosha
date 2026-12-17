@@ -26,24 +26,38 @@ Tarkakosha brings together the classical texts of the Nyāya and Vaiśeṣika sc
 
 ## What the library holds
 
-The home page shows the groups of texts as cards: introductions to the authors (ग्रन्थकर्तॄणां परिचयः), ancient texts (प्राचीनग्रन्थाः), later texts (अर्वाचीनग्रन्थाः), Navya-Nyāya texts (नव्यग्रन्थाः), vāda texts (वादग्रन्थाः, none yet), articles on Nyāya (न्यायशास्त्रसम्बद्धाः लेखाः, none yet), the sūtra texts on their own (सूत्राणि), the kārikās on their own (कारिकाः), the glossaries with their search (कोषान्वेषणम्) and supplementary works (परिशिष्टम्). Within a group the texts stand in the order of their authors' dates, as far as these are known; the order is kept in the `order` lists of `content/categories.json`. The group lists name each work once; a work with several commentaries opens a page that lists them, and a work whose commentaries are joined in one text, such as तर्कसङ्ग्रहः, opens that text, where every passage shows the mūla with all its commentaries. The library currently holds twenty-one texts, and two kārikā collections drawn from them:
+The home page shows the groups of texts as cards: introductions to the authors (ग्रन्थकर्तॄणां परिचयः), ancient texts (प्राचीनग्रन्थाः), later texts (अर्वाचीनग्रन्थाः), Navya-Nyāya texts (नव्यग्रन्थाः), vāda texts (वादग्रन्थाः, none yet), articles on Nyāya (न्यायशास्त्रसम्बद्धाः लेखाः, none yet), the sūtra texts on their own (सूत्राणि), the kārikās on their own (कारिकाः), the glossaries with their search (कोषान्वेषणम्) and supplementary works (परिशिष्टम्). Within a group the texts stand in the order of their authors' dates, as far as these are known; the order is kept in the `order` lists of `content/categories.json`. The group lists name each work once; a work with several commentaries opens a page that lists them, and a work whose commentaries are joined in one text, such as तर्कसङ्ग्रहः, opens that text, where every passage shows the mūla with all its commentaries. The library currently holds twenty-two texts, and two kārikā collections drawn from them:
 
 | Group | Text | Divided by | Parts of each passage |
 | --- | --- | --- | --- |
+| ग्रन्थकर्तॄणां परिचयः | न्यायशास्त्रस्य परिचयः: nature, importance, history, old and new Nyāya, the chief works | topic | text |
 | ग्रन्थकर्तॄणां परिचयः | ग्रन्थकर्तॄणां सङ्क्षिप्तः परिचयः (from the Nyāyakośa's introductions) | topic | text |
 | ग्रन्थकर्तॄणां परिचयः | ग्रन्थकर्तॄणां विस्तृतः परिचयः | author | text |
-| प्राचीनग्रन्थाः | सवात्स्यायनभाष्यं न्यायदर्शनम्, with Prasannapadā | adhyāya › āhnika › sūtra | introduction, sūtra, bhāṣya, Prasannapadā |
-| प्राचीनग्रन्थाः | वैशेषिकदर्शनम्, with Upaskāra, Vivṛti and Bhāṣya | adhyāya › āhnika › sūtra | sūtra, three commentaries, variant readings |
-| प्राचीनग्रन्थाः | पदार्थधर्मसङ्ग्रहः (Praśastapāda) | padārtha › guṇa | text |
+| प्राचीनग्रन्थाः | सवात्स्यायनभाष्यं न्यायदर्शनम्, with Vārttika, Tātparyaṭīkā, Pariśuddhi (adhyāya 1), Bhāṣyacandra, Prasannapadā and Khadyota | adhyāya › āhnika › sūtra | introduction, sūtra, bhāṣya, six commentaries in order of date |
+| प्राचीनग्रन्थाः | वैशेषिकदर्शनम्, with Upaskāra, Vivṛti, Bhāṣya, Rasāyana and a Hindi commentary on the Upaskāra | adhyāya › āhnika › sūtra | sūtra, five commentaries, variant readings |
+| प्राचीनग्रन्थाः | पदार्थधर्मसङ्ग्रहः (Praśastapāda), with Vyomavatī, Nyāyakandalī, Kiraṇāvalī (to buddhi) and Setu (dravya only) | padārtha › topic › prakaraṇa | mūla, four commentaries in order of date |
 | अर्वाचीनग्रन्थाः | न्यायसारः (Bhāsarvajña), with Nyāyabhūṣaṇa, Nyāyamuktāvalī, Nyāyakalānidhi, Jñānadīpikā and Padapañcikā | pariccheda › topic | mūla, five commentaries in order of date; footnotes to the first three |
 | अर्वाचीनग्रन्थाः | लक्षणावली, with Prakāśa | padārtha | mūla, Prakāśa |
 | अर्वाचीनग्रन्थाः | तर्कभाषा, with Prakāśikā | padārtha › prakaraṇa › sentence | mūla, Prakāśikā |
 | अर्वाचीनग्रन्थाः | न्यायसंग्रहः, with Nyāyārthamañjūṣā | vakṣaskāra › nyāya | mūla, Nyāyārthamañjūṣā |
 | अर्वाचीनग्रन्थाः | न्यायकुसुमाञ्जलिः (Udayana), with Haridāsī, Āmoda, Parimala, Bodhanī and Viveka | stabaka › kārikā | kārikā, prose, five commentaries |
+| अर्वाचीनग्रन्थाः | न्यायलीलावती (Vallabha), with Kaṇṭhābharaṇa, Prakāśa and Prakāśavivṛti | pariccheda › prakaraṇa › part | mūla, three commentaries |
 | नव्यग्रन्थाः | तत्त्वचिन्तामणिः (Gaṅgeśa) | khaṇḍa › vāda | text |
 | नव्यग्रन्थाः | न्यायसिद्धान्तमुक्तावली, with Kārikāvalī and Muktāvalīsaṅgraha | khaṇḍa › kārikā | kārikā, Muktāvalī, Muktāvalīsaṅgraha |
 | नव्यग्रन्थाः | तर्कसङ्ग्रहः, with Dīpikā, Nyāyabodhinī, Prakāśikā, Bālapriyā, Prasāraṇā and Kiraṇāvalī (on the Dīpikā) | topic › sentence | mūla, six commentaries; the introductory essays at the end |
 | नव्यग्रन्थाः | पारिभाषिकपदार्थसङ्ग्रहः | topic | text |
+| वादग्रन्थाः | आख्यातवादः | खण्डः | मूलम्, सार्वभौमव्याख्या |
+| वादग्रन्थाः | कारकवादार्थः | वादः | text |
+| वादग्रन्थाः | समासवादः | विषयः | text |
+| वादग्रन्थाः | विषयतावादः | विषयः | text |
+| वादग्रन्थाः | मुक्तिवादविचारः | वादः | text |
+| वादग्रन्थाः | ज्ञानलक्षणाविचाररहस्यम् | वादः | text |
+| वादग्रन्थाः | एवकारवादः | ग्रन्थः | text |
+| वादग्रन्थाः | शक्तिवादः | काण्डः › प्रकरणम् | text |
+| वादग्रन्थाः | व्युत्पत्तिवादः | विभक्तिः › प्रकरणम् | text |
+| वादग्रन्थाः | नव्यन्यायवादग्रन्थाः | वादः | text |
+| वादग्रन्थाः | ईश्वरवादः (महादेवविरचितः) | ग्रन्थः | text |
+| वादग्रन्थाः | व्युत्पत्तिवादसिद्धान्तमाला | विभक्तिः | text |
 | सूत्राणि | न्यायसूत्राणि (Gautama) | adhyāya › āhnika › sūtra | sūtra (a note on its topic is kept in the data) |
 | सूत्राणि | वैशेषिकसूत्राणि (Kaṇāda) | adhyāya › āhnika › sūtra | sūtra |
 | कारिकाः | भाषापरिच्छेदः (कारिकावली), from the Muktāvalī | khaṇḍa › kārikā | kārikā |
@@ -178,9 +192,10 @@ Each text's source and licence are shown at the end of the text. Texts taken fro
 
 - *Sarvatantrasiddhāntapadārthalakṣaṇasaṃgraha*: Sanskrit Wikisource, CC BY-SA.
 - *Tarkasaṅgraha* with *Nyāyabodhinī*: Sanskrit Wikisource, CC BY-SA.
-- *Nyāyabhāṣya* of Vātsyāyana: SARIT, CC BY-SA. *Prasannapadā* of Sudarśanācārya Śāstrī: machine-read text of the printed book; only the doubtful places were corrected, so it still needs proofreading.
+- *Nyāyabhāṣya* of Vātsyāyana: SARIT, CC BY-SA. *Prasannapadā* of Sudarśanācārya Śāstrī: machine-read text of the printed book; only the doubtful places were corrected, so it still needs proofreading. *Bhāṣyacandra* of Raghūttama (with the notes of Ambādāsa Śāstrī) and *Khadyota* of Gaṅgānātha Jhā: machine-read from the edition of Mahesh Jha, corrected in the same way; they also still need proofreading.
 - *Nyāyakusumāñjali* of Udayana: Sanskrit Wikisource, CC BY-SA. Errors from an old font conversion were corrected by script; the text still needs proofreading. *Āmoda*, *Parimala* (up to 1.13, as printed), *Bodhanī* of Varadarāja and *Viveka*: machine-read text of the Mithila Vidyapeeth edition. *Āmoda* and *Parimala* have been read through and corrected; in the other two only the doubtful places were corrected, so they still need proofreading.
 - *Nyāyabhūṣaṇa* (ed. Swami Yogindrananda), *Nyāyamuktāvalī* of Aparārka and *Nyāyakalānidhi* of Ānandānubhava (ed. S. and V. Subrahmanya Sastri, Madras): machine-read text of the printed books. The whole *Nyāyabhūṣaṇa* has been compared with the print; the other two still need proofreading.
+- *Nyāyalīlāvatī* of Vallabha with *Kaṇṭhābharaṇa* of Śaṅkara Miśra, *Prakāśa* of Vardhamāna and *Prakāśavivṛti* of Bhagīratha Ṭhakkura: machine-read text of the Chowkhamba edition, settled by comparing five readings from two scans; the edition's errata were applied and the doubtful places corrected, but the whole has not been read against the print.
 - *Tattvacintāmaṇi* of Gaṅgeśa: Sanskrit Wikisource (from the Rashtriya Sanskrit Sansthan digital edition), CC BY-SA. The text still needs proofreading.
 - *Nyāyakośa* of Bhīmācārya Jhalakīkar, third edition revised by Vāsudev Shāstrī Abhyankar (Bhandarkar Oriental Research Institute, 1928): machine-read text of the printed book. Headwords were found by script, so some entries remain inside the entry before them; the text still needs proofreading.
 

@@ -54,7 +54,7 @@ test('routes round-trip through links', () => {
   const path = ['प्रथमोऽध्यायः', 'सूत्रम्–१'];
   const r = parseRoute(href.node('nyayasootrani', path));
   assert.deepEqual(r, { name: 'node', id: 'nyayasootrani', path });
-  assert.deepEqual(parseRoute(href.search('न्याय', 'all')), { name: 'search', q: 'न्याय', c: 'all' });
+  assert.deepEqual(parseRoute(href.search('न्याय', 'all')), { name: 'search', q: 'न्याय', c: 'all', n: 1 });
   const c = parseRoute(href.contribute({ g: 'x', p: JSON.stringify(path), mode: 'edit' }));
   assert.deepEqual(c, { name: 'contribute', g: 'x', p: path, mode: 'edit' });
   assert.equal(parseRoute('#/contribute?p=notjson').p, null);

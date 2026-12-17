@@ -5,7 +5,8 @@
     "order": [
       "nyayashastraparichayah",
       "nyayakoshagranthakritparichayah",
-      "nyayavaisheshikacharyaparichayah"
+      "nyayavaisheshikacharyaparichayah",
+      "darshanashastretihasah"
     ]
   },
   {
@@ -14,6 +15,7 @@
     "order": [
       "nyayabhashyam",
       "padarthadharmasangrahah",
+      "nyayamanjaree",
       "vaisheshikopaskarah"
     ]
   },
@@ -26,7 +28,8 @@
       "nyayakusumanjalih",
       "nyayaleelavatih",
       "tarkabhasha",
-      "nyayasangrahah"
+      "nyayasangrahah",
+      "sarvadarshanasangrahah"
     ]
   },
   {
@@ -36,6 +39,7 @@
       "tattvachintamanih",
       "nyayasiddhantamuktavali",
       "tarkasangrahah",
+      "nyayakaustubhah",
       "paribhashikapadarthasangrahah"
     ]
   },
@@ -92,7 +96,12 @@
     "name_sa": "परिशिष्टम्",
     "order": [
       "niyamasangrahah",
-      "parishkaradarpanah"
+      "parishkaradarpanah",
+      "nyayakalika",
+      "karakachakram",
+      "navyanyayabhashapradipah",
+      "padarthasangrahah",
+      "kanadasiddhantachandrika"
     ]
   }
 ]

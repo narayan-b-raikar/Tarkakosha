@@ -33,18 +33,22 @@ The home page shows the groups of texts as cards: introductions to the authors (
 | ग्रन्थकर्तॄणां परिचयः | न्यायशास्त्रस्य परिचयः: nature, importance, history, old and new Nyāya, the chief works | topic | text |
 | ग्रन्थकर्तॄणां परिचयः | ग्रन्थकर्तॄणां सङ्क्षिप्तः परिचयः (from the Nyāyakośa's introductions) | topic | text |
 | ग्रन्थकर्तॄणां परिचयः | ग्रन्थकर्तॄणां विस्तृतः परिचयः | author | text |
-| प्राचीनग्रन्थाः | सवात्स्यायनभाष्यं न्यायदर्शनम्, with Vārttika, Tātparyaṭīkā, Pariśuddhi (adhyāya 1), Bhāṣyacandra, Prasannapadā and Khadyota | adhyāya › āhnika › sūtra | introduction, sūtra, bhāṣya, six commentaries in order of date |
+| ग्रन्थकर्तॄणां परिचयः | दर्शनशास्त्रस्येतिहासः (Śaśibālā Gauḍa), the parts on the other darśanas | darśana › topic | text |
+| प्राचीनग्रन्थाः | सवात्स्यायनभाष्यं न्यायदर्शनम्, with Vārttika, Tātparyaṭīkā, Pariśuddhi (adhyāya 1), Viśvanātha's Vṛtti, Bhāṣyacandra, Prasannapadā and Khadyota | adhyāya › āhnika › sūtra | introduction, sūtra, bhāṣya, seven commentaries in order of date |
 | प्राचीनग्रन्थाः | वैशेषिकदर्शनम्, with Upaskāra, Vivṛti, Bhāṣya, Rasāyana and a Hindi commentary on the Upaskāra | adhyāya › āhnika › sūtra | sūtra, five commentaries, variant readings |
 | प्राचीनग्रन्थाः | पदार्थधर्मसङ्ग्रहः (Praśastapāda), with Vyomavatī, Nyāyakandalī, Kiraṇāvalī (to buddhi) and Setu (dravya only) | padārtha › topic › prakaraṇa | mūla, four commentaries in order of date |
+| प्राचीनग्रन्थाः | न्यायमञ्जरी (Jayanta), with Granthibhaṅga and Nyāyasaurabha | āhnika › prakaraṇa | mūla, two commentaries |
 | अर्वाचीनग्रन्थाः | न्यायसारः (Bhāsarvajña), with Nyāyabhūṣaṇa, Nyāyamuktāvalī, Nyāyakalānidhi, Jñānadīpikā and Padapañcikā | pariccheda › topic | mūla, five commentaries in order of date; footnotes to the first three |
 | अर्वाचीनग्रन्थाः | लक्षणावली, with Prakāśa | padārtha | mūla, Prakāśa |
 | अर्वाचीनग्रन्थाः | तर्कभाषा, with Prakāśikā | padārtha › prakaraṇa › sentence | mūla, Prakāśikā |
 | अर्वाचीनग्रन्थाः | न्यायसंग्रहः, with Nyāyārthamañjūṣā | vakṣaskāra › nyāya | mūla, Nyāyārthamañjūṣā |
-| अर्वाचीनग्रन्थाः | न्यायकुसुमाञ्जलिः (Udayana), with Haridāsī, Āmoda, Parimala, Bodhanī and Viveka | stabaka › kārikā | kārikā, prose, five commentaries |
+| अर्वाचीनग्रन्थाः | न्यायकुसुमाञ्जलिः (Udayana), with Haridāsī, Āmoda, Parimala, Bodhanī, Prakāśa (Vardhamāna), Makaranda (Rucidatta), Viveka and Vistara | stabaka › kārikā | kārikā, prose, eight commentaries |
 | अर्वाचीनग्रन्थाः | न्यायलीलावती (Vallabha), with Kaṇṭhābharaṇa, Prakāśa and Prakāśavivṛti | pariccheda › prakaraṇa › part | mūla, three commentaries |
+| अर्वाचीनग्रन्थाः | सर्वदर्शनसङ्ग्रहः (Mādhava), with Darśanāṅkura (Vāsudeva Śāstrī Abhyankar) | darśana | text, Darśanāṅkura |
 | नव्यग्रन्थाः | तत्त्वचिन्तामणिः (Gaṅgeśa) | khaṇḍa › vāda | text |
-| नव्यग्रन्थाः | न्यायसिद्धान्तमुक्तावली, with Kārikāvalī and Muktāvalīsaṅgraha | khaṇḍa › kārikā | kārikā, Muktāvalī, Muktāvalīsaṅgraha |
+| नव्यग्रन्थाः | न्यायसिद्धान्तमुक्तावली, with Kārikāvalī, Dinakarī, Rāmarudrī (to the end of śabdakhaṇḍa) and Muktāvalīsaṅgraha | khaṇḍa › kārikā | kārikā, Muktāvalī, Dinakarī, Rāmarudrī, Muktāvalīsaṅgraha |
 | नव्यग्रन्थाः | तर्कसङ्ग्रहः, with Dīpikā, Nyāyabodhinī, Prakāśikā, Bālapriyā, Prasāraṇā and Kiraṇāvalī (on the Dīpikā) | topic › sentence | mūla, six commentaries; the introductory essays at the end |
+| नव्यग्रन्थाः | न्यायकौस्तुभः (Mahādeva Puṇatāmakara), Pratyakṣa part | vāda › part | text |
 | नव्यग्रन्थाः | पारिभाषिकपदार्थसङ्ग्रहः | topic | text |
 | वादग्रन्थाः | आख्यातवादः | खण्डः | मूलम्, सार्वभौमव्याख्या |
 | वादग्रन्थाः | कारकवादार्थः | वादः | text |
@@ -68,6 +72,11 @@ The home page shows the groups of texts as cards: introductions to the authors (
 | पारिभाषिकपदार्थकोषः | न्यायकोशः (Jhalakikar, third edition, 1928) | letter › term | explanation |
 | परिशिष्टम् | नियमसङ्ग्रहः | letter › rule | text |
 | परिशिष्टम् | परिष्कारदर्पणः (Veṇīmādhava Śukla) | topic | text |
+| परिशिष्टम् | न्यायकलिका (Jayanta) | topic | text |
+| परिशिष्टम् | कारकचक्रम् (Bhavānanda) | kāraka | text |
+| परिशिष्टम् | नव्यन्यायभाषाप्रदीपः (Maheśacandra Nyāyaratna) | topic | text |
+| परिशिष्टम् | पदार्थसङ्ग्रहः (Padmanābha) | topic | text |
+| परिशिष्टम् | काणादसिद्धान्तचन्द्रिका (Gaṅgādharasūri) | topic | text |
 
 The first page of every text says what the text is and lists its main divisions; each division lists the parts within it. The source and licence of a text are shown at its end: below the list of passages, and after its last passage.
 

@@ -13,7 +13,7 @@ import {
 } from './editor.js';
 import { renderFix, passageToken, fixableParts } from './fix.js';
 import { viewHelp } from './help.js';
-import { homeBody, homeTitle, workList, editionsOf } from './home.js';
+import { homeBody, homeTitle, workList, editionsOf, KOSHA_CATEGORY } from './home.js';
 import { splitNoteMarks } from './notes.js';
 
 const view = () => document.getElementById('view');
@@ -738,15 +738,57 @@ async function viewNode(route) {
 
 function escapeRe(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
 
-function snippet(text, words) {
+/** A short piece of the text around the first found word, or its beginning. */
+function snippet(text, words, fromStart = false) {
   const raw = String(text).replace(/\s+/g, ' ').trim();
   if (!words.length) return [tx(raw.slice(0, 180)) + (raw.length > 180 ? '…' : '')];
   let at = -1;
-  for (const w of words) { at = raw.indexOf(w); if (at >= 0) break; }
-  const start = Math.max(0, at - 60);
+  if (!fromStart) for (const w of words) { at = raw.indexOf(w); if (at >= 0) break; }
+  // Begin at a whole word, not inside a syllable.
+  const start = at > 60 ? Math.min(at, raw.indexOf(' ', at - 60) + 1) : 0;
   const piece = (start > 0 ? '…' : '') + raw.slice(start, start + 180) + (raw.length > start + 180 ? '…' : '');
   const pattern = new RegExp(`(${words.map(escapeRe).join('|')})`, 'g');
   return piece.split(pattern).map((part, i) => (i % 2 ? h('mark', {}, tx(part)) : tx(part)));
+}
+
+const RESULTS_PER_PAGE = 20;
+
+/** One page of a numbered list of results. The results of one text stand under
+ *  its name; the numbers run on through all pages. */
+function resultPages(results, wanted, count, pageHref) {
+  if (!results.length) return [h('p', { id: 'results-status', tabindex: '-1' }, t('search_none'))];
+  const L = contentLang();
+  const pages = Math.ceil(results.length / RESULTS_PER_PAGE);
+  const page = Math.min(wanted, pages);
+  const start = (page - 1) * RESULTS_PER_PAGE;
+  const shown = results.slice(start, start + RESULTS_PER_PAGE);
+  const where = t('results_page', { p: page, of: pages, a: start + 1, b: start + shown.length });
+  const out = [h('p', { id: 'results-status', tabindex: '-1' }, count, pages > 1 ? `. ${where}` : '')];
+  let list = null;
+  let gid = null;
+  shown.forEach(({ row, words, rank }, i) => {
+    if (row.g !== gid) {
+      gid = row.g;
+      const id = `res-${i}`;
+      list = h('ol', { class: 'results', start: start + i + 1 });
+      out.push(h('section', { class: 'result-group', 'aria-labelledby': id },
+        h('h2', { id, lang: L }, tx(findGranthaInfo(gid)?.name_sa || gid)), list));
+    }
+    list.append(h('li', {},
+      h('a', { href: href.node(row.g, row.p), lang: L }, pathLabel(row.p)),
+      h('p', { lang: L, class: 'snippet' }, snippet(row.t, words, rank < 2))));
+  });
+  if (pages > 1) {
+    const link = (n, rel) => h('a', { href: pageHref(n), rel, class: `btn btn-quiet pager-${rel}` },
+      rel === 'prev' ? h('span', { 'aria-hidden': 'true' }, '← ') : null,
+      h('span', { class: 'pager-dir' }, t(`results_${rel}`)),
+      rel === 'next' ? h('span', { 'aria-hidden': 'true' }, ' →') : null);
+    out.push(h('nav', { class: 'pager pager-end', 'aria-label': t('results_nav') },
+      page > 1 ? link(page - 1, 'prev') : h('span'),
+      h('span', { class: 'pager-place' }, `${page}/${pages}`),
+      page < pages ? link(page + 1, 'next') : h('span')));
+  }
+  return out;
 }
 
 async function viewSearch(route) {
@@ -755,7 +797,7 @@ async function viewSearch(route) {
   const scope = document.getElementById('search-scope');
   if ([...scope.options].some((o) => o.value === route.c)) scope.value = route.c;
   const form = h('form', { class: 'inline-search', role: 'search', 'aria-label': t('search_refine') },
-    h('label', { for: 'search-page-input' }, t('search')),
+    h('label', { for: 'search-page-input' }, t('search_placeholder')),
     h('input', { id: 'search-page-input', type: 'search', value: route.q, autocomplete: 'off', 'aria-describedby': 'search-hint' }),
     h('button', { class: 'btn', type: 'submit' }, t('search_button')));
   form.addEventListener('submit', (e) => {
@@ -767,33 +809,20 @@ async function viewSearch(route) {
 
   if (route.q.trim()) {
     const results = await search(kndaToDeva(route.q), route.c);
-    const LIMIT = 200;
-    const status = results.length
-      ? t('search_count', { n: results.length }) + (results.length > LIMIT ? ` ${t('search_more', { n: LIMIT })}` : '')
-      : t('search_none');
-    body.push(h('p', { role: 'status' }, status));
-    body.push(h('ol', { class: 'results' }, results.slice(0, LIMIT).map(({ row, words }) => {
-      const info = findGranthaInfo(row.g);
-      return h('li', {},
-        h('a', { href: href.node(row.g, row.p), lang: contentLang() },
-          `${tx(info?.name_sa || row.g)} › ${pathLabel(row.p)}`),
-        h('p', { lang: contentLang(), class: 'snippet' }, snippet(row.t, words)));
-    })));
+    body.push(...resultPages(results, route.n, t('search_count', { n: results.length }),
+      (n) => href.search(route.q, route.c, n)));
   }
-  return { title: `${t('search_results')}${route.q ? `: ${route.q}` : ''} – ${t('site_title')}`, body };
+  return { title: `${t('search_results')}${route.q ? `: ${route.q}` : ''} – ${t('site_title')}`, body, focus: route.q.trim() ? '#results-status' : null };
 }
 
-// The category that holds the glossaries of technical terms.
-export const KOSHA_CATEGORY = 'nyayaparibhashikapadavalee';
-
-/** कोषान्वेषणम्: one search in every glossary, the results glossary by glossary. */
+/** कोषान्वेषणम्: one search, first in the glossaries and then in every text. */
 async function viewKosha(route) {
   const catalog = await loadCatalog();
   const cat = catalog.categories.find((c) => c.id === KOSHA_CATEGORY);
   const L = contentLang();
-  const input = h('input', { id: 'kosha-input', type: 'search', value: route.q, autocomplete: 'off', placeholder: t('search_placeholder'), 'aria-describedby': 'kosha-hint' });
+  const input = h('input', { id: 'kosha-input', type: 'search', value: route.q, autocomplete: 'off', 'aria-describedby': 'kosha-hint' });
   const form = h('form', { class: 'inline-search', role: 'search', 'aria-label': t('kosha_search') },
-    h('label', { for: 'kosha-input' }, t('kosha_term')),
+    h('label', { for: 'kosha-input' }, t('search_placeholder')),
     input,
     h('button', { class: 'btn', type: 'submit' }, t('search_button')));
   form.addEventListener('submit', (e) => {
@@ -804,36 +833,20 @@ async function viewKosha(route) {
     breadcrumb([{ href: href.home(), label: t('home') }, { label: t('kosha_search') }]),
     h('h1', { tabindex: '-1' }, t('kosha_search')),
     h('p', {}, t('kosha_intro')),
-    cat ? h('ul', { class: 'plain' }, cat.granthas.map((g) => h('li', {},
-      h('a', { href: href.grantha(g.id), lang: L }, tx(g.name_sa))))) : null,
     form,
     h('p', { class: 'muted', id: 'kosha-hint' }, t('search_hint')),
+    cat ? h('details', { class: 'kosha-list', open: !route.q.trim() }, h('summary', {}, t('kosha_open')),
+      h('ul', { class: 'plain' }, cat.granthas.map((g) => h('li', {},
+        h('a', { href: href.grantha(g.id), lang: L }, tx(g.name_sa)))))) : null,
   ].filter(Boolean);
 
   if (route.q.trim()) {
-    const groups = await koshaSearch(kndaToDeva(route.q), KOSHA_CATEGORY);
-    const total = groups.reduce((n, g) => n + g.head.length + g.body.length, 0);
-    body.push(h('p', { role: 'status' }, total ? t('kosha_count', { n: total }) : t('search_none')));
-    const LIMIT = 100;
-    groups.forEach((group, i) => {
-      const info = findGranthaInfo(group.id);
-      const rows = [...group.head, ...group.body];
-      const id = `kosha-${i}`;
-      const section = h('section', { class: 'kosha-group', 'aria-labelledby': id },
-        h('h2', { id, lang: L }, tx(info?.name_sa || group.id)));
-      if (!rows.length) section.append(h('p', { class: 'muted' }, t('kosha_none_here')));
-      else {
-        let note = t('search_count', { n: rows.length });
-        if (rows.length > LIMIT) note += ` ${t('search_more', { n: LIMIT })}`;
-        section.append(h('p', {}, note));
-        section.append(h('ol', { class: 'results' }, rows.slice(0, LIMIT).map((row) => h('li', {},
-          h('a', { href: href.node(row.g, row.p), lang: L }, tx(String(row.p[row.p.length - 1] || ''))),
-          h('p', { lang: L, class: 'snippet' }, snippet(row.t, group.words))))));
-      }
-      body.push(section);
-    });
+    const results = await koshaSearch(kndaToDeva(route.q), KOSHA_CATEGORY);
+    const k = results.filter((x) => x.kosha).length;
+    body.push(...resultPages(results, route.n,
+      t('kosha_count', { n: results.length, k, m: results.length - k }), (n) => href.kosha(route.q, n)));
   }
-  return { title: `${t('kosha_search')}${route.q ? `: ${route.q}` : ''} – ${t('site_title')}`, body };
+  return { title: `${t('kosha_search')}${route.q ? `: ${route.q}` : ''} – ${t('site_title')}`, body, focus: route.q.trim() ? '#results-status' : null };
 }
 
 function viewAbout() {

@@ -26,19 +26,20 @@ Tarkakosha brings together the classical texts of the Nyāya and Vaiśeṣika sc
 
 ## What the library holds
 
-The home page lists the texts in the order of the Nyāya tradition: introductions to the authors (ग्रन्थकर्तृपरिचयः), ancient texts (प्राचीनग्रन्थाः), later texts (अर्वाचीनग्रन्थाः) and Navya-Nyāya texts (नव्यग्रन्थाः), followed by three works shown with all their commentaries (तत्त्वचिन्तामणिः, न्यायसिद्धान्तमुक्तावली and तर्कसङ्ग्रहः), the sūtra texts on their own (सूत्राणि), the kārikās on their own (कारिकाः), a glossary of technical terms (पारिभाषिकपदार्थकोषः) and supplementary works (परिशिष्टम्). The group lists name each work once; a work with several commentaries opens a page that lists them, and a work whose commentaries are joined in one text, such as तर्कसङ्ग्रहः, opens that text, where every passage shows the mūla with all its commentaries. The library currently holds twenty-one texts, and two kārikā collections drawn from them:
+The home page shows the groups of texts as cards: introductions to the authors (ग्रन्थकर्तॄणां परिचयः), ancient texts (प्राचीनग्रन्थाः), later texts (अर्वाचीनग्रन्थाः), Navya-Nyāya texts (नव्यग्रन्थाः), vāda texts (वादग्रन्थाः, none yet), articles on Nyāya (न्यायशास्त्रसम्बद्धाः लेखाः, none yet), the sūtra texts on their own (सूत्राणि), the kārikās on their own (कारिकाः), the glossaries with their search (कोषान्वेषणम्) and supplementary works (परिशिष्टम्). Within a group the texts stand in the order of their authors' dates, as far as these are known; the order is kept in the `order` lists of `content/categories.json`. The group lists name each work once; a work with several commentaries opens a page that lists them, and a work whose commentaries are joined in one text, such as तर्कसङ्ग्रहः, opens that text, where every passage shows the mūla with all its commentaries. The library currently holds twenty-one texts, and two kārikā collections drawn from them:
 
 | Group | Text | Divided by | Parts of each passage |
 | --- | --- | --- | --- |
-| ग्रन्थकर्तृपरिचयः | न्यायवैशेषिकाचार्याणां परिचयः | author | text |
-| प्राचीनग्रन्थाः | सवात्स्यायनभाष्यं न्यायदर्शनम् | adhyāya › āhnika › sūtra | introduction, sūtra, bhāṣya |
+| ग्रन्थकर्तॄणां परिचयः | ग्रन्थकर्तॄणां सङ्क्षिप्तः परिचयः (from the Nyāyakośa's introductions) | topic | text |
+| ग्रन्थकर्तॄणां परिचयः | ग्रन्थकर्तॄणां विस्तृतः परिचयः | author | text |
+| प्राचीनग्रन्थाः | सवात्स्यायनभाष्यं न्यायदर्शनम्, with Prasannapadā | adhyāya › āhnika › sūtra | introduction, sūtra, bhāṣya, Prasannapadā |
 | प्राचीनग्रन्थाः | वैशेषिकदर्शनम्, with Upaskāra, Vivṛti and Bhāṣya | adhyāya › āhnika › sūtra | sūtra, three commentaries, variant readings |
 | प्राचीनग्रन्थाः | पदार्थधर्मसङ्ग्रहः (Praśastapāda) | padārtha › guṇa | text |
-| अर्वाचीनग्रन्थाः | न्यायसारः (Bhāsarvajña), with Padapañcikā, Jñānadīpikā and Nyāyabhūṣaṇa | pariccheda › topic | mūla, three commentaries; footnotes to the Nyāyabhūṣaṇa |
+| अर्वाचीनग्रन्थाः | न्यायसारः (Bhāsarvajña), with Nyāyabhūṣaṇa, Nyāyamuktāvalī, Nyāyakalānidhi, Jñānadīpikā and Padapañcikā | pariccheda › topic | mūla, five commentaries in order of date; footnotes to the first three |
 | अर्वाचीनग्रन्थाः | लक्षणावली, with Prakāśa | padārtha | mūla, Prakāśa |
 | अर्वाचीनग्रन्थाः | तर्कभाषा, with Prakāśikā | padārtha › prakaraṇa › sentence | mūla, Prakāśikā |
 | अर्वाचीनग्रन्थाः | न्यायसंग्रहः, with Nyāyārthamañjūṣā | vakṣaskāra › nyāya | mūla, Nyāyārthamañjūṣā |
-| अर्वाचीनग्रन्थाः | न्यायकुसुमाञ्जलिः (Udayana) | stabaka › kārikā | kārikā, prose |
+| अर्वाचीनग्रन्थाः | न्यायकुसुमाञ्जलिः (Udayana), with Haridāsī, Āmoda, Parimala, Bodhanī and Viveka | stabaka › kārikā | kārikā, prose, five commentaries |
 | नव्यग्रन्थाः | तत्त्वचिन्तामणिः (Gaṅgeśa) | khaṇḍa › vāda | text |
 | नव्यग्रन्थाः | न्यायसिद्धान्तमुक्तावली, with Kārikāvalī and Muktāvalīsaṅgraha | khaṇḍa › kārikā | kārikā, Muktāvalī, Muktāvalīsaṅgraha |
 | नव्यग्रन्थाः | तर्कसङ्ग्रहः, with Dīpikā, Nyāyabodhinī, Prakāśikā, Bālapriyā, Prasāraṇā and Kiraṇāvalī (on the Dīpikā) | topic › sentence | mūla, six commentaries; the introductory essays at the end |
@@ -59,8 +60,8 @@ The first page of every text says what the text is and lists its main divisions;
 ## Reading the texts
 
 - **Browse** by group and work from the home page, or through the table of contents beside every page. In a text with commentary each passage has its own page. In the sūtra and kārikā texts, which have no commentary, one page holds a whole āhnika or khaṇḍa: its sūtras or kārikās one after another, each with its number and without headings. In the kārikā collections each number leads to that kārikā with its commentary. Every passage has its own address, so it can be bookmarked, shared and cited. *Previous* and *Next* links lead through the text in order.
-- **Search the glossaries** on the *कोषान्वेषणम्* (glossary search) page: one search covers every glossary, and the results are shown glossary by glossary, the matching headwords first and then the explanations that mention the word.
-- **Search** the whole library or one category. Searches can be typed in Devanagari, Kannada script or plain Roman letters: `nyaya`, `nyAya` and `nyāya` all find न्याय.
+- **Search the glossaries** on the *कोषान्वेषणम्* (glossary search) page: one numbered list gives the results from the Nyāyakośa first, then from the other glossaries, then from every text. In a glossary the matching headwords come before the explanations that mention the word.
+- **Search** the whole library or one category. Searches can be typed in Devanagari, Kannada script or plain Roman letters: `nyaya`, `nyAya` and `nyāya` all find न्याय. Results come twenty to a page; *अग्रिमफलितांशः* (next) and *प्राक्तनफलितांशः* (previous) lead through the pages.
 - **Choose how to read** under *Settings*: the script of the texts (Devanagari, Kannada or IAST), the interface language (Sanskrit, Kannada or English), the text size (80% to 200%) and a light, dark or high-contrast theme. The choices are remembered on that device.
 - **Commentaries that explain several passages together** are written once and shown under each passage they explain, with a note naming all of them.
 - Each passage shows its **proofreading status**, the **GitHub names of the people who corrected it**, any **variant readings** with their sources, and a **history of changes**.
@@ -177,8 +178,9 @@ Each text's source and licence are shown at the end of the text. Texts taken fro
 
 - *Sarvatantrasiddhāntapadārthalakṣaṇasaṃgraha*: Sanskrit Wikisource, CC BY-SA.
 - *Tarkasaṅgraha* with *Nyāyabodhinī*: Sanskrit Wikisource, CC BY-SA.
-- *Nyāyabhāṣya* of Vātsyāyana: SARIT, CC BY-SA.
-- *Nyāyakusumāñjali* of Udayana: Sanskrit Wikisource, CC BY-SA. Errors from an old font conversion were corrected by script; the text still needs proofreading.
+- *Nyāyabhāṣya* of Vātsyāyana: SARIT, CC BY-SA. *Prasannapadā* of Sudarśanācārya Śāstrī: machine-read text of the printed book; only the doubtful places were corrected, so it still needs proofreading.
+- *Nyāyakusumāñjali* of Udayana: Sanskrit Wikisource, CC BY-SA. Errors from an old font conversion were corrected by script; the text still needs proofreading. *Āmoda*, *Parimala* (up to 1.13, as printed), *Bodhanī* of Varadarāja and *Viveka*: machine-read text of the Mithila Vidyapeeth edition. *Āmoda* and *Parimala* have been read through and corrected; in the other two only the doubtful places were corrected, so they still need proofreading.
+- *Nyāyabhūṣaṇa* (ed. Swami Yogindrananda), *Nyāyamuktāvalī* of Aparārka and *Nyāyakalānidhi* of Ānandānubhava (ed. S. and V. Subrahmanya Sastri, Madras): machine-read text of the printed books. The whole *Nyāyabhūṣaṇa* has been compared with the print; the other two still need proofreading.
 - *Tattvacintāmaṇi* of Gaṅgeśa: Sanskrit Wikisource (from the Rashtriya Sanskrit Sansthan digital edition), CC BY-SA. The text still needs proofreading.
 - *Nyāyakośa* of Bhīmācārya Jhalakīkar, third edition revised by Vāsudev Shāstrī Abhyankar (Bhandarkar Oriental Research Institute, 1928): machine-read text of the printed book. Headwords were found by script, so some entries remain inside the entry before them; the text still needs proofreading.
 

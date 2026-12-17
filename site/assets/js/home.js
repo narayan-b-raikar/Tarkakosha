@@ -17,15 +17,15 @@ const INTRO = [
   'अस्मिन् जालपुटे पठितॄणां, अनुसन्धातॄणां, शोधलेखादीनां निर्माणकर्तॄणां सौकर्यानुसारं न्यायशास्त्रसम्बद्धानां ग्रन्थानां व्याख्यानोपव्याख्यानक्रमेण, अध्यायाह्निकादिमुख्यविभागोपविभागक्रमेण च योजनं कर्तुं प्रयासः कृतः । तेन साकं न्यायशास्त्रे उपयुज्यमानानां पारिभाषिकपदानां निघण्टुक्रमेण योजनं कर्तुमपि प्रयासो विहितः ।',
 ];
 const SEARCH_HEADING = 'अन्वेषणम्';
-const SEARCH_NOTE = 'न्यायशास्त्रसम्बद्धविशिष्टविचाराणां पारिभाषिकपदार्थानाम् अन्वेषणं कर्तुमर्हन्ति ।';
-const INDEX_HEADING = 'ग्रन्थानुक्रमणिका';
-const EDIT_HEADING = 'ग्रन्थसम्पादनम्';
-const EDIT_TEXT = 'यदि भवन्तः अत्रारोपितानां ग्रन्थानां ग्रन्थांशानां शोधनं, नूतनग्रन्थानां योजनं वा कर्तुमिच्छन्ति, तर्हि प्रदत्तसूचनानुसारं भवताम् गिट्हब् खाताद्वारा अत्र प्रविष्यताम् ।';
+const SEARCH_NOTE = 'भवन्तः अन्वेषणाय देवनागरी, कन्नड, रोमन् लिप्या च टङ्कनं कर्तुं शक्नुवन्ति ।';
+const INDEX_HEADING = 'ग्रन्थविभागसूची';
+const EDIT_HEADING = 'सम्पादनविभागः';
+const EDIT_TEXT = 'ग्रन्थसम्पादनाय प्रदत्तसूचनानुसारं भवतां गिट्हब् खाताद्वारा प्रविष्यताम् ।';
 
-/** Works with their commentaries shown together, after the three groups of texts. */
-export const FEATURED = ['तत्त्वचिन्तामणिः', 'न्यायसिद्धान्तमुक्तावली', 'तर्कसङ्ग्रहः'];
-// The featured works come right after this group; the rest follow in their own order.
-const FEATURED_AFTER = 'navyagranthah';
+// The category that holds the glossaries of technical terms.
+export const KOSHA_CATEGORY = 'nyayaparibhashikapadavalee';
+// A group's card shows this many works; the rest are on the group's own page.
+const CARD_WORKS = 6;
 
 export const workName = (g) => g.work_sa || g.name_sa;
 
@@ -57,12 +57,6 @@ export function workList(granthas, cls = 'plain') {
     h('a', { href: workHref(w), lang: L }, tx(w.name)))));
 }
 
-function editionList(items) {
-  const L = contentLang();
-  return h('ul', { class: 'plain' }, items.map((g) => h('li', {},
-    h('a', { href: href.grantha(g.id), lang: L }, tx(g.name_sa)))));
-}
-
 function sa(tag, props, text) {
   return h(tag, { ...props, lang: contentLang() }, tx(text));
 }
@@ -70,6 +64,7 @@ function sa(tag, props, text) {
 function searchForm() {
   const input = h('input', { id: 'home-search', type: 'search', autocomplete: 'off' });
   return h('form', {
+    class: 'inline-search',
     role: 'search',
     'aria-labelledby': 'home-search-h',
     onsubmit: (e) => {
@@ -78,44 +73,34 @@ function searchForm() {
       if (q) location.hash = href.search(q, 'all');
     },
   },
-  h('label', { for: 'home-search', class: 'visually-hidden' }, t('search')),
-  input, ' ',
+  h('label', { for: 'home-search' }, t('search_placeholder')),
+  input,
   h('button', { type: 'submit', class: 'btn' }, t('search_button')));
 }
 
+/** One group: its name and its works. The glossaries' card leads to their search. */
 function groupBlock(cat) {
   const L = contentLang();
-  return h('section', { class: 'card', 'aria-labelledby': `grp-${cat.id}` },
-    h('h3', { id: `grp-${cat.id}` }, h('a', { href: href.category(cat.id), lang: L }, tx(cat.name_sa))),
-    cat.granthas.length ? workList(cat.granthas) : h('p', { class: 'muted' }, t('no_granthas')));
+  const kosha = cat.id === KOSHA_CATEGORY;
+  const title = kosha ? h('a', { href: href.kosha() }, t('kosha_search'))
+    : h('a', { href: href.category(cat.id), lang: L }, tx(cat.name_sa));
+  const works = groupWorks(cat.granthas);
+  const shown = works.slice(0, CARD_WORKS).flatMap((w) => w.granthas);
+  return h('section', { class: cat.granthas.length ? 'card' : 'card card-empty', 'aria-labelledby': `grp-${cat.id}` },
+    h('h3', { id: `grp-${cat.id}` }, title),
+    cat.granthas.length ? workList(shown) : h('p', { class: 'muted' }, t('no_granthas')),
+    works.length > CARD_WORKS
+      ? h('p', {}, h('a', { href: href.category(cat.id) }, t('show_all', { n: works.length }))) : null);
 }
 
-function featuredBlock(catalog, name, i) {
-  const items = editionsOf(catalog, name);
-  const id = `work-${i}`;
-  const L = contentLang();
-  const title = items.length > 1
-    ? h('a', { href: href.work(name), lang: L }, tx(name))
-    : items.length === 1
-      ? h('a', { href: href.grantha(items[0].id), lang: L }, tx(name))
-      : h('span', { lang: L }, tx(name));
-  return h('section', { class: 'card', 'aria-labelledby': id },
-    h('h3', { id }, title),
-    items.length > 1 ? editionList(items)
-      : items.length ? null : h('p', { class: 'muted' }, t('no_granthas')));
+/** GitHub keeps the accounts: signing in and out happens there. */
+function accountLinks() {
+  const link = (url, key) => h('a', { href: url, class: 'btn btn-quiet', target: '_blank', rel: 'noopener' }, t(key));
+  return [link('https://github.com/login', 'gh_login'), link('https://github.com/logout', 'gh_logout')];
 }
 
 /** The home page body, from the owner's sketch. */
 export function homeBody(catalog) {
-  const blocks = [];
-  const featured = () => FEATURED.map((name, i) => featuredBlock(catalog, name, i));
-  let placed = false;
-  for (const cat of catalog.categories) {
-    blocks.push(groupBlock(cat));
-    if (cat.id === FEATURED_AFTER) { blocks.push(...featured()); placed = true; }
-  }
-  if (!placed) blocks.push(...featured());
-
   return [
     sa('h1', { tabindex: '-1' }, t('site_title')),
     h('p', { class: 'motto', lang: contentLang() }, tx(MOTTO), h('br'),
@@ -133,14 +118,15 @@ export function homeBody(catalog) {
 
     h('section', { 'aria-labelledby': 'home-index-h' },
       sa('h2', { id: 'home-index-h' }, INDEX_HEADING),
-      h('div', { class: 'card-list' }, blocks)),
+      h('div', { class: 'card-list' }, catalog.categories.map(groupBlock))),
 
     h('section', { 'aria-labelledby': 'home-edit-h' },
       sa('h2', { id: 'home-edit-h' }, EDIT_HEADING),
       sa('p', { class: 'intro' }, EDIT_TEXT),
-      h('p', {},
-        h('a', { href: href.help() }, t('fx_guide_link')), ' ',
-        h('a', { href: href.contribute(), class: 'btn' }, t('add_part')))),
+      h('div', { class: 'actions' },
+        h('a', { href: href.help(), class: 'btn btn-quiet' }, t('fx_guide_link')),
+        h('a', { href: href.contribute(), class: 'btn' }, t('add_part')),
+        ...accountLinks())),
   ];
 }
 

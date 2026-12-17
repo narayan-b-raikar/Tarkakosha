@@ -103,7 +103,10 @@ mark { background: var(--mark); color: inherit; padding: 0 0.1em; }
    its own search form and list stand in for the header search and the sidebar. */
 body.home .header-search, body.home .toc { display: none; }
 body.home .layout { grid-template-columns: 1fr; max-width: 64rem; }
-.kosha-group { margin-top: 1.5rem; }
+body.home #view { max-width: none; }
+.result-group h2 { font-size: 1.15rem; margin-top: 1.25rem; }
+.kosha-list { margin: 0.75rem 0; }
+.kosha-list summary { cursor: pointer; font-weight: 600; }
 .toc-details > summary { font-weight: 700; cursor: pointer; padding: 0.25rem 0; }
 main { min-width: 0; }
 #view {
@@ -150,7 +153,10 @@ h3 { font-size: 1.15rem; margin: 0 0 0.25rem; }
 .plain { list-style: none; padding: 0; }
 .big-links li { margin: 0.5rem 0; font-size: 1.15rem; }
 .card-list { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 1rem; }
-.card { border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem; background: var(--surface); }
+.card { border: 1px solid var(--border); border-top: 4px solid var(--primary); border-radius: var(--radius); padding: 0.9rem 1rem; background: var(--surface); }
+.card ul { margin: 0.4rem 0 0; }
+.card li { margin: 0.2rem 0; line-height: 1.5; }
+.card-empty { border-top-color: var(--border); }
 .card p { margin: 0.25rem 0; }
 .contents-list { padding-left: 1.25rem; }
 .contents-list li { margin: 0.2rem 0; }
@@ -174,6 +180,8 @@ h3 { font-size: 1.15rem; margin: 0 0 0.25rem; }
 .tools-list { list-style: none; padding: 0; margin: 0.5rem 0; }
 .tools-list li { margin: 0.35rem 0; }
 .tools-panel h2 { font-size: 1.05rem; }
+.pager-place { align-self: center; color: var(--muted); }
+.results { padding-left: 2.5rem; }
 .results li { margin-bottom: 1rem; }
 .snippet { margin: 0.2rem 0 0; color: var(--muted); }
 .page-error, .error-summary {
@@ -277,4 +285,8 @@ input[aria-invalid="true"], textarea[aria-invalid="true"] { border: 2px solid va
 .motto cite { font-size: 0.9em; font-style: normal; color: var(--muted); }
 .mangala { text-align: center; font-size: 1.2rem; line-height: 1.9; margin: 1.25rem 0; }
 .welcome { font-weight: 600; }
-#home-search { min-width: min(100%, 22rem); }
+
+/* One-line search forms: label above, box and button side by side. */
+.inline-search { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.75rem 0; }
+.inline-search label { flex-basis: 100%; font-weight: 600; }
+.inline-search input { flex: 1 1 14rem; max-width: 32rem; min-width: 0; }

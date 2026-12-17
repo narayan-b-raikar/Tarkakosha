@@ -3,8 +3,12 @@
 Content lives in plain JSON files so that every change is a normal git
 commit that can be reviewed, undone and kept forever:
 
-    content/categories.json                 list of {id, name_sa}
+    content/categories.json                 list of {id, name_sa, order}
     content/granthas/<category>/<id>.json   one file per grantha
+
+A category's optional "order" lists the ids of its texts in the order in
+which they are shown, the oldest author first.  Texts that are not in the
+list come after these, by name; an id that no longer exists is ignored.
 
 A grantha file looks like this:
 
@@ -366,6 +370,12 @@ def validate(data):
         cat_ids.add(cid)
         if not nfc(c.get("name_sa", "")).strip():
             errors.append(f"categories.json: category {cid} has no name_sa")
+        order = c.get("order")
+        if order is not None:
+            if not isinstance(order, list) or not all(isinstance(x, str) for x in order):
+                errors.append(f"categories.json: order of {cid} must be a list of ids")
+            elif len(set(order)) != len(order):
+                errors.append(f"categories.json: order of {cid} names a text twice")
 
     for key, g in data["granthas"].items():
         f = data["files"][key]

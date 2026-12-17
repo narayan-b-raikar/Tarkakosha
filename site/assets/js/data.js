@@ -79,40 +79,33 @@ export async function search(query, categoryId = 'all') {
 }
 
 /**
- * Search the glossaries of one category, glossary by glossary. In each, the
- * terms whose headword holds every word come first, then the terms whose
- * explanation holds them. Returns [{ id, head: [rows], body: [rows], words }].
+ * Search the glossaries of one category first, in their order, then every
+ * other text. In a glossary the terms whose headword holds every word come
+ * first, then the terms whose explanation holds them. Returns one list
+ * [{ row, words, kosha }], where kosha tells glossaries from texts.
  */
 export async function koshaSearch(query, categoryId) {
-  const rows = await loadSearch();
-  const q = query.trim();
+  const found = await search(query, 'all');
   const ids = (catalog?.categories.find((c) => c.id === categoryId)?.granthas || []).map((g) => g.id);
-  if (!q || !ids.length) return [];
-  const latin = !/[ऀ-ॿಀ-೿]/.test(q);
-  const fold = latin ? foldRoman : foldIndic;
+  const q = query.trim();
+  const fold = /[ऀ-ॿಀ-೿]/.test(q) ? foldIndic : foldRoman;
   const words = fold(q).split(' ').filter(Boolean);
-  if (!words.length) return [];
-  const groups = new Map(ids.map((id) => [id, { id, head: [], body: [], words: latin ? [] : words }]));
-  for (const row of rows) {
-    const group = groups.get(row.g);
-    if (!group || !String(row.t).trim()) continue;
-    let hay;
-    if (latin) {
-      if (row.roman === null) row.roman = foldRoman(row.all);
-      hay = row.roman;
-    } else hay = row.deva;
-    if (!words.every((w) => hay.includes(w))) continue;
+  // The term that is the word itself, terms that start with it, terms that
+  // hold it, then explanations.
+  const rank = (row) => {
     const term = fold(String(row.p[row.p.length - 1] || ''));
-    if (words.every((w) => term.includes(w))) group.head.push({ row, term });
-    else group.body.push(row);
+    if (!words.every((w) => term.includes(w))) return 3;
+    if (term === words.join(' ')) return 0;
+    return term.startsWith(words[0]) ? 1 : 2;
+  };
+  const out = [];
+  for (const id of ids) {
+    out.push(...found.filter((x) => x.row.g === id && String(x.row.t).trim())
+      .map((x) => ({ ...x, kosha: true, rank: rank(x.row) }))
+      .sort((a, b) => a.rank - b.rank));
   }
-  for (const group of groups.values()) {
-    // A term that is the word itself first, then terms that start with it.
-    const rank = ({ term }) => (term === words.join(' ') ? 0 : term.startsWith(words[0]) ? 1 : 2);
-    group.head.sort((a, b) => rank(a) - rank(b));
-    group.head = group.head.map((x) => x.row);
-  }
-  return [...groups.values()];
+  out.push(...found.filter((x) => !ids.includes(x.row.g)).map((x) => ({ ...x, kosha: false })));
+  return out;
 }
 
 /** Local editing only: send one change to tools/serve.py. */

@@ -65,8 +65,8 @@ export const href = {
   grantha: (id) => `#/g/${enc(id)}`,
   work: (name) => `#/w/${enc(name)}`,
   node: (id, path) => `#/g/${[id, ...path].map(enc).join('/')}`,
-  search: (q, c = 'all') => `#/search?${new URLSearchParams({ q, c })}`,
-  kosha: (q = '') => (q ? `#/kosha?${new URLSearchParams({ q })}` : '#/kosha'),
+  search: (q, c = 'all', n = 1) => `#/search?${new URLSearchParams(n > 1 ? { q, c, n } : { q, c })}`,
+  kosha: (q = '', n = 1) => (q ? `#/kosha?${new URLSearchParams(n > 1 ? { q, n } : { q })}` : '#/kosha'),
   contribute: (params = {}) => {
     const qs = new URLSearchParams(params).toString();
     return `#/contribute${qs ? `?${qs}` : ''}`;
@@ -87,6 +87,9 @@ function parsePathParam(value) {
   } catch { return null; }
 }
 
+/** The page of a list of results, counted from 1. */
+const pageNumber = (params) => Math.max(1, Number.parseInt(params.get('n') || '1', 10) || 1);
+
 /** Read the current hash into {name, ...params}. */
 export function parseRoute(hash = location.hash) {
   if (!hash.startsWith('#/')) return { name: 'home' };
@@ -100,8 +103,8 @@ export function parseRoute(hash = location.hash) {
     case 'c': return { name: 'category', id: segs[1] || '' };
     case 'w': return { name: 'work', id: segs[1] || '' };
     case 'g': return { name: 'node', id: segs[1] || '', path: segs.slice(2) };
-    case 'search': return { name: 'search', q: params.get('q') || '', c: params.get('c') || 'all' };
-    case 'kosha': return { name: 'kosha', q: params.get('q') || '' };
+    case 'search': return { name: 'search', q: params.get('q') || '', c: params.get('c') || 'all', n: pageNumber(params) };
+    case 'kosha': return { name: 'kosha', q: params.get('q') || '', n: pageNumber(params) };
     case 'contribute': return {
       name: 'contribute',
       g: params.get('g') || '',

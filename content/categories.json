@@ -1,34 +1,82 @@
 [
   {
     "id": "granthakartruparichayah",
-    "name_sa": "ग्रन्थकर्तृपरिचयः"
+    "name_sa": "ग्रन्थकर्तॄणां परिचयः",
+    "order": [
+      "nyayakoshagranthakritparichayah",
+      "nyayavaisheshikacharyaparichayah"
+    ]
   },
   {
     "id": "pracheenagranthah",
-    "name_sa": "प्राचीनग्रन्थाः"
+    "name_sa": "प्राचीनग्रन्थाः",
+    "order": [
+      "nyayabhashyam",
+      "padarthadharmasangrahah",
+      "vaisheshikopaskarah"
+    ]
   },
   {
     "id": "arvacheenagranthah",
-    "name_sa": "अर्वाचीनग्रन्थाः"
+    "name_sa": "अर्वाचीनग्रन्थाः",
+    "order": [
+      "nyayasarah",
+      "lakshanavali",
+      "nyayakusumanjalih",
+      "tarkabhasha",
+      "nyayasangrahah"
+    ]
   },
   {
     "id": "navyagranthah",
-    "name_sa": "नव्यग्रन्थाः"
+    "name_sa": "नव्यग्रन्थाः",
+    "order": [
+      "tattvachintamanih",
+      "nyayasiddhantamuktavali",
+      "tarkasangrahah",
+      "paribhashikapadarthasangrahah"
+    ]
+  },
+  {
+    "id": "vadagranthah",
+    "name_sa": "वादग्रन्थाः"
+  },
+  {
+    "id": "lekhah",
+    "name_sa": "न्यायशास्त्रसम्बद्धाः लेखाः"
   },
   {
     "id": "sootrani",
-    "name_sa": "सूत्राणि"
+    "name_sa": "सूत्राणि",
+    "order": [
+      "nyayasootrani",
+      "vaisheshikasootrani"
+    ]
   },
   {
     "id": "karikah",
-    "name_sa": "कारिकाः"
+    "name_sa": "कारिकाः",
+    "order": [
+      "nyayakusumanjalikarikah",
+      "tarkikarakshakarikah",
+      "karikavali"
+    ]
   },
   {
     "id": "nyayaparibhashikapadavalee",
-    "name_sa": "पारिभाषिकपदार्थकोषः"
+    "name_sa": "पारिभाषिकपदार्थकोषः",
+    "order": [
+      "nyayakoshah",
+      "paribhashikapadarthavali",
+      "sarvalakshanasangrahah"
+    ]
   },
   {
     "id": "parishishtam",
-    "name_sa": "परिशिष्टम्"
+    "name_sa": "परिशिष्टम्",
+    "order": [
+      "niyamasangrahah",
+      "parishkaradarpanah"
+    ]
   }
 ]

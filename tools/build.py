@@ -41,14 +41,20 @@ def catalog(data):
         })
     cats = []
     for c in data["categories"]:
-        items = sorted(by_cat.get(c["id"], []), key=lambda x: x["name_sa"])
+        # The texts named in "order" first, in that order (by date); the rest by name.
+        place = {gid: i for i, gid in enumerate(c.get("order") or [])}
+        items = sorted(by_cat.get(c["id"], []),
+                       key=lambda x: (place.get(x["id"], len(place)), x["name_sa"]))
         cats.append({"id": c["id"], "name_sa": C.nfc(c["name_sa"]), "granthas": items})
     return {"categories": cats}
 
 
 def search_index(data):
+    """Every passage, text by text in the order of the catalogue."""
     rows = []
-    for g in data["granthas"].values():
+    ids = [g["id"] for c in catalog(data)["categories"] for g in c["granthas"]]
+    place = {gid: i for i, gid in enumerate(ids)}
+    for g in sorted(data["granthas"].values(), key=lambda x: place.get(x["id"], len(place))):
         for n in C.normalized_grantha(g)["nodes"]:
             body = "\n".join(
                 "\n".join([s["heading"], C.strip_note_marks(s["text"]), *s.get("notes", [])])

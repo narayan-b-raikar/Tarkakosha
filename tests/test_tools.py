@@ -220,6 +220,14 @@ class JointCommentaryTest(unittest.TestCase):
 
 
 class BuildTest(unittest.TestCase):
+    def test_category_order(self):
+        def g(i, name):
+            return {"id": i, "name_sa": name, "category_id": "c", "nodes": []}
+        data = {"categories": [{"id": "c", "name_sa": "ग", "order": ["z", "gone", "y"]}],
+                "granthas": {i: g(i, n) for i, n in (("a", "ख"), ("b", "क"), ("y", "अ"), ("z", "ह"))}, "views": []}
+        ids = [x["id"] for x in B.catalog(data)["categories"][0]["granthas"]]
+        self.assertEqual(ids, ["z", "y", "b", "a"])
+
     def test_build_writes_data(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = make_content(tmp)

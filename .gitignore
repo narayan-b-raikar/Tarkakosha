@@ -5,3 +5,4 @@ __pycache__/
 node_modules/
 # The old login file must never come back.
 Data/users.json
+Instructions for claude.txt

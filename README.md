@@ -207,6 +207,7 @@ Each text's source and licence are shown at the end of the text. Texts taken fro
 - *Nyāyalīlāvatī* of Vallabha with *Kaṇṭhābharaṇa* of Śaṅkara Miśra, *Prakāśa* of Vardhamāna and *Prakāśavivṛti* of Bhagīratha Ṭhakkura: machine-read text of the Chowkhamba edition, settled by comparing five readings from two scans; the edition's errata were applied and the doubtful places corrected, but the whole has not been read against the print.
 - *Tattvacintāmaṇi* of Gaṅgeśa: Sanskrit Wikisource (from the Rashtriya Sanskrit Sansthan digital edition), CC BY-SA. The text still needs proofreading.
 - *Nyāyakośa* of Bhīmācārya Jhalakīkar, third edition revised by Vāsudev Shāstrī Abhyankar (Bhandarkar Oriental Research Institute, 1928): machine-read text of the printed book. Headwords were found by script, so some entries remain inside the entry before them; the text still needs proofreading.
+- *Ārambhavāda* (part 1) of Badarīnātha Śukla (Kashi, 1951): machine-read text of the first edition (scan on archive.org, CC0), settled by comparing two readings; the doubtful places were checked against the scan, but the whole has not been read against the print.
 
 ## Accessibility
 

@@ -473,10 +473,16 @@ function commonParent(paths) {
   return first.slice(0, Math.max(n, 0));
 }
 
+/** A button (not a link, so a screen reader names it a button and finds it
+ *  with the button key) that opens the part before or after. */
 function pagerLink(gid, node, rel, label) {
   if (!node) return h('span');
   const arrow = h('span', { 'aria-hidden': 'true', class: 'pager-arrow' }, rel === 'prev' ? '← ' : ' →');
-  return h('a', { href: href.node(gid, node.path), rel, class: `btn btn-quiet pager-${rel}` },
+  const to = href.node(gid, node.path);
+  return h('button', {
+    type: 'button', class: `btn btn-quiet pager-${rel}`, 'data-href': to,
+    onclick: () => { location.hash = to; },
+  },
     rel === 'prev' ? arrow : null,
     h('span', { class: 'pager-dir' }, label),
     rel === 'next' ? arrow : null);
@@ -766,13 +772,22 @@ function resultPages(results, wanted, count, pageHref) {
   const out = [h('p', { id: 'results-status', tabindex: '-1' }, count, pages > 1 ? `. ${where}` : '')];
   let list = null;
   let gid = null;
-  shown.forEach(({ row, words, rank }, i) => {
+  let tier = null;
+  // Kosha results come in tiers (headings, then the body of the texts): each
+  // tier has its own heading, and the texts stand under it one level lower.
+  const tiered = shown.some((x) => x.tier !== undefined);
+  shown.forEach(({ row, words, rank, tier: rt }, i) => {
+    if (tiered && Math.min(rt, 2) !== tier) {
+      tier = Math.min(rt, 2);
+      gid = null;
+      out.push(h('h2', { class: 'result-tier' }, t(tier < 2 ? 'kosha_tier_heading' : 'kosha_tier_body')));
+    }
     if (row.g !== gid) {
       gid = row.g;
       const id = `res-${i}`;
       list = h('ol', { class: 'results', start: start + i + 1 });
       out.push(h('section', { class: 'result-group', 'aria-labelledby': id },
-        h('h2', { id, lang: L }, tx(findGranthaInfo(gid)?.name_sa || gid)), list));
+        h(tiered ? 'h3' : 'h2', { id, lang: L }, tx(findGranthaInfo(gid)?.name_sa || gid)), list));
     }
     list.append(h('li', {},
       h('a', { href: href.node(row.g, row.p), lang: L }, pathLabel(row.p)),
@@ -842,7 +857,7 @@ async function viewKosha(route) {
 
   if (route.q.trim()) {
     const results = await koshaSearch(kndaToDeva(route.q), KOSHA_CATEGORY);
-    const k = results.filter((x) => x.kosha).length;
+    const k = results.filter((x) => x.tier < 2).length;
     body.push(...resultPages(results, route.n,
       t('kosha_count', { n: results.length, k, m: results.length - k }), (n) => href.kosha(route.q, n)));
   }

@@ -79,33 +79,48 @@ export async function search(query, categoryId = 'all') {
 }
 
 /**
- * Search the glossaries of one category first, in their order, then every
- * other text. In a glossary the terms whose headword holds every word come
- * first, then the terms whose explanation holds them. Returns one list
- * [{ row, words, kosha }], where kosha tells glossaries from texts.
+ * Kosha search. Every result whose heading holds every word comes before every
+ * result found only in the body of a text, so the first results are the terms
+ * and topics themselves:
+ *   tier 0: the part's own heading (its sub-heading, the last name of its path);
+ *   tier 1: a heading above it (an earlier name of its path);
+ *   tier 2: the body of the text only.
+ * In each tier the glossaries of the category come first, in their order, then
+ * every other text. In a heading the word itself comes first, then headings that
+ * start with it, then headings that hold it.
+ * Returns one list [{ row, words, kosha, tier, rank }].
  */
-export async function koshaSearch(query, categoryId) {
-  const found = await search(query, 'all');
-  const ids = (catalog?.categories.find((c) => c.id === categoryId)?.granthas || []).map((g) => g.id);
+export function orderKosha(found, ids, query) {
   const q = query.trim();
   const fold = /[ऀ-ॿಀ-೿]/.test(q) ? foldIndic : foldRoman;
   const words = fold(q).split(' ').filter(Boolean);
-  // The term that is the word itself, terms that start with it, terms that
-  // hold it, then explanations.
-  const rank = (row) => {
-    const term = fold(String(row.p[row.p.length - 1] || ''));
-    if (!words.every((w) => term.includes(w))) return 3;
-    if (term === words.join(' ')) return 0;
-    return term.startsWith(words[0]) ? 1 : 2;
+  const holds = (s) => words.length > 0 && words.every((w) => s.includes(w));
+  const place = (row) => {
+    const names = (row.p || []).map((x) => fold(String(x)));
+    const term = names[names.length - 1] || '';
+    if (holds(term)) {
+      if (term === words.join(' ')) return [0, 0];
+      return [0, term.startsWith(words[0]) ? 1 : 2];
+    }
+    if (holds(names.slice(0, -1).join(' '))) return [1, 2];
+    return [2, 3];
   };
-  const out = [];
-  for (const id of ids) {
-    out.push(...found.filter((x) => x.row.g === id && String(x.row.t).trim())
-      .map((x) => ({ ...x, kosha: true, rank: rank(x.row) }))
-      .sort((a, b) => a.rank - b.rank));
-  }
-  out.push(...found.filter((x) => !ids.includes(x.row.g)).map((x) => ({ ...x, kosha: false })));
-  return out;
+  const source = (g) => { const i = ids.indexOf(g); return i < 0 ? ids.length : i; };
+  return found
+    .filter((x) => !ids.includes(x.row.g) || String(x.row.t).trim())
+    .map((x, order) => {
+      const [tier, rank] = place(x.row);
+      return { ...x, kosha: ids.includes(x.row.g), tier, rank, order };
+    })
+    .sort((a, b) => a.tier - b.tier || source(a.row.g) - source(b.row.g)
+      || a.rank - b.rank || a.order - b.order)
+    .map(({ order, ...x }) => x);
+}
+
+export async function koshaSearch(query, categoryId) {
+  const found = await search(query, 'all');
+  const ids = (catalog?.categories.find((c) => c.id === categoryId)?.granthas || []).map((g) => g.id);
+  return orderKosha(found, ids, query);
 }
 
 /** Local editing only: send one change to tools/serve.py. */

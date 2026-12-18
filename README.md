@@ -47,7 +47,7 @@ The home page shows the groups of texts as cards: introductions to the authors (
 | अर्वाचीनग्रन्थाः | सर्वदर्शनसङ्ग्रहः (Mādhava), with Darśanāṅkura (Vāsudeva Śāstrī Abhyankar) | darśana | text, Darśanāṅkura |
 | नव्यग्रन्थाः | तत्त्वचिन्तामणिः (Gaṅgeśa) | khaṇḍa › vāda | text |
 | नव्यग्रन्थाः | न्यायसिद्धान्तमुक्तावली, with Kārikāvalī, Dinakarī, Rāmarudrī (to the end of śabdakhaṇḍa), Muktāvalīsaṅgraha and Anvayārthadīpikā | khaṇḍa › kārikā | kārikā, Muktāvalī, Dinakarī, Rāmarudrī, Muktāvalīsaṅgraha, Anvayārthadīpikā |
-| नव्यग्रन्थाः | तर्कसङ्ग्रहः, with Dīpikā, Nyāyabodhinī, Prakāśikā, Bālapriyā, Prasāraṇā and Kiraṇāvalī (on the Dīpikā) | topic › sentence | mūla, six commentaries; the introductory essays at the end |
+| नव्यग्रन्थाः | तर्कसङ्ग्रहः, with Dīpikā, Nyāyabodhinī, Padakṛtya, Paṭṭābhirāma's Ṭippaṇī (to vyāpti), Prakāśikā, Bālapriyā, Prasāraṇā and Kiraṇāvalī (on the Dīpikā) | topic › sentence | mūla, eight commentaries; the introductory essays at the end |
 | नव्यग्रन्थाः | न्यायकौस्तुभः (Mahādeva Puṇatāmakara), Pratyakṣa part | vāda › part | text |
 | नव्यग्रन्थाः | पारिभाषिकपदार्थसङ्ग्रहः | topic | text |
 | वादग्रन्थाः | आख्यातवादः | खण्डः | मूलम्, सार्वभौमव्याख्या |
@@ -208,6 +208,8 @@ Each text's source and licence are shown at the end of the text. Texts taken fro
 - *Tattvacintāmaṇi* of Gaṅgeśa: Sanskrit Wikisource (from the Rashtriya Sanskrit Sansthan digital edition), CC BY-SA. The text still needs proofreading.
 - *Nyāyakośa* of Bhīmācārya Jhalakīkar, third edition revised by Vāsudev Shāstrī Abhyankar (Bhandarkar Oriental Research Institute, 1928): machine-read text of the printed book. Headwords were found by script, so some entries remain inside the entry before them; the text still needs proofreading.
 - *Anvayārthadīpikā* of Vaṃśīdhara Śarmā on the *Kārikāvalī* and *Muktāvalī* (ed. Jeṭhālāla Śarmā, Bhavnagar, 1917): machine-read text of the edition (scan on archive.org, CC0). Common reading errors were corrected by script against the words of the other texts here; the text has not been read against the print and needs proofreading. Where the commentary explains several kārikās together, it is placed under one of them.
+- *Padakṛtya* of Candrajasiṃha on the *Tarkasaṅgraha*: machine-read text of the Nirṇaya Sāgara edition (Bombay, 1925; scan on archive.org, CC0), compared with readings of the Śivadatta edition (1892) and three other scans; common reading errors were corrected by script against the words of the other texts here. The text has not been read against the print and needs proofreading.
+- *Ṭippaṇī* of Paṭṭābhirāma Śāstrī on the *Tarkasaṅgraha* (it ends at vyāpti): machine-read text of the edition with nine commentaries, ed. Candraśekhara Śāstrī (Bālamanoramā Press, Madras; scan on archive.org, CC0). Common reading errors were corrected by script; the scan is rough, so the text needs proofreading, and its placement under the sentences follows the printed pages and its pratīkas, so a passage may sit one sentence early or late.
 - *Ārambhavāda* (part 1) of Badarīnātha Śukla (Kashi, 1951): machine-read text of the first edition (scan on archive.org, CC0), settled by comparing two readings; the doubtful places were checked against the scan, but the whole has not been read against the print.
 
 ## Accessibility

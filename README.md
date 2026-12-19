@@ -48,7 +48,7 @@ The home page presents the groups of texts as cards: introductions to the author
 | अर्वाचीनग्रन्थाः | सर्वदर्शनसङ्ग्रहः (Mādhava), with Darśanāṅkura (Vāsudeva Śāstrī Abhyankar) | darśana | text, Darśanāṅkura |
 | नव्यग्रन्थाः | तत्त्वचिन्तामणिः (Gaṅgeśa) | khaṇḍa › vāda | text |
 | नव्यग्रन्थाः | न्यायसिद्धान्तमुक्तावली, with Kārikāvalī, Dinakarī, Rāmarudrī (to the end of śabdakhaṇḍa), Muktāvalīsaṅgraha and Anvayārthadīpikā | khaṇḍa › kārikā | kārikā, Muktāvalī, Dinakarī, Rāmarudrī, Muktāvalīsaṅgraha, Anvayārthadīpikā |
-| नव्यग्रन्थाः | तर्कसङ्ग्रहः, with Dīpikā, Nyāyabodhinī, Padakṛtya, Paṭṭābhirāma's Ṭippaṇī (to vyāpti), Prakāśikā, Bālapriyā, Prasāraṇā and Kiraṇāvalī (on the Dīpikā) | topic › sentence | mūla, eight commentaries; the introductory essays at the end |
+| नव्यग्रन्थाः | तर्कसङ्ग्रहः, with Dīpikā, Nyāyabodhinī, Padakṛtya, Paṭṭābhirāma's Ṭippaṇī (to vyāpti), Prakāśikā, Bālapriyā, Prasāraṇā and Kiraṇāvalī (on the Dīpikā) | topic › sentence | mūla; its commentaries (Nyāyabodhinī, Padakṛtya, Ṭippaṇī); the Dīpikā; the Dīpikā's commentaries (Prakāśikā, with Bālapriyā and Prasāraṇā on it, and Kiraṇāvalī), each of which the reader can show or hide; the introductory essays at the end |
 | नव्यग्रन्थाः | न्यायकौस्तुभः (Mahādeva Puṇatāmakara), Pratyakṣa part | vāda › part | text |
 | नव्यग्रन्थाः | पारिभाषिकपदार्थसङ्ग्रहः | topic | text |
 | वादग्रन्थाः | आख्यातवादः | खण्डः | मूलम्, सार्वभौमव्याख्या |

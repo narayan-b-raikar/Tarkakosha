@@ -83,6 +83,36 @@ export function sectionsForNode(grantha, node) {
   return out;
 }
 
+/** The parts of a passage as they stand on its page.  Parts named in one of
+ *  the grantha's "section_groups" are gathered under that group's name when
+ *  they come one after another:
+ *  [{ part }, { group: { name_sa }, parts: [...] }, { part }, ...]. */
+export function groupParts(grantha, parts) {
+  const groupOf = new Map();
+  for (const grp of grantha.section_groups || []) {
+    for (const name of grp.sections || []) groupOf.set(name, grp);
+  }
+  const out = [];
+  parts.forEach((part, index) => {
+    const grp = part.heading ? groupOf.get(part.heading) : null;
+    const last = out[out.length - 1];
+    if (grp && last?.group === grp) last.parts.push({ part, index });
+    else if (grp) out.push({ group: grp, parts: [{ part, index }] });
+    else out.push({ part, index });
+  });
+  return out;
+}
+
+/** Whether the reader can show and hide a part, and whether it is shown at
+ *  first: only in a grantha with section_groups; the first part (the mūla) is
+ *  always shown, parts in a group start hidden, the others start shown. */
+export function partToggle(grantha, heading) {
+  const groups = grantha.section_groups || [];
+  if (!groups.length || !heading || heading === (grantha.section_names || [])[0]) return null;
+  const grouped = groups.some((grp) => (grp.sections || []).includes(heading));
+  return { open: !grouped };
+}
+
 /** One name per line, blanks and repeats removed. */
 export function nameLines(text) {
   const out = [];

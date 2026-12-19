@@ -9,7 +9,7 @@ import {
 } from './data.js';
 import { kndaToDeva, hasKannada, hasDevanagari } from './translit.js';
 import {
-  renderEditor, editorIsDirty, buildTree, sectionsForNode, issueUrl,
+  renderEditor, editorIsDirty, buildTree, sectionsForNode, issueUrl, groupParts, partToggle,
 } from './editor.js';
 import { renderFix, passageToken, fixableParts } from './fix.js';
 import { viewHelp } from './help.js';
@@ -284,11 +284,11 @@ function paragraphs(text, notePrefix = null) {
 }
 
 /** The footnotes of one part, each with a link back to its place in the text. */
-function noteList(section, notePrefix, underHeading) {
+function noteList(section, notePrefix, underHeading, level = 2) {
   if (!section.notes?.length) return null;
   const L = contentLang();
   return h('div', { class: 'notes' },
-    h(underHeading ? 'h3' : 'h2', {}, t('notes_heading')),
+    h(underHeading ? `h${Math.min(6, level + 1)}` : 'h2', {}, t('notes_heading')),
     h('ol', {}, section.notes.map((note, i) => {
       const k = i + 1;
       return h('li', { id: `${notePrefix}-n${k}`, tabindex: '-1' },
@@ -351,6 +351,21 @@ async function viewWork(route) {
         h('a', { href: href.grantha(g.id), lang: contentLang() }, tx(g.name_sa))))),
     ],
   };
+}
+
+const SHOWN_KEY = 'tarkakosha.shownParts';
+
+/** Which commentaries the reader chose to show (true) or hide (false), per text. */
+function loadShownParts(gid) {
+  try { return JSON.parse(localStorage.getItem(SHOWN_KEY) || '{}')[gid] || {}; } catch { return {}; }
+}
+
+function saveShownParts(gid, patch) {
+  try {
+    const all = JSON.parse(localStorage.getItem(SHOWN_KEY) || '{}');
+    all[gid] = { ...(all[gid] || {}), ...patch };
+    localStorage.setItem(SHOWN_KEY, JSON.stringify(all));
+  } catch { /* private mode: the choice lasts for this page only */ }
 }
 
 /** A book page: every passage under it, one after another, each with its
@@ -520,11 +535,11 @@ function passageInfo(node) {
 }
 
 /** Other readings of words in one part, each with its source. */
-function variantList(section, underHeading) {
+function variantList(section, underHeading, level = 2) {
   if (!section.variants?.length) return null;
   const L = contentLang();
   return h('div', { class: 'variants' },
-    h(underHeading ? 'h3' : 'h2', {}, t('variants_heading')),
+    h(underHeading ? `h${Math.min(6, level + 1)}` : 'h2', {}, t('variants_heading')),
     h('ul', {}, section.variants.map((v) => h('li', {},
       h('span', { lang: L }, tx(v.anchor)), ' ] ', h('span', { lang: L }, tx(v.reading)),
       ' (', t('fx_variant_src', { source: v.source }), ')'))));
@@ -692,16 +707,60 @@ async function viewNode(route) {
     const art = h('div', { class: 'sections' });
     const parts = sectionsForNode(g, node);
     if (!parts.length) art.append(h('p', { class: 'muted' }, t('empty_part')));
-    parts.forEach((s, i) => {
-      const sec = h('section', { class: s.members.length ? 'text-section joint' : 'text-section' },
-        s.heading ? h('h2', { lang: L }, tx(s.heading)) : null,
+    const shown = loadShownParts(g.id);
+    const toggles = [];
+    // One part of the passage.  A commentary the reader may show or hide has a
+    // button for a heading (aria-expanded tells its state), and the reader's
+    // choice is kept for the whole text.
+    const partSection = (s, i, level) => {
+      const toggle = partToggle(g, s.heading);
+      const cls = s.members.length ? 'text-section joint' : 'text-section';
+      const content = [
         s.members.length ? jointNote(g.id, s.members, path) : null,
         ...paragraphs(s.text, `s${i + 1}`),
-        noteList(s, `s${i + 1}`, !!s.heading),
-        variantList(s, !!s.heading));
+        noteList(s, `s${i + 1}`, !!s.heading, level),
+        variantList(s, !!s.heading, level)];
+      let sec;
+      if (toggle) {
+        const bodyEl = h('div', { class: 'part-body', id: `s${i + 1}-body` }, ...content);
+        const btn = h('button', {
+          type: 'button', class: 'part-toggle', lang: L, 'aria-controls': `s${i + 1}-body`,
+        }, tx(s.heading));
+        const set = (open) => {
+          btn.setAttribute('aria-expanded', String(open));
+          bodyEl.hidden = !open;
+        };
+        set(shown[s.heading] ?? toggle.open);
+        btn.addEventListener('click', () => {
+          const open = btn.getAttribute('aria-expanded') !== 'true';
+          set(open);
+          saveShownParts(g.id, { [s.heading]: open });
+        });
+        toggles.push({ heading: s.heading, set });
+        sec = h('section', { class: `${cls} has-toggle` }, h(`h${level}`, {}, btn), bodyEl);
+      } else {
+        sec = h('section', { class: cls }, s.heading ? h(`h${level}`, { lang: L }, tx(s.heading)) : null, ...content);
+      }
       corrections.push(h('li', {}, correctLink(g.id, path, i + 1, s.heading, sec)));
-      art.append(sec);
-    });
+      return sec;
+    };
+    for (const item of groupParts(g, parts)) {
+      if (item.group) {
+        art.append(h('section', { class: 'part-group' },
+          h('h2', { lang: L }, tx(item.group.name_sa)),
+          ...item.parts.map(({ part, index }) => partSection(part, index, 3))));
+      } else art.append(partSection(item.part, item.index, 2));
+    }
+    if (toggles.length > 1) {
+      const all = (open) => () => {
+        toggles.forEach((x) => x.set(open));
+        saveShownParts(g.id, Object.fromEntries(toggles.map((x) => [x.heading, open])));
+        announce(t(open ? 'parts_all_shown' : 'parts_all_hidden'));
+      };
+      body.push(h('div', { class: 'part-controls' },
+        h('button', { type: 'button', onclick: all(true) }, t('show_all_parts')),
+        h('button', { type: 'button', onclick: all(false) }, t('hide_all_parts'))));
+    }
     body.push(art);
   }
   const full = g.view_of ? findGranthaInfo(g.view_of) : null;

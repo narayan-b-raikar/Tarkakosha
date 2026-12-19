@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   buildTree, sectionsToIssueText, issueUrl, nameLines, partNames, sectionsForNode, alsoLabel,
+  groupParts, partToggle,
 } from '../../site/assets/js/editor.js';
 import { parseRoute, href } from '../../site/assets/js/ui.js';
 
@@ -89,4 +90,25 @@ test('joint places are written as sibling names, others in full', () => {
   assert.equal(alsoLabel(['अ', 'सू२४'], ['अ', 'सू२३']), 'सू२४');
   assert.equal(alsoLabel(['ब', 'सू१'], ['अ', 'सू२३']), 'ब › सू१');
   assert.equal(sectionsToIssueText([{ heading: 'उपस्कारः', text: 'सह', also: ['सू२४'] }]), '## उपस्कारः\n@ सू२४\nसह');
+});
+
+test('commentaries on the mūla and on the Dīpikā stand in their own groups', () => {
+  const g = {
+    section_names: ['मूलम्', 'न्यायबोधिनी', 'पदकृत्यम्', 'दीपिका', 'प्रकाशिका', 'किरणावली', 'वादः'],
+    section_groups: [
+      { name_sa: 'तर्कसङ्ग्रहव्याख्याः', sections: ['न्यायबोधिनी', 'पदकृत्यम्'] },
+      { name_sa: 'दीपिकाव्याख्याः', sections: ['प्रकाशिका', 'किरणावली'] },
+    ],
+  };
+  const parts = ['मूलम्', 'न्यायबोधिनी', 'पदकृत्यम्', 'दीपिका', 'प्रकाशिका', 'किरणावली']
+    .map((heading) => ({ heading, text: 'x' }));
+  const items = groupParts(g, parts);
+  assert.deepEqual(items.map((it) => (it.group ? it.group.name_sa : it.part.heading)),
+    ['मूलम्', 'तर्कसङ्ग्रहव्याख्याः', 'दीपिका', 'दीपिकाव्याख्याः']);
+  assert.deepEqual(items[1].parts.map((p) => p.index), [1, 2]);
+  assert.equal(partToggle(g, 'मूलम्'), null);
+  assert.deepEqual(partToggle(g, 'दीपिका'), { open: true });
+  assert.deepEqual(partToggle(g, 'पदकृत्यम्'), { open: false });
+  assert.equal(partToggle({ section_names: ['मूलम्', 'भाष्यम्'] }, 'भाष्यम्'), null);
+  assert.deepEqual(groupParts({}, parts).map((it) => it.part.heading), parts.map((p) => p.heading));
 });

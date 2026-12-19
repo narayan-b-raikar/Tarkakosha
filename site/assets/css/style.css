@@ -147,6 +147,17 @@ h3 { font-size: 1.15rem; margin: 0 0 0.25rem; }
 .text-section p.joint-note { font-size: 1rem; line-height: 1.6; border-left: 4px solid var(--primary); padding: 0.4rem 0.8rem; background: var(--bg); }
 .sec-also-box { margin-top: 0.5rem; }
 .sections { margin-bottom: 1rem; }
+.part-controls { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.5rem 0 0; }
+.part-group > h2 { font-size: 1.25rem; }
+.part-group { margin-left: 0.5rem; padding-left: 0.75rem; border-left: 3px solid var(--border); }
+.part-toggle {
+  font: inherit; font-weight: 600; color: inherit; background: none; border: 0; padding: 0.15rem 0;
+  cursor: pointer; text-align: left;
+}
+.part-toggle::before { content: "▸ "; content: "▸ " / ""; }
+.part-toggle[aria-expanded="true"]::before { content: "▾ "; content: "▾ " / ""; }
+.part-toggle:hover { text-decoration: underline; }
+.has-toggle h3 { margin-top: 0.75rem; }
 .passage-list { list-style: none; padding: 0; margin: 0 0 1rem; }
 .passage-list > li { margin: 0 0 0.9rem; }
 .passage-no { font-weight: 700; margin-right: 0.5em; }

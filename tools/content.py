@@ -77,6 +77,14 @@ without commentary, such as the bare sūtras, can instead be read like a book:
                      page of passages (for example "विषयः", a note on each sūtra's
                      topic), so the reading is the passages alone
 
+Commentaries in groups.  A text with many commentaries can gather them:
+
+    "section_groups" [{"name_sa": "दीपिकाव्याख्याः", "sections": ["प्रकाशिका", ...]}]
+                     each group's parts stand under one heading on a passage's
+                     page, and each of them can be shown or hidden by the reader
+                     (hidden at first).  The other parts, except the first,
+                     can be hidden too, but are shown at first.
+
 Extracts.  content/views.json lists texts made from one part of another
 text, for example the kārikās alone from a text with commentary:
 
@@ -411,6 +419,7 @@ def validate(data):
         hs = g.get("hidden_sections", [])
         if not isinstance(hs, list) or not all(isinstance(x, str) and x for x in hs):
             errors.append(f"{where}: hidden_sections must be a list of names")
+        errors.extend(f"{where}: {e}" for e in section_group_errors(g.get("section_groups")))
         nodes = g.get("nodes")
         if not isinstance(nodes, list):
             errors.append(f"{where}: nodes must be a list")
@@ -454,6 +463,28 @@ def validate(data):
             errors.append(f"views.json: {vid}: unknown category_id {v.get('category_id')!r}")
         if not nfc(v.get("name_sa", "")).strip() or not nfc(v.get("section", "")).strip():
             errors.append(f"views.json: {vid}: name_sa and section are needed")
+    return errors
+
+
+def section_group_errors(groups):
+    """Problems with a grantha's "section_groups" (none when it has none)."""
+    if groups is None:
+        return []
+    if not isinstance(groups, list):
+        return ["section_groups must be a list"]
+    errors, seen = [], set()
+    for i, grp in enumerate(groups, 1):
+        if not isinstance(grp, dict) or not isinstance(grp.get("name_sa"), str) or not grp["name_sa"].strip():
+            errors.append(f"section_groups: group {i} needs a name_sa")
+            continue
+        names = grp.get("sections")
+        if not isinstance(names, list) or not names or not all(isinstance(x, str) and x.strip() for x in names):
+            errors.append(f"section_groups: group {i} needs a list of part names")
+            continue
+        for name in names:
+            if name in seen:
+                errors.append(f"section_groups: {name} is in more than one group")
+            seen.add(name)
     return errors
 
 

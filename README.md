@@ -1,32 +1,33 @@
 # Tarkakosha · तर्ककोषः
 
 **An open, accessible digital library of Nyāya texts.**
+
 *यस्तर्केणानुसन्धत्ते स धर्मं वेद नेतरः । (मनुस्मृतिः १२.१०६)*
 
 *न्यायशास्त्रसम्बद्धः एकः स्वतन्त्रः ग्रन्थकोषः*
 
-Website: <https://narayan-b-raikar.github.io/Tarkakosha/>
+Website: [https://narayan-b-raikar.github.io/Tarkakosha/](https://narayan-b-raikar.github.io/Tarkakosha/)
 
-Tarkakosha brings together the classical texts of the Nyāya and Vaiśeṣika schools, with their commentaries, in a form that anyone can read, search, cite and correct. The site works fully with the keyboard and with screen readers, shows every text in Devanagari, Kannada or Roman (IAST) script, and keeps every passage as plain, versioned data on GitHub, so that each correction is recorded, attributed and reversible.
+Tarkakosha brings together the classical texts of the Nyāya and Vaiśeṣika traditions, along with their commentaries, in a format that anyone can read, search, cite, and correct. The site works fully with keyboard navigation and screen readers, renders every text in Devanagari, Kannada, or Roman (IAST) script, and maintains every passage as plain, versioned data on GitHub so that each correction is recorded, attributed, and reversible.
 
 ## Contents
 
-- [What the library holds](#what-the-library-holds)
-- [Reading the texts](#reading-the-texts)
-- [Correcting and improving the texts](#correcting-and-improving-the-texts)
-- [For editors](#for-editors)
-- [How a text is structured](#how-a-text-is-structured)
-- [Sources and licences](#sources-and-licences)
-- [Accessibility](#accessibility)
-- [Running the site on your own computer](#running-the-site-on-your-own-computer)
-- [Publishing from GitHub](#publishing-from-github)
-- [Project layout](#project-layout)
-- [Tests and checks](#tests-and-checks)
-- [Licence](#licence)
+* [What the library holds](https://www.google.com/search?q=%23what-the-library-holds)
+* [Reading the texts](https://www.google.com/search?q=%23reading-the-texts)
+* [Correcting and improving the texts](https://www.google.com/search?q=%23correcting-and-improving-the-texts)
+* [For editors](https://www.google.com/search?q=%23for-editors)
+* [How a text is structured](https://www.google.com/search?q=%23how-a-text-is-structured)
+* [Sources and licences](https://www.google.com/search?q=%23sources-and-licences)
+* [Accessibility](https://www.google.com/search?q=%23accessibility)
+* [Running the site on your own computer](https://www.google.com/search?q=%23running-the-site-on-your-own-computer)
+* [Publishing from GitHub](https://www.google.com/search?q=%23publishing-from-github)
+* [Project layout](https://www.google.com/search?q=%23project-layout)
+* [Tests and checks](https://www.google.com/search?q=%23tests-and-checks)
+* [Licence](https://www.google.com/search?q=%23licence)
 
 ## What the library holds
 
-The home page shows the groups of texts as cards: introductions to the authors (ग्रन्थकर्तॄणां परिचयः), ancient texts (प्राचीनग्रन्थाः), later texts (अर्वाचीनग्रन्थाः), Navya-Nyāya texts (नव्यग्रन्थाः), vāda texts (वादग्रन्थाः, none yet), articles on Nyāya (न्यायशास्त्रसम्बद्धाः लेखाः, none yet), the sūtra texts on their own (सूत्राणि), the kārikās on their own (कारिकाः), the glossaries with their search (कोषान्वेषणम्) and supplementary works (परिशिष्टम्). Within a group the texts stand in the order of their authors' dates, as far as these are known; the order is kept in the `order` lists of `content/categories.json`. The group lists name each work once; a work with several commentaries opens a page that lists them, and a work whose commentaries are joined in one text, such as तर्कसङ्ग्रहः, opens that text, where every passage shows the mūla with all its commentaries. The library currently holds twenty-two texts, and two kārikā collections drawn from them:
+The home page presents the groups of texts as cards: introductions to the authors (ग्रन्थकर्तॄणां परिचयः), ancient texts (प्राचीनग्रन्थाः), later texts (अर्वाचीनग्रन्थाः), Navya-Nyāya texts (नव्यग्रन्थाः), vāda texts (वादग्रन्थाः, none yet), articles on Nyāya (न्यायशास्त्रसम्बद्धाः लेखाः, none yet), standalone sūtra texts (सूत्राणि), standalone kārikā collections (कारिकाः), searchable glossaries (कोषान्वेषणम्), and supplementary works (परिशिष्टम्). Within each group, texts are ordered by their authors' dates as far as these are known; this ordering is maintained in the `order` lists of `content/categories.json`. Group listings name each work once: a work with multiple commentaries opens an index page listing them, while a work whose commentaries are combined in one text, such as तर्कसङ्ग्रहः, opens directly to that text, where every passage displays the mūla alongside all its commentaries. At present, the library holds twenty-two texts and two kārikā collections derived from them:
 
 | Group | Text | Divided by | Parts of each passage |
 | --- | --- | --- | --- |
@@ -78,72 +79,74 @@ The home page shows the groups of texts as cards: introductions to the authors (
 | परिशिष्टम् | पदार्थसङ्ग्रहः (Padmanābha) | topic | text |
 | परिशिष्टम् | काणादसिद्धान्तचन्द्रिका (Gaṅgādharasūri) | topic | text |
 
-The first page of every text says what the text is and lists its main divisions; each division lists the parts within it. The source and licence of a text are shown at its end: below the list of passages, and after its last passage.
+The opening page of every text describes the work and lists its principal divisions, with each division enumerating its constituent parts. Source and licence details appear at the end of each text—both below the passage listing and after the final passage.
 
 ## Reading the texts
 
-- **Browse** by group and work from the home page, or through the table of contents beside every page. In a text with commentary each passage has its own page. In the sūtra and kārikā texts, which have no commentary, one page holds a whole āhnika or khaṇḍa: its sūtras or kārikās one after another, each with its number and without headings. In the kārikā collections each number leads to that kārikā with its commentary. Every passage has its own address, so it can be bookmarked, shared and cited. *Previous* and *Next* links lead through the text in order.
-- **Search the glossaries** on the *कोषान्वेषणम्* (glossary search) page: one numbered list gives the results from the Nyāyakośa first, then from the other glossaries, then from every text. In a glossary the matching headwords come before the explanations that mention the word.
-- **Search** the whole library or one category. Searches can be typed in Devanagari, Kannada script or plain Roman letters: `nyaya`, `nyAya` and `nyāya` all find न्याय. Results come twenty to a page; *अग्रिमफलितांशः* (next) and *प्राक्तनफलितांशः* (previous) lead through the pages.
-- **Choose how to read** under *Settings*: the script of the texts (Devanagari, Kannada or IAST), the interface language (Sanskrit, Kannada or English), the text size (80% to 200%) and a light, dark or high-contrast theme. The choices are remembered on that device.
-- **Commentaries that explain several passages together** are written once and shown under each passage they explain, with a note naming all of them.
-- Each passage shows its **proofreading status**, the **GitHub names of the people who corrected it**, any **variant readings** with their sources, and a **history of changes**.
-- **Footnotes** appear in the text as numbered links. Each leads to its note under that part, and a link after the note returns to the same place in the text.
+* **Browse** by group and work from the home page, or via the table of contents alongside every page. In texts with commentary, each passage has its own dedicated page. In sūtra and kārikā texts without commentary, a single page displays an entire āhnika or khaṇḍa—its sūtras or kārikās arranged sequentially with numbers and without headings. In the kārikā collections, each number links to that kārikā together with its commentary. Every passage has a permanent URL so it can be bookmarked, shared, and cited. *Previous* and *Next* links step through the text in sequence.
+* **Search the glossaries** on the *कोषान्वेषणम्* (glossary search) page: a single numbered list returns matches from the Nyāyakośa first, followed by the other glossaries, and then all remaining texts. Within any glossary, matching headwords are ranked ahead of explanations that merely mention the term.
+* **Search** across the entire library or within a single category. Queries can be entered in Devanagari, Kannada script, or plain Roman transliteration: `nyaya`, `nyAya`, and `nyāya` all match न्याय. Results are paginated at twenty per page, with *अग्रिमफलितांशः* (next) and *प्राक्तनफलितांशः* (previous) for navigation.
+* **Configure your reading view** under *Settings*: text script (Devanagari, Kannada, or IAST), interface language (Sanskrit, Kannada, or English), font size (80% to 200%), and light, dark, or high-contrast themes. Preferences are persisted locally on that device.
+* **Commentaries covering multiple passages** are stored once and displayed beneath each passage they explain, accompanied by a note listing every covered passage.
+* Each passage displays its **proofreading status**, the **GitHub usernames of contributors who corrected it**, any **variant readings** with their sources, and a **revision history**.
+* **Footnotes** appear inline as numbered links. Each jumps to its note below that section, and a return link brings you back to the exact spot in the text.
 
 ## Correcting and improving the texts
 
-Anyone can correct a text. The only requirement is a free GitHub account, created at <https://github.com/signup> with an email address.
+Anyone can contribute corrections. The only requirement is a free GitHub account, created at [https://github.com/signup](https://github.com/signup) using an email address.
 
-A step-by-step guide in Sanskrit, Hindi, Kannada and English is on the site under **Guide**. In short:
+A step-by-step guide in Sanskrit, Hindi, Kannada, and English is available on the site under **Guide**. In brief:
 
-1. Open the passage and choose **Correct …** under the part that needs attention. Words selected beforehand are filled in automatically.
-2. Choose what to do:
-   - **Correct a few words.** Give a few words exactly as they now appear (enough to occur only once in that part) and the corrected words.
-   - **Add a variant reading** with its source (edition and page, or manuscript). The reading is listed under the passage; the main text is unchanged.
-   - **Set the proofreading status**: *not yet proofread*, *proofread once* or *verified*.
-   - **Report an error** when the right reading is uncertain.
-3. Press **Send through GitHub**. GitHub opens with every field already filled in; sign in and press **Create**.
+1. Open the passage and select **Correct …** beneath the section requiring attention. Any pre-selected words are populated automatically.
+2. Select the type of change:
+* **Correct a few words.** Provide the exact existing phrase (long enough to occur uniquely within that section) along with the corrected wording.
+* **Add a variant reading** together with its source (edition and page number, or manuscript). The variant is recorded under the passage while leaving the main text unchanged.
+* **Update the proofreading status**: *not yet proofread*, *proofread once*, or *verified*.
+* **Report an error** when the authoritative reading is uncertain.
 
-The form checks the change before it is sent, for example that the words to be corrected occur exactly once, so that a correction cannot land in the wrong place. Input in Kannada script is converted to Devanagari.
 
-**What happens next.** Every change arrives as a GitHub issue and is applied by an automated workflow:
+3. Click **Send through GitHub**. GitHub opens with all fields pre-filled; sign in and click **Create**.
 
-- Changes from the repository's owner and collaborators, and from contributors who already have **five** changes applied, are applied at once, and the site is republished within a few minutes.
-- Other changes wait for an editor's approval. GitHub notifies the contributor when the change is applied.
-- Each applied change is committed in the contributor's name, their GitHub name is added to the passage's list of correctors, and the change is recorded in the passage's history.
+The form validates the edit prior to submission—for instance, verifying that the target phrase appears exactly once—so a correction cannot be applied to the wrong location. Kannada script input is automatically transliterated to Devanagari.
 
-**Discussion.** Every passage links to the questions already raised about it and offers to start a new discussion. Discussions are GitHub issues, tagged so that they can be found from the passage.
+**What happens next.** Each submission opens a GitHub issue that is processed by an automated workflow:
 
-**Undoing a change.** The history of a passage offers *Propose undoing this change* for each correction. It fills in the correction form with the change reversed, and is handled like any other correction.
+* Edits from the repository owner and collaborators, as well as from contributors with at least **five** previously applied changes, are applied immediately, and the site republishes within a few minutes.
+* Other edits await editor approval. GitHub notifies the contributor once the change is applied.
+* Every applied change is committed under the contributor's name, their GitHub handle is added to the passage's list of correctors, and the edit is logged in the passage's history.
 
-**Larger contributions.** To rewrite a whole passage, move it, change its parts, or add a new passage or a new text, use the full form under **Contribute**. These follow the same trust rule; deleting a passage always waits for an editor.
+**Discussion.** Every passage links to existing discussions on that passage and allows starting a new thread. Discussions are GitHub issues tagged for discovery from the passage.
+
+**Reverting a change.** A passage's revision history provides *Propose undoing this change* for each correction. This pre-fills the correction form with the inverse edit and follows the standard review pipeline.
+
+**Larger contributions.** To rewrite an entire passage, relocate it, restructure its sections, or add a new passage or work, use the full form under **Contribute**. These follow the same trust threshold; passage deletions always require editor approval.
 
 ## For editors
 
-Editors are the repository's owner and anyone given write access to it.
+Editors comprise the repository owner and anyone granted write access.
 
-- **Approve** a waiting change by adding the label `approved` to its issue. The workflow applies it, comments, closes the issue and republishes the site. If the change can no longer be applied (for example, because the text has changed in the meantime), the workflow explains why on the issue and marks it `needs-review` again.
-- **Reject** a change by closing its issue.
-- **Reports** (label `report`) are never applied automatically; they are notes for an editor.
-- **Deletions** of passages always wait for approval.
-- A contributor is trusted after five applied changes by default. The number can be changed with the repository variable `TRUST_AFTER` (*Settings › Secrets and variables › Actions › Variables*).
+* **Approve** a pending edit by applying the `approved` label to its issue. The workflow applies the change, posts a comment, closes the issue, and republishes the site. If the edit can no longer be applied cleanly (for example, due to intervening text changes), the workflow explains why on the issue and reapplies `needs-review`.
+* **Reject** a change by closing its issue.
+* **Reports** (labelled `report`) are never applied automatically; they serve as notes for editorial review.
+* **Passage deletions** always require explicit approval.
+* By default, contributors earn trusted status after five applied changes. This threshold can be adjusted via the `TRUST_AFTER` repository variable (*Settings › Secrets and variables › Actions › Variables*).
 
-The labels the workflows use (`contribution`, `correction`, `approved`, `needs-review`, `applied`, `report`, `discussion`) are created automatically by the deployment workflow.
+Workflow labels (`contribution`, `correction`, `approved`, `needs-review`, `applied`, `report`, `discussion`) are provisioned automatically by the deployment workflow.
 
 ## How a text is structured
 
-All content is plain JSON under `content/`. There is no database and no server-side code.
+All content is stored as plain JSON under `content/`, with no database or server-side runtime.
 
-- `content/categories.json` lists the categories.
-- `content/granthas/<category>/<id>.json` holds one text.
-- `content/history/<id>.json` records the corrections applied to one text through the site.
+* `content/categories.json` defines the categories.
+* `content/granthas/<category>/<id>.json` stores a single text.
+* `content/history/<id>.json` records corrections applied to a text via the website.
 
-Every text is divided in its own way, and nothing in the site assumes one division. A text consists of **passages** (`nodes`). Each passage has:
+Each work follows its own division scheme, and the site imposes no single hierarchy. A text consists of **passages** (`nodes`). Each passage contains:
 
-- a **place** (`path`): where it stands in the text, using the text's own levels from the top down (for example adhyāya › āhnika › sūtra). Any number of levels is allowed; one is enough.
-- one or more **parts** (`sections`): the pieces of the passage, such as root text and commentary. An undivided passage has a single part without a heading.
+* a **location** (`path`): its position in the text using the work's own hierarchy from top to bottom (for example, adhyāya › āhnika › sūtra). Any depth is supported; a single level suffices.
+* one or more **sections** (`sections`): the constituent parts of the passage, such as root text and commentary. An undivided passage has a single section without a heading.
 
-A text may name its levels and its usual parts in `levels` and `section_names`; the forms use these names. A part that explains several passages together is written once and lists the other passages in `also`.
+A work may declare its hierarchy and standard parts in `levels` and `section_names`, which the forms use. A section covering multiple passages is recorded once and references the others in `also`.
 
 ```json
 {
@@ -173,101 +176,104 @@ A text may name its levels and its usual parts in `levels` and `section_names`; 
     }
   ]
 }
+
 ```
 
-| Field | Meaning |
+| Field | Purpose |
 | --- | --- |
-| `work_sa` | Optional name of the main work, when the file is one edition or commentary of it; texts with the same `work_sa` are listed together |
-| `description_sa` | Optional one-line description: what the text is |
-| `source_sa` | Optional source and licence, shown at the end of the text |
-| `levels`, `section_names` | Optional names of the text's levels and usual parts, used by the forms |
-| `page_level` | Optional: the level whose parts are pages. Everything below it is shown on that page, one passage after another (1 = the top level) |
-| `hidden_sections` | Optional: names of parts kept in the data but not shown on such a page, for example a note on each sūtra's topic |
-| `path` | The place of the passage, one name per level |
-| `sections[].text` | The text of a part; a blank line starts a new paragraph |
-| `sections[].also` | Other passages this part explains jointly (full paths) |
-| `sections[].variants` | Variant readings: the words in the text (`anchor`), the other reading and its source |
-| `sections[].notes` | Footnotes of the part. The text marks the place of each with `[^1]`, `[^2]`, … (numbered from 1 within the part); every marker must name a note in the list |
-| `status` | `proofread` or `verified`; absent when not yet proofread |
-| `editors` | GitHub user names of the people whose corrections were applied |
+| `work_sa` | Optional title of the parent work when the file is one edition or commentary; entries sharing `work_sa` are grouped together |
+| `description_sa` | Optional one-line summary of what the text is |
+| `source_sa` | Optional source and licence notice, rendered at the end of the text |
+| `levels`, `section_names` | Optional labels for the text's hierarchy and standard sections, used by submission forms |
+| `page_level` | Optional: the hierarchy level whose entries form individual pages; descendants render sequentially on that page (1 = top level) |
+| `hidden_sections` | Optional: section names retained in the data but omitted on such pages (for example, topic notes on sūtras) |
+| `path` | Passage coordinates, one label per hierarchy level |
+| `sections[].text` | Text of a section; a blank line starts a new paragraph |
+| `sections[].also` | Additional passages explained jointly by this section (full paths) |
+| `sections[].variants` | Variant readings: target phrase in the text (`anchor`), alternate reading, and source |
+| `sections[].notes` | Footnotes for the section; marked inline as `[^1]`, `[^2]`, … (1-indexed per section), with every marker matched to a note |
+| `status` | `proofread` or `verified`; omitted when not yet proofread |
+| `editors` | GitHub usernames of contributors whose edits were applied |
 
-`content/views.json` lists collections drawn from one part of another text, such as the kārikās alone. Each names its `id`, `name_sa`, `category_id`, the text it is drawn from (`of`) and the part to take (`section`); the site builds them when it is published, so a correction to the full text reaches the collection too.
+`content/views.json` defines derived collections extracted from one section of another text (such as standalone kārikās). Each entry specifies `id`, `name_sa`, `category_id`, the source text (`of`), and the target part (`section`); the site generates them at build time so corrections to the full text propagate automatically.
 
-`python tools/build.py --check` validates every file against these rules.
+`python tools/build.py --check` validates all files against these constraints.
 
 ## Sources and licences
 
-Each text's source and licence are shown at the end of the text. Texts taken from other projects keep their original licences:
+Each text's source and licence are displayed at the end of the work. Texts adapted from external projects retain their original licences:
 
-- *Sarvatantrasiddhāntapadārthalakṣaṇasaṃgraha*: Sanskrit Wikisource, CC BY-SA.
-- *Tarkasaṅgraha* with *Nyāyabodhinī*: Sanskrit Wikisource, CC BY-SA.
-- *Nyāyabhāṣya* of Vātsyāyana: SARIT, CC BY-SA. *Prasannapadā* of Sudarśanācārya Śāstrī: machine-read text of the printed book; only the doubtful places were corrected, so it still needs proofreading. *Bhāṣyacandra* of Raghūttama (with the notes of Ambādāsa Śāstrī) and *Khadyota* of Gaṅgānātha Jhā: machine-read from the edition of Mahesh Jha, corrected in the same way; they also still need proofreading.
-- *Nyāyakusumāñjali* of Udayana: Sanskrit Wikisource, CC BY-SA. Errors from an old font conversion were corrected by script; the text still needs proofreading. *Āmoda*, *Parimala* (up to 1.13, as printed), *Bodhanī* of Varadarāja and *Viveka*: machine-read text of the Mithila Vidyapeeth edition. *Āmoda* and *Parimala* have been read through and corrected; in the other two only the doubtful places were corrected, so they still need proofreading.
-- *Nyāyabhūṣaṇa* (ed. Swami Yogindrananda), *Nyāyamuktāvalī* of Aparārka and *Nyāyakalānidhi* of Ānandānubhava (ed. S. and V. Subrahmanya Sastri, Madras): machine-read text of the printed books. The whole *Nyāyabhūṣaṇa* has been compared with the print; the other two still need proofreading.
-- *Nyāyalīlāvatī* of Vallabha with *Kaṇṭhābharaṇa* of Śaṅkara Miśra, *Prakāśa* of Vardhamāna and *Prakāśavivṛti* of Bhagīratha Ṭhakkura: machine-read text of the Chowkhamba edition, settled by comparing five readings from two scans; the edition's errata were applied and the doubtful places corrected, but the whole has not been read against the print.
-- *Tattvacintāmaṇi* of Gaṅgeśa: Sanskrit Wikisource (from the Rashtriya Sanskrit Sansthan digital edition), CC BY-SA. The text still needs proofreading.
-- *Nyāyakośa* of Bhīmācārya Jhalakīkar, third edition revised by Vāsudev Shāstrī Abhyankar (Bhandarkar Oriental Research Institute, 1928): machine-read text of the printed book. Headwords were found by script, so some entries remain inside the entry before them; the text still needs proofreading.
-- *Anvayārthadīpikā* of Vaṃśīdhara Śarmā on the *Kārikāvalī* and *Muktāvalī* (ed. Jeṭhālāla Śarmā, Bhavnagar, 1917): machine-read text of the edition (scan on archive.org, CC0). Common reading errors were corrected by script against the words of the other texts here; the text has not been read against the print and needs proofreading. Where the commentary explains several kārikās together, it is placed under one of them.
-- *Padakṛtya* of Candrajasiṃha on the *Tarkasaṅgraha*: machine-read text of the Nirṇaya Sāgara edition (Bombay, 1925; scan on archive.org, CC0), compared with readings of the Śivadatta edition (1892) and three other scans; common reading errors were corrected by script against the words of the other texts here. The text has not been read against the print and needs proofreading.
-- *Ṭippaṇī* of Paṭṭābhirāma Śāstrī on the *Tarkasaṅgraha* (it ends at vyāpti): machine-read text of the edition with nine commentaries, ed. Candraśekhara Śāstrī (Bālamanoramā Press, Madras; scan on archive.org, CC0). Common reading errors were corrected by script; the scan is rough, so the text needs proofreading, and its placement under the sentences follows the printed pages and its pratīkas, so a passage may sit one sentence early or late.
-- *Ārambhavāda* (part 1) of Badarīnātha Śukla (Kashi, 1951): machine-read text of the first edition (scan on archive.org, CC0), settled by comparing two readings; the doubtful places were checked against the scan, but the whole has not been read against the print.
+* *Sarvatantrasiddhāntapadārthalakṣaṇasaṃgraha*: Sanskrit Wikisource, CC BY-SA.
+* *Tarkasaṅgraha* with *Nyāyabodhinī*: Sanskrit Wikisource, CC BY-SA.
+* *Nyāyabhāṣya* of Vātsyāyana: SARIT, CC BY-SA. *Prasannapadā* of Sudarśanācārya Śāstrī: OCR output of the printed volume; only doubtful passages were corrected, so full proofreading remains pending. *Bhāṣyacandra* of Raghūttama (with notes by Ambādāsa Śāstrī) and *Khadyota* of Gaṅgānātha Jhā: OCR output from Mahesh Jha's edition, corrected in the same manner; full proofreading remains pending.
+* *Nyāyakusumāñjali* of Udayana: Sanskrit Wikisource, CC BY-SA. Legacy font-conversion errors were scripted out, though full proofreading remains pending. *Āmoda*, *Parimala* (up to 1.13, as printed), *Bodhanī* of Varadarāja, and *Viveka*: OCR output of the Mithila Vidyapeeth edition. *Āmoda* and *Parimala* have been read through and corrected; in the other two, only doubtful spots were corrected, so full proofreading remains pending.
+* *Nyāyabhūṣaṇa* (ed. Swami Yogindrananda), *Nyāyamuktāvalī* of Aparārka, and *Nyāyakalānidhi* of Ānandānubhava (ed. S. and V. Subrahmanya Sastri, Madras): OCR output of the printed volumes. The full *Nyāyabhūṣaṇa* has been collated against the print; the other two still require proofreading.
+* *Nyāyalīlāvatī* of Vallabha with *Kaṇṭhābharaṇa* of Śaṅkara Miśra, *Prakāśa* of Vardhamāna, and *Prakāśavivṛti* of Bhagīratha Ṭhakkura: OCR output of the Chowkhamba edition, reconciled across five readings from two scans; published errata were applied and doubtful passages corrected, though full print collation is still pending.
+* *Tattvacintāmaṇi* of Gaṅgeśa: Sanskrit Wikisource (from the Rashtriya Sanskrit Sansthan digital edition), CC BY-SA. Proofreading remains pending.
+* *Nyāyakośa* of Bhīmācārya Jhalakīkar, third edition revised by Vāsudev Shāstrī Abhyankar (Bhandarkar Oriental Research Institute, 1928): OCR output of the printed book. Headwords were detected programmatically, so some entries remain nested inside the preceding entry; proofreading remains pending.
+* *Anvayārthadīpikā* of Vaṃśīdhara Śarmā on the *Kārikāvalī* and *Muktāvalī* (ed. Jeṭhālāla Śarmā, Bhavnagar, 1917): OCR output of the edition (archive.org scan, CC0). Frequent OCR errors were corrected by script against sibling texts in the repository; the text has not been collated against the print and requires proofreading. Where the commentary spans multiple kārikās, it is placed under one of them.
+* *Padakṛtya* of Candrajasiṃha on the *Tarkasaṅgraha*: OCR output of the Nirṇaya Sāgara edition (Bombay, 1925; archive.org scan, CC0), cross-checked against readings from the Śivadatta edition (1892) and three additional scans; frequent OCR errors were corrected programmatically against sibling texts. Print collation and proofreading remain pending.
+* *Ṭippaṇī* of Paṭṭābhirāma Śāstrī on the *Tarkasaṅgraha* (ending at vyāpti): OCR output of the nine-commentary edition, ed. Candraśekhara Śāstrī (Bālamanoramā Press, Madras; archive.org scan, CC0). Frequent OCR errors were corrected by script; because the scan is rough, proofreading is needed, and placement under sentences follows printed pagination and pratīkas (so passages may sit one sentence early or late).
+* *Ārambhavāda* (part 1) of Badarīnātha Śukla (Kashi, 1951): OCR output of the first edition (archive.org scan, CC0), reconciled across two readings; doubtful passages were verified against the scan, though full print collation is still pending.
 
 ## Accessibility
 
-Accessibility is a primary requirement of the project, not an addition.
+Accessibility is a core design requirement rather than a retrofit.
 
-- Every function works with the keyboard alone and with screen readers. Pages have a skip link, landmarks and a single main heading; focus moves to the new heading after each navigation; search results, form errors and saved changes are announced.
-- Forms list their errors in a summary that links to each field, and mark invalid fields for assistive technology.
-- Sanskrit, Hindi, Kannada and English text is marked with its language, so that screen readers pronounce it correctly.
-- There are no single-key shortcuts that could conflict with screen-reader commands.
-- Text size can be raised to 200%, and light, dark and high-contrast themes are available.
-- Pages are checked automatically against WCAG rules with axe-core. Testing with NVDA and JAWS is welcome; please report any difficulty through the site or as an issue.
+* Every feature operates via keyboard alone and with screen readers. Pages include skip links, semantic landmarks, and a single main heading; focus shifts to the updated heading after navigation, and search results, validation errors, and saved changes are announced.
+* Forms present errors in a summary linking to each field and expose invalid states to assistive technologies.
+* Sanskrit, Hindi, Kannada, and English segments carry explicit language attributes for accurate screen-reader pronunciation.
+* No single-key shortcuts are used that could collide with screen-reader commands.
+* Text scales up to 200%, with light, dark, and high-contrast themes available.
+* Pages are audited automatically against WCAG rules using axe-core. Testing with NVDA and JAWS is encouraged; please report issues via the site or a GitHub issue.
 
 ## Running the site on your own computer
 
-The site is plain HTML, CSS and JavaScript modules; the front end has no build step. Only [Python 3](https://www.python.org/downloads/) is needed.
+The site uses plain HTML, CSS, and JavaScript modules with no front-end build step. Only [Python 3](https://www.python.org/downloads/) is required.
 
-**Edit locally, saving straight into `content/`:**
+**Edit locally, saving directly into `content/`:**
 
 ```
 python tools/serve.py
+
 ```
 
-On Windows, double-click `START_HERE.bat`. The site opens at <http://127.0.0.1:8000/>. The local server listens only on this computer, and in this mode the forms save directly into `content/` instead of opening GitHub. Commit and push the changes to publish them.
+On Windows, double-click `START_HERE.bat`. The site opens at [http://127.0.0.1:8000/](http://127.0.0.1:8000/). The local server binds only to localhost, and in this mode forms write directly to `content/` instead of opening GitHub. Commit and push your changes to publish.
 
 **Build the published site:**
 
 ```
 python tools/build.py --out _site --repo <owner>/<name>
+
 ```
 
-This validates `content/`, copies `site/` and writes the data files (catalogue, texts, search index and histories) into `_site/`. The `--repo` option enables the contribution and correction links.
+This validates `content/`, copies `site/`, and writes generated artefacts (catalogue, texts, search index, and histories) into `_site/`. Passing `--repo` enables contribution and correction links.
 
 ## Publishing from GitHub
 
-GitHub Actions publishes the site to GitHub Pages whenever `main` changes. To set this up once:
+GitHub Actions deploys the site to GitHub Pages on updates to `main`. One-time setup:
 
 1. In the repository, open **Settings › Pages**.
-2. Under **Build and deployment › Source**, choose **GitHub Actions**.
-3. Wait for *Deploy website* to finish on the **Actions** tab, or start it there with *Run workflow*.
+2. Under **Build and deployment › Source**, select **GitHub Actions**.
+3. Wait for *Deploy website* to complete under **Actions**, or trigger it manually via *Run workflow*.
 
-The site is then available at `https://<owner>.github.io/<repository>/`.
+The published site is then available at `https://<owner>.github.io/<repository>/`.
 
 ## Project layout
 
 | Path | Contents |
 | --- | --- |
-| `content/` | All texts, categories and correction histories (JSON) |
-| `site/index.html` | The single page of the website |
-| `site/assets/js/` | Plain JavaScript modules: pages and navigation (`app.js`), correction form (`fix.js`), full editor (`editor.js`), guide (`help.js`), interface text (`i18n.js`), scripts and search folding (`translit.js`) |
-| `site/assets/css/` | Styles, including the dark and high-contrast themes |
-| `tools/content.py` | Rules for the content and the code that applies changes |
-| `tools/build.py` | Validates `content/` and builds the site |
+| `content/` | All texts, categories, and correction histories (JSON) |
+| `site/index.html` | Single-page application entry point |
+| `site/assets/js/` | Vanilla JS modules: routing and views (`app.js`), correction form (`fix.js`), full editor (`editor.js`), guide (`help.js`), i18n strings (`i18n.js`), transliteration and search folding (`translit.js`) |
+| `site/assets/css/` | Stylesheets, including dark and high-contrast themes |
+| `tools/content.py` | Content schema rules and patch-application logic |
+| `tools/build.py` | Validates `content/` and builds the static site |
 | `tools/serve.py` | Local editing server |
-| `tools/issue_to_content.py` | Turns a contribution or correction issue into a content change |
-| `.github/ISSUE_TEMPLATE/` | The issue forms the website fills in: contribution, correction and discussion |
+| `tools/issue_to_content.py` | Converts correction or contribution issues into content updates |
+| `.github/ISSUE_TEMPLATE/` | Pre-filled issue templates for contributions, corrections, and discussions |
 | `.github/workflows/` | `deploy.yml` (publish), `ci.yml` (checks), `contribution.yml` (apply contributions) |
-| `tests/` | Python tests (`test_tools.py`) and JavaScript tests (`tests/js/`) |
+| `tests/` | Python unit tests (`test_tools.py`) and JavaScript tests (`tests/js/`) |
 
 ## Tests and checks
 
@@ -275,10 +281,11 @@ The site is then available at `https://<owner>.github.io/<repository>/`.
 python tools/build.py --check
 python -m unittest discover -s tests
 node --test tests/js/*.test.mjs
+
 ```
 
-The same checks run on every pull request.
+These checks run automatically on every pull request.
 
 ## Licence
 
-The software is licensed under the GNU General Public License (GPL); see [`LICENSE`](LICENSE). The texts keep the licences stated in their descriptions, as described under [Sources and licences](#sources-and-licences).
+The software is licensed under the GNU General Public License (GPL); see [`LICENSE`](https://www.google.com/search?q=LICENSE). Texts retain the licences declared in their descriptions, as summarised under [Sources and licences](https://www.google.com/search?q=%23sources-and-licences).

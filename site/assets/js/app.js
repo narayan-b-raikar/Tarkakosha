@@ -775,12 +775,12 @@ function resultPages(results, wanted, count, pageHref) {
   let tier = null;
   // Kosha results come in tiers (headings, then the body of the texts): each
   // tier has its own heading, and the texts stand under it one level lower.
-  const tiered = shown.some((x) => x.tier !== undefined);
-  shown.forEach(({ row, words, rank, tier: rt }, i) => {
-    if (tiered && Math.min(rt, 2) !== tier) {
-      tier = Math.min(rt, 2);
+  const tiered = shown.some((x) => x.group !== undefined);
+  shown.forEach(({ row, words, rank, group }, i) => {
+    if (tiered && group !== tier) {
+      tier = group;
       gid = null;
-      out.push(h('h2', { class: 'result-tier' }, t(tier < 2 ? 'kosha_tier_heading' : 'kosha_tier_body')));
+      out.push(h('h2', { class: 'result-tier' }, t(tier === 0 ? 'kosha_tier_heading' : 'kosha_tier_body')));
     }
     if (row.g !== gid) {
       gid = row.g;
@@ -857,7 +857,7 @@ async function viewKosha(route) {
 
   if (route.q.trim()) {
     const results = await koshaSearch(kndaToDeva(route.q), KOSHA_CATEGORY);
-    const k = results.filter((x) => x.tier < 2).length;
+    const k = results.filter((x) => x.group === 0).length;
     body.push(...resultPages(results, route.n,
       t('kosha_count', { n: results.length, k, m: results.length - k }), (n) => href.kosha(route.q, n)));
   }

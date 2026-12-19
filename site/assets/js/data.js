@@ -88,8 +88,12 @@ export async function search(query, categoryId = 'all') {
  * In each tier the glossaries of the category come first, in their order, then
  * every other text. In a heading the word itself comes first, then headings that
  * start with it, then headings that hold it.
- * Returns one list [{ row, words, kosha, tier, rank }].
+ * Only the first HEADING_FIRST heading matches stand in the first group; the
+ * rest of them open the second group, before the matches in the body.
+ * Returns one list [{ row, words, kosha, tier, rank, group }].
  */
+export const HEADING_FIRST = 10;
+
 export function orderKosha(found, ids, query) {
   const q = query.trim();
   const fold = /[ऀ-ॿಀ-೿]/.test(q) ? foldIndic : foldRoman;
@@ -114,7 +118,7 @@ export function orderKosha(found, ids, query) {
     })
     .sort((a, b) => a.tier - b.tier || source(a.row.g) - source(b.row.g)
       || a.rank - b.rank || a.order - b.order)
-    .map(({ order, ...x }) => x);
+    .map(({ order, ...x }, i) => ({ ...x, group: x.tier < 2 && i < HEADING_FIRST ? 0 : 1 }));
 }
 
 export async function koshaSearch(query, categoryId) {

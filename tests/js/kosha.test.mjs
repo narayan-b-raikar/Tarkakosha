@@ -30,3 +30,12 @@ test('an empty glossary entry is left out', () => {
   const out = orderKosha([r('nyayakoshah', ['व', 'व्याप्तिः'], ' ')], ['nyayakoshah'], 'व्याप्ति');
   assert.equal(out.length, 0);
 });
+
+test('only the first ten heading matches stand in the first group', () => {
+  const found = Array.from({ length: 13 }, (_, i) => r('nyayakoshah', ['व', `व्याप्तिः (${i})`]));
+  found.push(r('tarkasangrahah', ['क', 'ख'], 'व्याप्तिः'));
+  const out = orderKosha(found, ['nyayakoshah'], 'व्याप्ति');
+  assert.equal(out.filter((x) => x.group === 0).length, 10);
+  assert.deepEqual(out.slice(10).map((x) => x.tier), [0, 0, 0, 2]);
+  assert.ok(out.slice(10).every((x) => x.group === 1));
+});

@@ -758,8 +758,8 @@ async function viewNode(route) {
         announce(t(open ? 'parts_all_shown' : 'parts_all_hidden'));
       };
       body.push(h('div', { class: 'part-controls' },
-        h('button', { type: 'button', onclick: all(true) }, t('show_all_parts')),
-        h('button', { type: 'button', onclick: all(false) }, t('hide_all_parts'))));
+        h('button', { type: 'button', class: 'btn btn-quiet btn-small', onclick: all(true) }, t('show_all_parts')),
+        h('button', { type: 'button', class: 'btn btn-quiet btn-small', onclick: all(false) }, t('hide_all_parts'))));
     }
     body.push(art);
   }

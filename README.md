@@ -67,7 +67,7 @@ The home page presents the groups of texts as cards: introductions to the author
 | सूत्राणि | वैशेषिकसूत्राणि (Kaṇāda) | adhyāya › āhnika › sūtra | sūtra |
 | कारिकाः | भाषापरिच्छेदः (कारिकावली), from the Muktāvalī | khaṇḍa › kārikā | kārikā |
 | कारिकाः | न्यायकुसुमाञ्जलिकारिकाः, from the Kusumāñjali | stabaka › kārikā | kārikā |
-| कारिकाः | तार्किकरक्षाकारिकाः (Varadarāja), checked against the 1903 Varanasi print, with his सारसङ्ग्रहः commentary (OCR of the same print, machine-corrected, not proofread) | pariccheda › kārikā | kārikā, सारसङ्ग्रहः |
+| कारिकाः | तार्किकरक्षाकारिकाः (Varadarāja), checked against the 1903 Varanasi print, with his सारसङ्ग्रहः, Mallinātha's निष्कण्टकः (chapter 1) and Jñānapūrṇa's लघुदीपिका (chapters 2–3), read from the same print and checked page by page against the scan | pariccheda › kārikā | kārikā, सारसङ्ग्रहः, निष्कण्टकः, लघुदीपिका |
 | पारिभाषिकपदार्थकोषः | सर्वतन्त्रसिद्धान्तपदार्थलक्षणसंग्रहः (letter अ) | letter › term | definition, text |
 | पारिभाषिकपदार्थकोषः | पारिभाषिकपदार्थावली | letter › term | explanation |
 | पारिभाषिकपदार्थकोषः | न्यायकोशः (Jhalakikar, third edition, 1928) | letter › term | explanation |

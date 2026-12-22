@@ -27,14 +27,14 @@ Tarkakosha brings together the classical texts of the Nyāya and Vaiśeṣika tr
 
 ## What the library holds
 
-The home page presents the groups of texts as cards: introductions to the authors (ग्रन्थकर्तॄणां परिचयः), ancient texts (प्राचीनग्रन्थाः), later texts (अर्वाचीनग्रन्थाः), Navya-Nyāya texts (नव्यग्रन्थाः), vāda texts (वादग्रन्थाः, none yet), articles on Nyāya (न्यायशास्त्रसम्बद्धाः लेखाः, none yet), standalone sūtra texts (सूत्राणि), standalone kārikā collections (कारिकाः), searchable glossaries (कोषान्वेषणम्), and supplementary works (परिशिष्टम्). Within each group, texts are ordered by their authors' dates as far as these are known; this ordering is maintained in the `order` lists of `content/categories.json`. Group listings name each work once: a work with multiple commentaries opens an index page listing them, while a work whose commentaries are combined in one text, such as तर्कसङ्ग्रहः, opens directly to that text, where every passage displays the mūla alongside all its commentaries. At present, the library holds twenty-two texts and two kārikā collections derived from them:
+The home page presents the groups of texts as cards: introductions to the śāstra and its authors (शास्त्रपरिचयः), ancient texts (प्राचीनग्रन्थाः), later texts (अर्वाचीनग्रन्थाः), Navya-Nyāya texts (नव्यग्रन्थाः), vāda texts (वादग्रन्थाः, none yet), articles on Nyāya (न्यायशास्त्रसम्बद्धाः लेखाः, none yet), standalone sūtra texts (सूत्राणि), standalone kārikā collections (कारिकाः), searchable glossaries (कोषान्वेषणम्), and supplementary works (परिशिष्टम्). Within each group, texts are ordered by their authors' dates as far as these are known; this ordering is maintained in the `order` lists of `content/categories.json`. Group listings name each work once: a work with multiple commentaries opens an index page listing them, while a work whose commentaries are combined in one text, such as तर्कसङ्ग्रहः, opens directly to that text, where every passage displays the mūla alongside all its commentaries. At present, the library holds twenty-two texts and two kārikā collections derived from them:
 
 | Group | Text | Divided by | Parts of each passage |
 | --- | --- | --- | --- |
-| ग्रन्थकर्तॄणां परिचयः | न्यायशास्त्रस्य परिचयः: nature, importance, history, old and new Nyāya, the chief works | topic | text |
-| ग्रन्थकर्तॄणां परिचयः | ग्रन्थकर्तॄणां सङ्क्षिप्तः परिचयः (from the Nyāyakośa's introductions) | topic | text |
-| ग्रन्थकर्तॄणां परिचयः | ग्रन्थकर्तॄणां विस्तृतः परिचयः | author | text |
-| ग्रन्थकर्तॄणां परिचयः | दर्शनशास्त्रस्येतिहासः (Śaśibālā Gauḍa), the parts on the other darśanas | darśana › topic | text |
+| शास्त्रपरिचयः | न्यायशास्त्रस्य परिचयः: nature, importance, history, old and new Nyāya, the chief works | topic | text |
+| शास्त्रपरिचयः | ग्रन्थकर्तॄणां सङ्क्षिप्तः परिचयः (from the Nyāyakośa's introductions) | topic | text |
+| शास्त्रपरिचयः | ग्रन्थकर्तॄणां विस्तृतः परिचयः | author | text |
+| शास्त्रपरिचयः | दर्शनशास्त्रस्येतिहासः (Śaśibālā Gauḍa), the parts on the other darśanas | darśana › topic | text |
 | प्राचीनग्रन्थाः | सवात्स्यायनभाष्यं न्यायदर्शनम्, with Vārttika, Tātparyaṭīkā, Pariśuddhi (adhyāya 1), Viśvanātha's Vṛtti, Bhāṣyacandra, Prasannapadā and Khadyota | adhyāya › āhnika › sūtra | introduction, sūtra, bhāṣya, seven commentaries in order of date |
 | प्राचीनग्रन्थाः | वैशेषिकदर्शनम्, with Upaskāra, Vivṛti, Bhāṣya, Rasāyana and a Hindi commentary on the Upaskāra | adhyāya › āhnika › sūtra | sūtra, five commentaries, variant readings |
 | प्राचीनग्रन्थाः | पदार्थधर्मसङ्ग्रहः (Praśastapāda), with Vyomavatī, Nyāyakandalī, Kiraṇāvalī (to buddhi) and Setu (dravya only) | padārtha › topic › prakaraṇa | mūla, four commentaries in order of date |

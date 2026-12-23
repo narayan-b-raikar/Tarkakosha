@@ -6,7 +6,7 @@
 
 *न्यायशास्त्रसम्बद्धः एकः स्वतन्त्रः ग्रन्थकोषः*
 
-Website: [https://narayan-b-raikar.github.io/Tarkakosha/](https://narayan-b-raikar.github.io/Tarkakosha/)
+Website: [https://tarkakosha.github.io/](https://tarkakosha.github.io/)
 
 Tarkakosha brings together the classical texts of the Nyāya and Vaiśeṣika traditions, along with their commentaries, in a format that anyone can read, search, cite, and correct. The site works fully with keyboard navigation and screen readers, renders every text in Devanagari, Kannada, or Roman (IAST) script, and maintains every passage as plain, versioned data on GitHub so that each correction is recorded, attributed, and reversible.
 

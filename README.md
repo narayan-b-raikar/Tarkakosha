@@ -50,7 +50,7 @@ The home page presents the groups of texts as cards: introductions to the śāst
 | अर्वाचीनग्रन्थाः | सप्तपदार्थी (Śivāditya), with Jinavardhanī (Jinavardhanasūri) | prakaraṇa › topic | mūla, Jinavardhanī |
 | नव्यग्रन्थाः | तत्त्वचिन्तामणिः (Gaṅgeśa) | khaṇḍa › vāda | text; Prakāśa (Rucidatta) on hetvābhāsa-sāmānyanirukti only |
 | नव्यग्रन्थाः | न्यायसिद्धान्तमुक्तावली, with Kārikāvalī, Dinakarī, Rāmarudrī (to the end of śabdakhaṇḍa), Prabhā (Rāyanarasiṃha), Mañjūṣā (Paṭṭābhirāma, to kārikā 44), Muktāvalīsaṅgraha and Anvayārthadīpikā | khaṇḍa › kārikā | kārikā, Muktāvalī, Dinakarī, Rāmarudrī, Prabhā, Mañjūṣā, Muktāvalīsaṅgraha, Anvayārthadīpikā |
-| नव्यग्रन्थाः | तर्कसङ्ग्रहः, with Dīpikā, Nyāyabodhinī, Padakṛtya, Paṭṭābhirāma's Ṭippaṇī (to vyāpti), Prakāśikā, Bālapriyā, Prasāraṇā and Kiraṇāvalī (on the Dīpikā) | topic › sentence | mūla; its commentaries (Nyāyabodhinī, Padakṛtya, Ṭippaṇī); the Dīpikā; the Dīpikā's commentaries (Prakāśikā, with Bālapriyā and Prasāraṇā on it, and Kiraṇāvalī), each of which the reader can show or hide; the introductory essays at the end |
+| नव्यग्रन्थाः | तर्कसङ्ग्रहः, with Dīpikā, Nyāyabodhinī, Padakṛtya, Paṭṭābhirāma's Ṭippaṇī (to vyāpti), Sarvasva (Kurugaṇṭi Śrīrāma Śāstrī), Prakāśikā, Bālapriyā, Prasāraṇā and Kiraṇāvalī (on the Dīpikā) | topic › sentence | mūla; its commentaries (Nyāyabodhinī, Padakṛtya, Ṭippaṇī, Sarvasva); the Dīpikā; the Dīpikā's commentaries (Prakāśikā, with Bālapriyā and Prasāraṇā on it, and Kiraṇāvalī), each of which the reader can show or hide; the introductory essays at the end |
 | नव्यग्रन्थाः | न्यायकौस्तुभः (Mahādeva Puṇatāmakara), Pratyakṣa part | vāda › part | text |
 | नव्यग्रन्थाः | पारिभाषिकपदार्थसङ्ग्रहः | topic | text |
 | वादग्रन्थाः | आख्यातवादः | खण्डः | मूलम्, सार्वभौमव्याख्या |
@@ -215,6 +215,7 @@ Each text's source and licence are displayed at the end of the work. Texts adapt
 * *Anvayārthadīpikā* of Vaṃśīdhara Śarmā on the *Kārikāvalī* and *Muktāvalī* (ed. Jeṭhālāla Śarmā, Bhavnagar, 1917): OCR output of the edition (archive.org scan, CC0). Frequent OCR errors were corrected by script against sibling texts in the repository; the text has not been collated against the print and requires proofreading. Where the commentary spans multiple kārikās, it is placed under one of them.
 * *Padakṛtya* of Candrajasiṃha on the *Tarkasaṅgraha*: text of the Nirṇaya Sāgara edition (Bombay, 1925; archive.org scan, CC0), read against the printed pages and corrected.
 * *Ṭippaṇī* of Paṭṭābhirāma Śāstrī on the *Tarkasaṅgraha* (ending at vyāpti): text of the nine-commentary edition, ed. Candraśekhara Śāstrī (Bālamanoramā Press, Madras; archive.org scan, CC0), read against the printed pages and corrected, and placed under the sentences by its pratīkas. A few places the scan does not show clearly are marked [?].
+* *Tarkasaṅgrahasarvasva* of Kurugaṇṭi Śrīrāma Śāstrī: text of the first print (Śāradābhāṇḍāra Press, Tenali, 1924; archive.org scan, CC0), read against the printed pages and corrected, with the errata list at the end of the print taken in. The author's own footnotes are given as notes.
 * *Ārambhavāda* (part 1) of Badarīnātha Śukla (Kashi, 1951): OCR output of the first edition (archive.org scan, CC0), reconciled across two readings; doubtful passages were verified against the scan, though full print collation is still pending.
 
 ## Accessibility

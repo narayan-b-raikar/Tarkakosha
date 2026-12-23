@@ -267,9 +267,10 @@ The published site is then available at `https://<owner>.github.io/<repository>/
 The website and the workflows take the owner and the name of the repository from GitHub, so nothing in the code changes. Only the address at the top of this file does.
 
 1. Create the organization. In **its** settings, *Actions › General*, allow GitHub Actions to create and approve pull requests; repositories follow this setting.
-2. Transfer the repository (*Settings › General › Danger Zone › Transfer*). Issues, pull requests, and history move along, and links to the repository lead to the new place, as long as no new repository with the old name is made at the old owner.
+2. Transfer the repository (*Settings › General › Danger Zone › Transfer*). With the new name `<organization>.github.io` the website opens at that address itself; with any other name, at `https://<organization>.github.io/<repository>/`. Issues, pull requests, and history move along, and links to the repository lead to the new place, as long as no new repository with the old name is made at the old owner.
 3. Check *Settings › Pages* (source: GitHub Actions) and the setting under 4 above, and run *Deploy website* once.
-4. The website's address becomes `https://<organization>.github.io/<repository>/`. GitHub does **not** forward the old address of a website. To keep shared links working, make a repository named `<old owner>.github.io` with [`tools/old-address/index.html`](tools/old-address/index.html) in it as `Tarkakosha/index.html`; it opens the same passage at the new address.
+
+GitHub does **not** forward the old address of the website.
 
 ## Project layout
 

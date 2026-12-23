@@ -6,13 +6,12 @@
 //   wrangler d1 execute tarkakosha --json --command \
 //     "SELECT 'g' AS k, num AS a, id AS b FROM grantha UNION ALL SELECT 'd', id, hash FROM doc"
 // (an empty list, [], for a new database). The free plan allows 100,000 written
-// rows a day; the whole library is about 33,000 and one correction about 5.
+// rows a day; the whole library is about 31,000 and one correction about 5.
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const q = (s) => `'${String(s).replace(/'/g, "''")}'`;
 export const PER_TEXT = 10000;
-export const PER_DOC = 100;
 
 export function haveFrom(json) {
   const rows = Array.isArray(json) ? json.flatMap((x) => (x.results ? x.results : [x])) : json.results || [];
@@ -42,17 +41,22 @@ export function syncSql(texts, have) {
     g.docs.forEach((d, i) => {
       const id = base + i;
       if (hashes.get(id) === d.hash) return;
-      const [a, b] = [id * PER_DOC, id * PER_DOC + PER_DOC - 1];
-      for (const [table, rows] of [['dtext', d.d.x], ['rtext', d.r.x], ['raw', d.raw]]) {
-        if (rows.length > PER_DOC) throw new Error(`${g.id}: a passage is too long to search`);
-        if (hashes.has(id)) out.push(`DELETE FROM ${table} WHERE id BETWEEN ${a} AND ${b};`);
-        rows.forEach((x, k) => {
-          out.push(`INSERT OR REPLACE INTO ${table} VALUES (${a + k}, ${table === 'raw' ? q(x) : `x'${x}'`});`);
-          written += 1;
+      // A statement may be 100 KB long, so a long passage is put in piece by piece.
+      // The hash is written last: a passage left half-written is done again.
+      out.push(`DELETE FROM doc WHERE id = ${id};`);
+      for (const [table, f] of [['dfold', d.d], ['rfold', d.r]]) {
+        f.x.forEach((x, k) => {
+          out.push(k ? `UPDATE ${table} SET x = CAST(x || x'20${x}' AS BLOB) WHERE id = ${id};`
+            : `INSERT OR REPLACE INTO ${table} VALUES (${id}, ${d.has}, x'${f.term}', x'${f.above}', x'${x}');`);
         });
+        written += f.x.length;
       }
-      out.push(`INSERT OR REPLACE INTO doc VALUES (${id}, ${q(d.hash)}, ${q(JSON.stringify(d.p))}, ${d.has}, x'${d.d.term}', x'${d.d.above}', x'${d.r.term}', x'${d.r.above}');`);
-      written += 1;
+      d.raw.forEach((x, k) => {
+        out.push(k ? `UPDATE doc SET raw = raw || ${q(` ${x}`)} WHERE id = ${id};`
+          : `INSERT INTO doc VALUES (${id}, ${q('')}, ${q(JSON.stringify(d.p))}, ${q(x)});`);
+      });
+      out.push(`UPDATE doc SET hash = ${q(d.hash)} WHERE id = ${id};`);
+      written += d.raw.length + 1;
     });
     // Passages that the text no longer has.
     const last = base + g.docs.length;
@@ -65,10 +69,7 @@ export function syncSql(texts, have) {
   return { sql: `${out.join('\n')}\n`, written };
 }
 
-function drop(a, b) {
-  return ['dtext', 'rtext', 'raw'].map((t) => `DELETE FROM ${t} WHERE id BETWEEN ${a * PER_DOC} AND ${b * PER_DOC + PER_DOC - 1};`)
-    .concat(`DELETE FROM doc WHERE id BETWEEN ${a} AND ${b};`);
-}
+const drop = (a, b) => ['dfold', 'rfold', 'doc'].map((t) => `DELETE FROM ${t} WHERE id BETWEEN ${a} AND ${b};`);
 
 if (process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`).href) {
   const [dir, haveFile, outFile] = process.argv.slice(2);

@@ -41,23 +41,19 @@ CREATE TABLE IF NOT EXISTS counts (
 );
 
 -- ---------- search ----------
--- A passage's number is grantha.num * 10000 + its place in the text, and a row
--- of its text has the number doc * 100 + the row's place. The passages of one
--- text therefore stand together, and a search in one category reads only them.
+-- A passage's number is grantha.num * 10000 + its place in the text. The passages
+-- of one text therefore stand together, and a search in one category reads only
+-- them. The free plan counts the ROWS that are read and not their length, so a
+-- passage is one row, however long it is.
 CREATE TABLE IF NOT EXISTS grantha (
   num INTEGER PRIMARY KEY,
   id TEXT NOT NULL UNIQUE,
   cat TEXT NOT NULL,
   ord INTEGER NOT NULL
 );
-CREATE TABLE IF NOT EXISTS doc (
-  id INTEGER PRIMARY KEY,
-  hash TEXT NOT NULL,
-  path TEXT NOT NULL,
-  has INTEGER NOT NULL,
-  dterm BLOB NOT NULL, dabove BLOB NOT NULL,
-  rterm BLOB NOT NULL, rabove BLOB NOT NULL
-);
-CREATE TABLE IF NOT EXISTS dtext (id INTEGER PRIMARY KEY, x BLOB NOT NULL);
-CREATE TABLE IF NOT EXISTS rtext (id INTEGER PRIMARY KEY, x BLOB NOT NULL);
-CREATE TABLE IF NOT EXISTS raw (id INTEGER PRIMARY KEY, x TEXT NOT NULL);
+-- dfold: for words in Devanagari or Kannada script; rfold: for Roman letters.
+-- term: the passage's own name; above: the names of the parts it stands in.
+CREATE TABLE IF NOT EXISTS dfold (id INTEGER PRIMARY KEY, has INTEGER NOT NULL, term BLOB NOT NULL, above BLOB NOT NULL, x BLOB NOT NULL);
+CREATE TABLE IF NOT EXISTS rfold (id INTEGER PRIMARY KEY, has INTEGER NOT NULL, term BLOB NOT NULL, above BLOB NOT NULL, x BLOB NOT NULL);
+-- What a result shows.
+CREATE TABLE IF NOT EXISTS doc (id INTEGER PRIMARY KEY, hash TEXT NOT NULL, path TEXT NOT NULL, raw TEXT NOT NULL);

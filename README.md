@@ -46,7 +46,9 @@ The home page presents the groups of texts as cards: introductions to the śāst
 | अर्वाचीनग्रन्थाः | न्यायकुसुमाञ्जलिः (Udayana), with Haridāsī, Āmoda, Parimala, Bodhanī, Prakāśa (Vardhamāna), Makaranda (Rucidatta), Viveka and Vistara | stabaka › kārikā | kārikā, prose, eight commentaries |
 | अर्वाचीनग्रन्थाः | न्यायलीलावती (Vallabha), with Kaṇṭhābharaṇa, Prakāśa and Prakāśavivṛti | pariccheda › prakaraṇa › part | mūla, three commentaries |
 | अर्वाचीनग्रन्थाः | सर्वदर्शनसङ्ग्रहः (Mādhava), with Darśanāṅkura (Vāsudeva Śāstrī Abhyankar) | darśana | text, Darśanāṅkura |
-| नव्यग्रन्थाः | तत्त्वचिन्तामणिः (Gaṅgeśa) | khaṇḍa › vāda | text |
+| अर्वाचीनग्रन्थाः | न्यायप्रदीपः (Gaṅgāsahāya Śarmā, 1888), kārikās and prose | pariccheda › prakaraṇa | text |
+| अर्वाचीनग्रन्थाः | सप्तपदार्थी (Śivāditya), with Jinavardhanī (Jinavardhanasūri) | prakaraṇa › topic | mūla, Jinavardhanī |
+| नव्यग्रन्थाः | तत्त्वचिन्तामणिः (Gaṅgeśa) | khaṇḍa › vāda | text; Prakāśa (Rucidatta) on hetvābhāsa-sāmānyanirukti only |
 | नव्यग्रन्थाः | न्यायसिद्धान्तमुक्तावली, with Kārikāvalī, Dinakarī, Rāmarudrī (to the end of śabdakhaṇḍa), Muktāvalīsaṅgraha and Anvayārthadīpikā | khaṇḍa › kārikā | kārikā, Muktāvalī, Dinakarī, Rāmarudrī, Muktāvalīsaṅgraha, Anvayārthadīpikā |
 | नव्यग्रन्थाः | तर्कसङ्ग्रहः, with Dīpikā, Nyāyabodhinī, Padakṛtya, Paṭṭābhirāma's Ṭippaṇī (to vyāpti), Prakāśikā, Bālapriyā, Prasāraṇā and Kiraṇāvalī (on the Dīpikā) | topic › sentence | mūla; its commentaries (Nyāyabodhinī, Padakṛtya, Ṭippaṇī); the Dīpikā; the Dīpikā's commentaries (Prakāśikā, with Bālapriyā and Prasāraṇā on it, and Kiraṇāvalī), each of which the reader can show or hide; the introductory essays at the end |
 | नव्यग्रन्थाः | न्यायकौस्तुभः (Mahādeva Puṇatāmakara), Pratyakṣa part | vāda › part | text |
@@ -58,7 +60,7 @@ The home page presents the groups of texts as cards: introductions to the śāst
 | वादग्रन्थाः | मुक्तिवादविचारः | वादः | text |
 | वादग्रन्थाः | ज्ञानलक्षणाविचाररहस्यम् | वादः | text |
 | वादग्रन्थाः | एवकारवादः | ग्रन्थः | text |
-| वादग्रन्थाः | शक्तिवादः | काण्डः › प्रकरणम् | text |
+| वादग्रन्थाः | शक्तिवादः (Gadādhara), with Ādarśa (Sudarśanācārya) | काण्डः › प्रकरणम् | mūla, Ādarśa |
 | वादग्रन्थाः | व्युत्पत्तिवादः | विभक्तिः › प्रकरणम् | text |
 | वादग्रन्थाः | नव्यन्यायवादग्रन्थाः | वादः | text |
 | वादग्रन्थाः | ईश्वरवादः (महादेवविरचितः) | ग्रन्थः | text |
@@ -74,7 +76,7 @@ The home page presents the groups of texts as cards: introductions to the śāst
 | परिशिष्टम् | नियमसङ्ग्रहः | letter › rule | text |
 | परिशिष्टम् | परिष्कारदर्पणः (Veṇīmādhava Śukla) | topic | text |
 | परिशिष्टम् | न्यायकलिका (Jayanta) | topic | text |
-| परिशिष्टम् | कारकचक्रम् (Bhavānanda) | kāraka | text |
+| परिशिष्टम् | कारकचक्रम् (Bhavānanda) | kāraka | mūla, Mādhavī |
 | परिशिष्टम् | नव्यन्यायभाषाप्रदीपः (Maheśacandra Nyāyaratna) | topic | text |
 | परिशिष्टम् | पदार्थसङ्ग्रहः (Padmanābha) | topic | text |
 | परिशिष्टम् | काणादसिद्धान्तचन्द्रिका (Gaṅgādharasūri) | topic | text |

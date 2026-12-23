@@ -99,39 +99,36 @@ Anyone can contribute corrections. The only requirement is a free GitHub account
 
 A step-by-step guide in Sanskrit, Hindi, Kannada, and English is available on the site under **Guide**. In brief:
 
-1. Open the passage and select **Correct …** beneath the section requiring attention. Any pre-selected words are populated automatically.
-2. Select the type of change:
-* **Correct a few words.** Provide the exact existing phrase (long enough to occur uniquely within that section) along with the corrected wording.
-* **Add a variant reading** together with its source (edition and page number, or manuscript). The variant is recorded under the passage while leaving the main text unchanged.
-* **Update the proofreading status**: *not yet proofread*, *proofread once*, or *verified*.
-* **Report an error** when the authoritative reading is uncertain.
+1. Open the passage and press **Correct …** at the end of the part that has the mistake.
+2. The text of that part opens in an edit box, where it stands. Change what is wrong; several mistakes can be corrected together. Kannada script is converted to Devanagari.
+3. Press **Send through GitHub**. GitHub opens with the changes filled in; sign in if asked and press **Create**.
 
+The website finds out by itself which words were changed, so nobody has to copy them out, and a correction can only change the place it was made for. What was written is kept in the browser tab until it is cancelled.
 
-3. Click **Send through GitHub**. GitHub opens with all fields pre-filled; sign in and click **Create**.
+A **variant reading** with its source, the **proofreading status** of a passage, or a **report** of an error is sent with the form under *Editing options* at the end of the text.
 
-The form validates the edit prior to submission—for instance, verifying that the target phrase appears exactly once—so a correction cannot be applied to the wrong location. Kannada script input is automatically transliterated to Devanagari.
+**What happens next.** Pressing *Create* makes a GitHub issue, and a workflow turns it into a **pull request** that shows the old and the new words:
 
-**What happens next.** Each submission opens a GitHub issue that is processed by an automated workflow:
-
-* Edits from the repository owner and collaborators, as well as from contributors with at least **five** previously applied changes, are applied immediately, and the site republishes within a few minutes.
-* Other edits await editor approval. GitHub notifies the contributor once the change is applied.
-* Every applied change is committed under the contributor's name, their GitHub handle is added to the passage's list of correctors, and the edit is logged in the passage's history.
+* When an editor merges it, the change is in the texts and on the website a few minutes later. When the editor closes it, the sender is told.
+* What the editors (people with write access) send themselves goes into the texts at once, except the removal of a passage.
+* The sender's GitHub name is added to the passage's list of correctors, and the change is kept in the passage's history.
 
 **Discussion.** Every passage links to existing discussions on that passage and allows starting a new thread. Discussions are GitHub issues tagged for discovery from the passage.
 
 **Reverting a change.** A passage's revision history provides *Propose undoing this change* for each correction. This pre-fills the correction form with the inverse edit and follows the standard review pipeline.
 
-**Larger contributions.** To rewrite an entire passage, relocate it, restructure its sections, or add a new passage or work, use the full form under **Contribute**. These follow the same trust threshold; passage deletions always require editor approval.
+**Larger contributions.** To rewrite an entire passage, relocate it, restructure its sections, or add a new passage or work, use the full form under **Contribute**. These become pull requests in the same way.
 
 ## For editors
 
 Editors comprise the repository owner and anyone granted write access.
 
-* **Approve** a pending edit by applying the `approved` label to its issue. The workflow applies the change, posts a comment, closes the issue, and republishes the site. If the edit can no longer be applied cleanly (for example, due to intervening text changes), the workflow explains why on the issue and reapplies `needs-review`.
-* **Reject** a change by closing its issue.
-* **Reports** (labelled `report`) are never applied automatically; they serve as notes for editorial review.
-* **Passage deletions** always require explicit approval.
-* By default, contributors earn trusted status after five applied changes. This threshold can be adjusted via the `TRUST_AFTER` repository variable (*Settings › Secrets and variables › Actions › Variables*).
+* **Accept** a change by merging its pull request. It adds one small file to `corrections/`; the workflow *Apply corrections* then puts the change into `content/`, removes the file, and publishes the site. Corrections waiting side by side never conflict with each other.
+* **Reject** a change by closing its pull request.
+* If the text was changed meanwhile and an accepted correction no longer fits, it is kept in `corrections/failed/` and an issue says so. Nothing is ever changed in the wrong place.
+* **Reports** (labelled `report`) stay open as issues; they serve as notes for editorial review.
+* Adding the label `approved` to an issue accepts it without the pull request.
+* To let the changes of frequent contributors in without review, set the repository variable `TRUST_AFTER` to the number of accepted changes that is enough (*Settings › Secrets and variables › Actions › Variables*). Without it every change waits for an editor.
 
 Workflow labels (`contribution`, `correction`, `approved`, `needs-review`, `applied`, `report`, `discussion`) are provisioned automatically by the deployment workflow.
 
@@ -261,7 +258,18 @@ GitHub Actions deploys the site to GitHub Pages on updates to `main`. One-time s
 2. Under **Build and deployment › Source**, select **GitHub Actions**.
 3. Wait for *Deploy website* to complete under **Actions**, or trigger it manually via *Run workflow*.
 
+4. In **Settings › Actions › General › Workflow permissions**, turn on **Allow GitHub Actions to create and approve pull requests**. Readers' corrections need it.
+
 The published site is then available at `https://<owner>.github.io/<repository>/`.
+
+### Moving to an organization
+
+The website and the workflows take the owner and the name of the repository from GitHub, so nothing in the code changes. Only the address at the top of this file does.
+
+1. Create the organization. In **its** settings, *Actions › General*, allow GitHub Actions to create and approve pull requests; repositories follow this setting.
+2. Transfer the repository (*Settings › General › Danger Zone › Transfer*). Issues, pull requests, and history move along, and links to the repository lead to the new place, as long as no new repository with the old name is made at the old owner.
+3. Check *Settings › Pages* (source: GitHub Actions) and the setting under 4 above, and run *Deploy website* once.
+4. The website's address becomes `https://<organization>.github.io/<repository>/`. GitHub does **not** forward the old address of a website. To keep shared links working, make a repository named `<old owner>.github.io` with [`tools/old-address/index.html`](tools/old-address/index.html) in it as `Tarkakosha/index.html`; it opens the same passage at the new address.
 
 ## Project layout
 
@@ -269,15 +277,16 @@ The published site is then available at `https://<owner>.github.io/<repository>/
 | --- | --- |
 | `content/` | All texts, categories, and correction histories (JSON) |
 | `site/index.html` | Single-page application entry point |
-| `site/assets/js/` | Vanilla JS modules: routing and views (`app.js`), correction form (`fix.js`), full editor (`editor.js`), guide (`help.js`), i18n strings (`i18n.js`), transliteration and search folding (`translit.js`) |
+| `site/assets/js/` | Vanilla JS modules: routing and views (`app.js`), correcting a part where it stands (`edit.js`), sending to GitHub (`send.js`), form for variants, status, and reports (`fix.js`), full editor (`editor.js`), guide (`help.js`), i18n strings (`i18n.js`), transliteration and search folding (`translit.js`) |
 | `site/assets/css/` | Stylesheets, including dark and high-contrast themes |
 | `tools/content.py` | Content schema rules and patch-application logic |
 | `tools/build.py` | Validates `content/` and builds the static site |
 | `tools/serve.py` | Local editing server |
-| `tools/issue_to_content.py` | Converts correction or contribution issues into content updates |
+| `tools/issue_to_correction.py` | Turns an issue filled in by the website into a correction file and the text of its pull request (`issue_to_content.py` reads the forms) |
+| `tools/apply_corrections.py` | Puts accepted corrections from `corrections/` into `content/` |
 | `.github/ISSUE_TEMPLATE/` | Pre-filled issue templates for contributions, corrections, and discussions |
-| `.github/workflows/` | `deploy.yml` (publish), `ci.yml` (checks), `contribution.yml` (apply contributions) |
-| `tests/` | Python unit tests (`test_tools.py`) and JavaScript tests (`tests/js/`) |
+| `.github/workflows/` | `deploy.yml` (publish), `ci.yml` (checks), `contribution.yml` (makes a pull request of what readers send), `corrections.yml` (applies it when merged) |
+| `tests/` | Python unit tests (`test_tools.py`, `test_corrections.py`) and JavaScript tests (`tests/js/`) |
 
 ## Tests and checks
 

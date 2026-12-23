@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<!-- Keeps links to the old address working after the repository has moved.
+     See "Moving to an organization" in README.md: this file goes, as
+     Tarkakosha/index.html, into a repository named <old owner>.github.io, with the
+     new address of the website in the one place marked below. -->
+<html lang="sa">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>तर्ककोषः</title>
+</head>
+<body>
+  <h1>तर्ककोषः</h1>
+  <p><a id="new" href="https://ORGANIZATION.github.io/Tarkakosha/">तर्ककोषस्य नूतनं स्थानम् (The new address of Tarkakosha)</a></p>
+  <script>
+    // The same passage at the new address: the part after # says which one it is.
+    const a = document.getElementById('new');
+    a.href += location.hash;
+    location.replace(a.href);
+  </script>
+</body>
+</html>

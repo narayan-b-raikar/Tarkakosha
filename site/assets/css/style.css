@@ -281,9 +281,10 @@ input[aria-invalid="true"], textarea[aria-invalid="true"] { border: 2px solid va
 }
 
 @media print {
-  .site-header, .toc, .actions, .pager, .page-tools, .site-footer, .skip-link { display: none !important; }
+  .site-header, .toc, .actions, .pager, .page-tools, .site-footer, .skip-link, .no-print, .edit-here { display: none !important; }
   .layout { display: block; padding: 0; }
-  #view { border: 0; padding: 0; }
+  #view { border: 0; padding: 0; max-width: none; }
+  .print-page :is(h1, h2, h3, h4, h5, h6) { break-after: avoid; }
 }
 
 /* The grantha's own division (optional part of the editor). */
@@ -312,3 +313,5 @@ input[aria-invalid="true"], textarea[aria-invalid="true"] { border: 2px solid va
 .sign-in form[hidden] { display: none; }
 .sign-in input { width: min(100%, 26rem); display: block; }
 .who { font-weight: 600; }
+.print-page { overflow-wrap: anywhere; }
+.print-note { font-size: 0.9em; margin-left: 1rem; }

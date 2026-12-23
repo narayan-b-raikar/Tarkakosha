@@ -10,3 +10,4 @@ Instructions for claude.txt
 server/dist/
 server/.wrangler/
 server/.dev.vars*
+server/*.deploy.json

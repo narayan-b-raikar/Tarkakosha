@@ -15,6 +15,7 @@ import {
 import { renderFix, passageToken, fixableParts } from './fix.js';
 import { editHere } from './edit.js';
 import { viewAccount, viewSignInLink } from './account.js';
+import { viewDownload } from './download.js';
 import { viewHelp } from './help.js';
 import { homeBody, homeTitle, workList, editionsOf, KOSHA_CATEGORY } from './home.js';
 import { splitNoteMarks } from './notes.js';
@@ -804,6 +805,7 @@ async function viewNode(route) {
 
   // After the text: the page's tools, then moving to the part before or after.
   if (partControls) body.push(partControls);
+  if (!path.length && site.mode === 'server') body.push(h('p', {}, h('a', { href: href.download(g.id), class: 'btn btn-quiet' }, t('download_text'))));
   body.push(tools);
   const end = pl ? bookPager(g, path, t('pager'), 'end') : pager(g, path, node, t('pager'), 'end');
   if (end) body.push(end);
@@ -992,6 +994,7 @@ async function route({ keepFocus = false } = {}) {
       case 'kosha': result = await viewKosha(r); break;
       case 'contribute': result = await renderEditor(r, site); break;
       case 'fix': result = await renderFix(r, site); break;
+      case 'download': result = (site.mode === 'server' && await viewDownload(r)) || viewNotFound(); break;
       case 'account': result = site.mode === 'server' ? await viewAccount() : viewNotFound(); break;
       case 'signin': result = site.mode === 'server' ? viewSignInLink(r) : viewNotFound(); break;
       case 'help': result = viewHelp(site); break;

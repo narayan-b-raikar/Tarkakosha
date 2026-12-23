@@ -11,6 +11,7 @@ import {
   chunks, outline, pages, partOf, searchDoc,
 } from '../build.mjs';
 import { haveFrom, syncSql } from '../sync-search.mjs';
+import { deployConfig, readConfig } from '../prepare.mjs';
 
 /** The few calls of Cloudflare's database that the server uses. */
 function d1(db) {
@@ -264,4 +265,15 @@ test('one byte for each letter, and no false match', () => {
   assert.deepEqual([...toBytes('क a')], [0x95, 0x20, 0x61]);
   assert.equal(toBytes('é').length, 4);
   assert.deepEqual(queryWords('  घटः, पटः घटः ').words, ['घटः', 'पटः']);
+});
+
+test('the settings for publishing take the domain, and nothing that is not one', () => {
+  const config = readConfig(readFileSync(new URL('../wrangler.jsonc', import.meta.url), 'utf8'));
+  const c = deployConfig(config, { domain: 'example.in', mailDomain: 'mail.example.in', databaseId: 'id', version: 'v' });
+  assert.deepEqual(c.routes, [{ pattern: 'example.in', custom_domain: true }]);
+  assert.equal(c.vars.MAIL_FROM, 'Tarkakosha <pravesha@mail.example.in>');
+  assert.equal(c.d1_databases[0].database_id, 'id');
+  assert.equal(c.workers_dev, false);
+  for (const domain of ['', 'https://example.in', 'example', 'a b.in']) assert.throws(() => deployConfig(config, { domain, databaseId: 'id' }), domain);
+  assert.doesNotMatch(JSON.stringify(config), /re_[A-Za-z0-9]{8}|gh[ps]_|github_pat_/);
 });

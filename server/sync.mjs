@@ -1,11 +1,15 @@
-// Brings the search database up to date: node sync.mjs --local | --remote
+// Brings the search database up to date:
+//   node sync.mjs --local
+//   node sync.mjs --remote --config wrangler.deploy.json
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const where = process.argv.includes('--remote') ? '--remote' : '--local';
-const wrangler = (...args) => execFileSync('npx', ['wrangler', 'd1', 'execute', 'DB', where, '--yes', ...args], {
+const at = process.argv.indexOf('--config');
+const config = at > 0 ? ['--config', process.argv[at + 1]] : [];
+const wrangler = (...args) => execFileSync('npx', ['wrangler', 'd1', 'execute', 'DB', where, '--yes', ...config, ...args], {
   encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'inherit'],
 });
 wrangler('--file', 'schema.sql');

@@ -1,5 +1,7 @@
 # Builds the website from content/ and site/ and publishes it on GitHub Pages.
 # One-time setup: Settings > Pages > Build and deployment > Source: "GitHub Actions".
+# Once the website has moved to the server (server/README.md), the repository
+# variable PAGES_SITE = "off" ends this one.
 name: Deploy website
 
 on:
@@ -25,6 +27,7 @@ concurrency:
 
 jobs:
   build:
+    if: vars.PAGES_SITE != 'off'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

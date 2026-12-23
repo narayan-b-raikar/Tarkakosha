@@ -134,3 +134,9 @@ jobs:
       id-token: write
       issues: write
     uses: ./.github/workflows/deploy.yml
+
+  publish:
+    needs: apply
+    if: needs.apply.outputs.applied == 'true' && vars.SERVER_SITE == 'on'
+    uses: ./.github/workflows/server.yml
+    secrets: inherit

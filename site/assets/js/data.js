@@ -102,6 +102,14 @@ export async function loadSearch() {
   return searchRows;
 }
 
+/** One part of a text (the mūla or a commentary) for a download. */
+export async function loadPart(id, n) {
+  const res = await fetch(`data/dl/${id}/${n}.json`, { headers: { 'X-Tarkakosha': '1' } });
+  if (res.status === 401) throw Object.assign(new Error(t('err_sign_in')), { code: 'sign_in' });
+  if (!res.ok) throw new Error(t(res.status === 429 ? 'err_too_fast' : 'err_server'));
+  return res.json();
+}
+
 export const RESULTS_PER_PAGE = 20;
 
 /** One page of a list of results: { total, first, page, rows }. */

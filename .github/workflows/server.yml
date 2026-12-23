@@ -1,7 +1,8 @@
 # Publishes the website on Cloudflare (see server/README.md).
 #
-# Does nothing until the repository variable SERVER_SITE is "on". It needs the
-# repository secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID.
+# Does nothing until the repository variable SERVER_SITE is "on". It needs
+#   variables: DOMAIN, and MAIL_DOMAIN when the mails use another (sub)domain
+#   secrets:   CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, RESEND_KEY, SITE_GITHUB_TOKEN
 name: Publish on the server
 
 on:
@@ -45,9 +46,20 @@ jobs:
         run: |
           python tools/build.py --out _site
           node server/build.mjs _site server/dist
+      - name: Prepare the settings and the database
+        working-directory: server
+        env:
+          DOMAIN: ${{ vars.DOMAIN }}
+          MAIL_DOMAIN: ${{ vars.MAIL_DOMAIN }}
+          RESEND_KEY: ${{ secrets.RESEND_KEY }}
+          SITE_GITHUB_TOKEN: ${{ secrets.SITE_GITHUB_TOKEN }}
+        run: node prepare.mjs
       - name: Bring the search up to date
         working-directory: server
-        run: node sync.mjs --remote
+        run: node sync.mjs --remote --config wrangler.deploy.json
       - name: Publish
         working-directory: server
-        run: npx wrangler deploy --var "VERSION:$(git rev-parse --short HEAD)"
+        run: npx wrangler deploy --config wrangler.deploy.json --secrets-file secrets.deploy.json
+      - name: Remove the secrets
+        if: always()
+        run: rm -f server/secrets.deploy.json

@@ -76,6 +76,7 @@ export const href = {
     return `#/fix${qs ? `?${qs}` : ''}`;
   },
   account: () => '#/account',
+  download: (id) => `#/download/${enc(id)}`,
   help: () => '#/help',
   about: () => '#/about',
 };
@@ -121,6 +122,7 @@ export function parseRoute(hash = location.hash) {
       f: params.get('f') || '',
       r: params.get('r') || '',
     };
+    case 'download': return { name: 'download', id: segs[1] || '' };
     case 'account': return { name: 'account' };
     case 'signin': return { name: 'signin', token: params.get('t') || '' };
     case 'help': return { name: 'help' };

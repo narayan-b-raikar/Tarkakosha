@@ -1,0 +1,12 @@
+{
+  "name": "tarkakosha-server",
+  "private": true,
+  "type": "module",
+  "license": "GPL-3.0-or-later",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "build": "cd .. && python3 tools/build.py --out _site && node server/build.mjs _site server/dist"
+  },
+  "devDependencies": { "wrangler": "4.177.0" }
+}

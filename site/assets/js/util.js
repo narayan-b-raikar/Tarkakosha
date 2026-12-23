@@ -48,3 +48,16 @@ export function samePath(a, b) {
 export function startsWithPath(path, prefix) {
   return prefix.length <= path.length && prefix.every((x, i) => x === path[i]);
 }
+
+/** A short, stable token for one passage ("k" + 8 hex digits), used in issue
+ *  titles so that GitHub's search finds every issue about that passage, and by
+ *  the server version of the website as the name of a page's text. */
+export function passageToken(gid, path) {
+  let x = 0x811c9dc5;
+  const s = `${gid}|${JSON.stringify(path)}`;
+  for (const ch of new TextEncoder().encode(s)) {
+    x ^= ch;
+    x = Math.imul(x, 0x01000193) >>> 0;
+  }
+  return `k${x.toString(16).padStart(8, '0')}`;
+}

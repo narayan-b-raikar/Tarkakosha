@@ -1,0 +1,53 @@
+# Publishes the website on Cloudflare (see server/README.md).
+#
+# Does nothing until the repository variable SERVER_SITE is "on". It needs the
+# repository secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID.
+name: Publish on the server
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["corrections/**", "**.md"]
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: server
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: vars.SERVER_SITE == 'on'
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Always the newest main, also when a correction was just committed.
+          ref: ${{ github.event.repository.default_branch }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm ci --prefix server
+      - name: Check
+        run: |
+          python -m unittest discover -s tests
+          node --test tests/js/*.test.mjs server/test/*.test.mjs
+      - name: Build
+        run: |
+          python tools/build.py --out _site
+          node server/build.mjs _site server/dist
+      - name: Bring the search up to date
+        working-directory: server
+        run: node sync.mjs --remote
+      - name: Publish
+        working-directory: server
+        run: npx wrangler deploy --var "VERSION:$(git rev-parse --short HEAD)"

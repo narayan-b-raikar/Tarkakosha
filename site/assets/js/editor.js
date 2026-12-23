@@ -7,7 +7,10 @@
 // own ("levels" and "section_names"), and the form follows that description.
 import { h, announce } from './util.js';
 import { t, tx, contentLang, href } from './ui.js';
-import { loadCatalog, loadGrantha, postChange } from './data.js';
+import {
+  loadCatalog, loadGrantha, loadPage, postChange,
+} from './data.js';
+import { signInForm } from './account.js';
 import { kndaToDeva, hasKannada } from './translit.js';
 
 export const MAX_URL = 7000;
@@ -155,20 +158,22 @@ export async function renderEditor(route, site) {
   dirty = false;
   const catalog = await loadCatalog();
   const local = site.mode === 'local';
+  const server = site.mode === 'server';
   const mode = route.mode === 'edit' && route.g && route.p ? 'edit' : (route.mode === 'child' ? 'child' : 'new');
   let grantha = null;
   if (route.g) grantha = await loadGrantha(route.g).catch(() => null);
   let original = null;
   if (mode === 'edit' && grantha) original = grantha.nodes.find((n) => JSON.stringify(n.path) === JSON.stringify(route.p)) || null;
+  if (original) await loadPage(grantha, original.path);
 
   const title = mode === 'edit' ? t('ed_edit') : t('ed_new');
   const body = [h('h1', { tabindex: '-1' }, title)];
 
-  if (!local && !site.repo) {
+  if (!local && !server && !site.repo) {
     body.push(h('p', {}, t('no_repo')));
     return { title: `${title} – ${t('site_title')}`, body };
   }
-  body.push(h('p', { class: 'note' }, local ? t('ed_intro_local') : t('ed_intro_static')));
+  body.push(h('p', { class: 'note' }, t(local ? 'ed_intro_local' : (server ? 'ed_intro_server' : 'ed_intro_static'))));
 
   // ---------------- state ----------------
   const structureOf = (g) => ({ levels: [...(g?.levels || [])], section_names: [...(g?.section_names || [])] });
@@ -401,7 +406,7 @@ export async function renderEditor(route, site) {
       h('p', { class: 'hint', id: 'ed-note-hint' }, t('ed_note_hint')),
       noteInput));
 
-  const submit = h('button', { type: 'submit', class: 'btn btn-primary' }, local ? t('ed_submit_local') : t('ed_submit_static'));
+  const submit = h('button', { type: 'submit', class: 'btn btn-primary' }, t(local ? 'ed_submit_local' : (server ? 'send_correction' : 'ed_submit_static')));
   const cancel = h('a', { class: 'btn btn-quiet', href: route.g ? href.node(route.g, route.p || []) : href.home() }, t('ed_cancel'));
   cancel.addEventListener('click', () => { dirty = false; });
 
@@ -476,6 +481,35 @@ export async function renderEditor(route, site) {
       } finally {
         submit.disabled = false;
       }
+      return;
+    }
+
+    if (server) {
+      const send = async () => {
+        submit.disabled = true;
+        try {
+          await postChange({
+            kind: 'passage', category_id: v.categoryId, grantha_id: granthaId, grantha_name: v.granthaName,
+            path: v.path, sections: v.sections, note: v.note,
+            ...(same(v.levelNames, known.levels) ? {} : { levels: v.levelNames }),
+            ...(same(v.sectionNames, known.section_names) ? {} : { section_names: v.sectionNames }),
+            ...(mode === 'edit' && original ? { original_path: original.path } : {}),
+          });
+          dirty = false;
+          result.replaceChildren(h('p', {}, t('sent_for_review')));
+          result.hidden = false;
+          form.hidden = true;
+          result.focus();
+        } catch (err) {
+          if (err.code !== 'sign_in') { showErrors([[err.message, submit]]); return; }
+          result.replaceChildren(signInForm({ why: t('sign_in_to_send'), level: 2, done: () => { result.hidden = true; send(); } }));
+          result.hidden = false;
+          result.querySelector('h2').focus();
+        } finally {
+          submit.disabled = false;
+        }
+      };
+      await send();
       return;
     }
 

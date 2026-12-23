@@ -5,26 +5,19 @@
 // form opens GitHub's issue page with every field filled in; the contributor
 // signs in to GitHub and presses Create, and a workflow applies the change.
 // When run with tools/serve.py the change is saved straight into content/.
-import { h, announce } from './util.js';
+import { h, announce, passageToken } from './util.js';
 import { t, tx, contentLang, href } from './ui.js';
-import { loadGrantha, findGranthaInfo, loadCatalog, postChange } from './data.js';
+import {
+  loadGrantha, loadPage, findGranthaInfo, loadCatalog, postChange,
+} from './data.js';
 import { kndaToDeva, hasKannada, hasDevanagari } from './translit.js';
 import { sectionsForNode, issueUrl, MAX_URL } from './editor.js';
+import { signInForm } from './account.js';
 
 export const KINDS = ['correction', 'variant', 'status', 'report'];
 export const STATUSES = ['', 'proofread', 'verified'];
 
-/** A short, stable token for one passage ("k" + 8 hex digits), used in issue
- *  titles so that GitHub's search finds every issue about that passage. */
-export function passageToken(gid, path) {
-  let x = 0x811c9dc5;
-  const s = `${gid}|${JSON.stringify(path)}`;
-  for (const ch of new TextEncoder().encode(s)) {
-    x ^= ch;
-    x = Math.imul(x, 0x01000193) >>> 0;
-  }
-  return `k${x.toString(16).padStart(8, '0')}`;
-}
+export { passageToken };
 
 /** The parts of a passage that can be corrected, as shown on its page.
  *  A part shared with other passages is corrected where it is kept. */
@@ -98,11 +91,24 @@ export function fixIssueFields({ kind, grantha, viewPath, part, values }) {
   return fields;
 }
 
+/** The same change as the server takes it (server/src/changes.js). */
+export function serverChange({ kind, grantha, viewPath, part, values }) {
+  const out = {
+    kind, grantha_id: grantha.id, title: grantha.name_sa, path: part ? part.path : viewPath, note: values.note.trim(),
+  };
+  if (kind === 'status') return { ...out, status: values.status || '' };
+  Object.assign(out, { part: part ? part.part : 1, heading: part ? part.heading : '' });
+  if (kind === 'correction') return { ...out, edits: [{ find: values.find, replace: values.replace }] };
+  if (kind === 'variant') return { ...out, find: values.find, reading: values.reading.trim(), source: values.source.trim() };
+  return { ...out, find: values.find || '' };
+}
+
 let uid = 0;
 
 export async function renderFix(route, site) {
   await loadCatalog();
   const local = site.mode === 'local';
+  const server = site.mode === 'server';
   const grantha = route.g ? await loadGrantha(route.g).catch(() => null) : null;
   const node = grantha && route.p
     ? grantha.nodes.find((n) => JSON.stringify(n.path) === JSON.stringify(route.p)) : null;
@@ -114,14 +120,16 @@ export async function renderFix(route, site) {
     body.push(h('p', {}, t('not_found_text')), h('p', {}, h('a', { href: href.home() }, t('home'))));
     return done();
   }
-  if (!local && !site.repo) { body.push(h('p', {}, t('fx_no_repo'))); return done(); }
+  if (!local && !server && !site.repo) { body.push(h('p', {}, t('fx_no_repo'))); return done(); }
 
+  await loadPage(grantha, node.path);
   const L = contentLang();
   const info = findGranthaInfo(grantha.id);
   body.push(h('p', { class: 'fix-place', lang: L },
     h('a', { href: href.node(grantha.id, node.path) }, `${tx(grantha.name_sa)} › ${node.path.map(tx).join(' › ')}`)));
-  body.push(h('p', { class: 'note' }, local ? t('fx_intro_local') : t('fx_intro_static')));
-  if (!local) {
+  body.push(h('p', { class: 'note' }, t(local ? 'fx_intro_local' : (server ? 'fx_intro_server' : 'fx_intro_static'))));
+  if (server) body.push(h('p', {}, h('a', { href: href.help() }, t('fx_guide_link'))));
+  else if (!local) {
     body.push(h('p', {},
       h('a', { href: 'https://github.com/signup', target: '_blank', rel: 'noopener' }, t('fx_signup')),
       ' · ', h('a', { href: href.help() }, t('fx_guide_link'))));
@@ -200,7 +208,7 @@ export async function renderFix(route, site) {
     if (e.target.name === id('kind')) { kind = e.target.value; showKind(); showErrors([]); }
   });
 
-  const submit = h('button', { type: 'submit', class: 'btn btn-primary' }, local ? t('fx_save') : t('fx_send'));
+  const submit = h('button', { type: 'submit', class: 'btn btn-primary' }, t(local ? 'fx_save' : (server ? 'send_correction' : 'fx_send')));
   const cancel = h('a', { class: 'btn btn-quiet', href: href.node(grantha.id, node.path) }, t('ed_cancel'));
   const form = h('form', { class: 'editor fix-form', novalidate: true },
     errorBox, kindSet, partBox, findRow, replaceRow, readingRow, sourceRow, statusRow, noteRow,
@@ -255,6 +263,29 @@ export async function renderFix(route, site) {
       } finally {
         submit.disabled = false;
       }
+      return;
+    }
+
+    if (server) {
+      const send = async () => {
+        submit.disabled = true;
+        try {
+          await postChange(serverChange({ kind, grantha, viewPath: node.path, part, values }));
+          result.replaceChildren(h('p', {}, t('sent_for_review')),
+            h('p', {}, h('a', { href: href.node(grantha.id, node.path) }, t('back_to_text'))));
+          result.hidden = false;
+          form.hidden = true;
+          result.focus();
+        } catch (err) {
+          if (err.code !== 'sign_in') { showErrors([[err.message, submit]]); return; }
+          result.replaceChildren(signInForm({ why: t('sign_in_to_send'), level: 2, done: () => { result.hidden = true; send(); } }));
+          result.hidden = false;
+          result.querySelector('h2').focus();
+        } finally {
+          submit.disabled = false;
+        }
+      };
+      await send();
       return;
     }
 

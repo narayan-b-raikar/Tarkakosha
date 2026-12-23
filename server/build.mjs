@@ -130,6 +130,16 @@ export function searchDoc(row) {
   return doc;
 }
 
+/** What the browser may do with the site's files. */
+const HEADERS = `/*
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: same-origin
+  Strict-Transport-Security: max-age=31536000
+/data/*
+  X-Robots-Tag: noindex
+`;
+
 function main([from, to]) {
   if (!from || !to || !existsSync(join(from, 'data/catalog.json'))) {
     console.error('usage: node server/build.mjs <folder made by tools/build.py> <output folder>');
@@ -149,6 +159,7 @@ function main([from, to]) {
   }
   if (existsSync(join(from, 'data/history'))) cpSync(join(from, 'data/history'), join(pub, 'data/history'), { recursive: true });
 
+  writeFileSync(join(pub, '_headers'), HEADERS);
   const built = read('data/site.json').built;
   write(join(pub, 'data/site.json'), { mode: 'server', built });
   const catalog = read('data/catalog.json');

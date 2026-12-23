@@ -104,8 +104,8 @@ export async function finish({ email, code, link }, env, ip) {
     const gone = await env.DB.prepare('DELETE FROM signins WHERE email = ?1 AND code = ?2 RETURNING email').bind(to, row.code).first();
     if (!gone) throw new Refused('old_code');
   }
-  const user = await env.DB.prepare(`INSERT INTO users (id, email, name, created, seen) VALUES (?1, ?2, '', ?3, ?3)
-    ON CONFLICT (email) DO UPDATE SET seen = excluded.seen RETURNING id, email, name`).bind(token(12), to, now).first();
+  const user = await env.DB.prepare(`INSERT INTO users (id, email, name, created) VALUES (?1, ?2, '', ?3)
+    ON CONFLICT (email) DO UPDATE SET email = excluded.email RETURNING id, email, name`).bind(token(12), to, now).first();
   const secret = token();
   await env.DB.prepare('INSERT INTO sessions (id, user, expires) VALUES (?1, ?2, ?3)')
     .bind(await keyed(env, 'session', secret), user.id, now + SESSION_TIME).run();

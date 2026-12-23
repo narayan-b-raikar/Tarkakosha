@@ -184,10 +184,111 @@ export const GUIDES = [
   },
 ];
 
-export function viewHelp() {
+/** What differs on the server version of the website, where a correction is made
+ *  on the page and needs an email address instead of a GitHub account. The keys
+ *  are the places of the sections above; null leaves a section out. */
+export const SERVER_GUIDES = {
+  sa: {
+    intro: ['तर्ककोषे कोऽपि दोषं शोधयितुं शक्नोति। तदर्थं ईमेल्-सङ्केतः एव आवश्यकः, गूढशब्दः न अपेक्ष्यते।'],
+    0: { h: 'प्रवेशः', ul: [
+      'मुख्यसूच्यां "प्रवेशः" इति नुद्यताम्, अथवा प्रथमं संशोधनं लिख्यताम्; प्रेषणसमये प्रवेशः प्रार्थ्यते।',
+      'ईमेल्-सङ्केतं लिखित्वा "सङ्ख्यासङ्केतः प्रेष्यताम्" इति नुद्यताम्। पत्रे प्राप्ता षडङ्का सङ्ख्या लिख्यताम्, अथवा पत्रे विद्यमानः सम्पर्कः उद्घाट्यताम्।',
+      'ईमेल्-सङ्केतः कुत्रापि न प्रकाश्यते। "प्रवेशः" इत्यत्र नाम लिखितं चेत् स्वीकृतस्य संशोधनस्य पार्श्वे तत् नाम सर्वैः दृश्यते।',
+    ] },
+    1: { h: 'अशुद्धपाठस्य संशोधनम्', ol: [
+      'प्रत्येकस्य अंशस्य पाठस्य अन्ते "… इत्यस्य संशोधनम्" इति गुण्डिका अस्ति। यस्मिन् अंशे दोषः अस्ति तस्य गुण्डिका नुद्यताम्। पूर्वमेव अशुद्धानि पदानि चीयन्ते चेत् तत्रैव लेखनं प्रारभ्यते।',
+      'सम्पूर्णः पाठः परिवर्तनयोग्यः दृश्यते। यत्र दोषः अस्ति तत्रैव परिवर्त्यताम्, अन्यत् यथावत् त्यज्यताम्। देवनागर्यां कन्नडलिप्यां वा लेखितुं शक्यते।',
+      '"संशोधनं प्रेष्यताम्" इति नुद्यताम्। प्रवेशः न कृतः चेत् तत्रैव प्रार्थ्यते; लिखितं तिष्ठति।',
+    ] },
+    2: 'पाठस्य अन्ते "शोधनविकल्पाः" इत्यत्र "पाठभेदः, शोधनस्थितिः, दोषसूचना" इति नुद्यताम्। ',
+    5: { h: 'अनन्तरं किं भवति', ul: [
+      'सम्पादकः प्रत्येकं संशोधनं परीक्षते। तेन स्वीकृते सति कतिपयनिमेषेषु जालस्थाने दृश्यते।',
+      'भवता नाम दत्तं चेत् "शोधनविकल्पाः" इत्यत्र "संशोधकाः:" इत्यस्य पार्श्वे तत् दृश्यते।',
+    ] },
+    6: { h: 'परिवर्तनेतिहासः', drop: 1 },
+  },
+  hi: {
+    intro: ['तर्ककोष में कोई भी व्यक्ति गलती सुधार सकता है। इसके लिए केवल ईमेल पता चाहिए, पासवर्ड नहीं।'],
+    0: { h: 'साइन-इन', ul: [
+      'मुख्य मेनू में "प्रवेशः" दबाइए, या पहले सुधार लिखिए; भेजते समय साइन-इन माँगा जाएगा।',
+      'ईमेल पता लिखकर "सङ्ख्यासङ्केतः प्रेष्यताम्" दबाइए। ईमेल में आया छह अंकों का कोड लिखिए, या ईमेल का लिंक खोलिए।',
+      'आपका ईमेल पता कहीं नहीं दिखाया जाता। "प्रवेशः" पृष्ठ पर नाम लिखें तो वह नाम स्वीकृत सुधार के साथ सबको दिखता है।',
+    ] },
+    1: { h: 'अशुद्ध पाठ सुधारना', ol: [
+      'हर अंश के पाठ के अंत में "… इत्यस्य संशोधनम्" बटन है। जिस अंश में गलती है उसका बटन दबाइए। पहले से गलत शब्द चुन लें तो कर्सर वहीं पहुँचता है।',
+      'पूरा पाठ बदलने योग्य रूप में खुलता है। जहाँ गलती है केवल वहीं बदलिए, बाकी वैसा ही रहने दीजिए। देवनागरी या कन्नड लिपि में लिख सकते हैं।',
+      '"संशोधनं प्रेष्यताम्" दबाइए। साइन-इन न किया हो तो वहीं माँगा जाएगा; लिखा हुआ बना रहता है।',
+    ] },
+    2: 'पाठ के अंत में "शोधनविकल्पाः" खोलकर "पाठभेदः, शोधनस्थितिः, दोषसूचना" दबाइए। ',
+    5: { h: 'इसके बाद क्या होता है', ul: [
+      'संपादक हर सुधार देखते हैं। उनके स्वीकार करने पर वह कुछ मिनटों में वेबसाइट पर दिखता है।',
+      'आपने नाम दिया हो तो वह "शोधनविकल्पाः" में "संशोधकाः:" के आगे दिखता है।',
+    ] },
+    6: { h: 'परिवर्तनों का इतिहास', drop: 1 },
+  },
+  kn: {
+    intro: ['ತರ್ಕಕೋಷದಲ್ಲಿ ಯಾರು ಬೇಕಾದರೂ ತಪ್ಪನ್ನು ತಿದ್ದಬಹುದು. ಇದಕ್ಕೆ ಇಮೇಲ್ ವಿಳಾಸ ಒಂದೇ ಸಾಕು, ಪಾಸ್‌ವರ್ಡ್ ಬೇಡ.'],
+    0: { h: 'ಸೈನ್ ಇನ್', ul: [
+      'ಮೆನುವಿನ "ಸೈನ್ ಇನ್" ಒತ್ತಿ, ಅಥವಾ ಮೊದಲು ತಿದ್ದುಪಡಿಯನ್ನೇ ಬರೆಯಿರಿ; ಕಳುಹಿಸುವಾಗ ಸೈನ್ ಇನ್ ಕೇಳುತ್ತದೆ.',
+      'ಇಮೇಲ್ ವಿಳಾಸ ಬರೆದು "ಕೋಡ್ ಕಳುಹಿಸಿ" ಒತ್ತಿ. ಇಮೇಲ್‌ಗೆ ಬಂದ ಆರು ಅಂಕಿಗಳ ಕೋಡ್ ಬರೆಯಿರಿ, ಅಥವಾ ಇಮೇಲ್‌ನಲ್ಲಿರುವ ಕೊಂಡಿಯನ್ನು ತೆರೆಯಿರಿ.',
+      'ನಿಮ್ಮ ಇಮೇಲ್ ವಿಳಾಸ ಎಲ್ಲಿಯೂ ಕಾಣುವುದಿಲ್ಲ. "ಸೈನ್ ಇನ್" ಪುಟದಲ್ಲಿ ಹೆಸರು ಬರೆದರೆ, ಒಪ್ಪಿದ ತಿದ್ದುಪಡಿಯ ಪಕ್ಕದಲ್ಲಿ ಆ ಹೆಸರು ಎಲ್ಲರಿಗೂ ಕಾಣುತ್ತದೆ.',
+    ] },
+    1: { h: 'ಅಶುದ್ಧ ಪಾಠವನ್ನು ತಿದ್ದುವುದು', ol: [
+      'ಪ್ರತಿ ಅಂಶದ ಪಾಠದ ಕೊನೆಯಲ್ಲಿ "… ತಿದ್ದಿ" ಬಟನ್ ಇದೆ. ತಪ್ಪಿರುವ ಅಂಶದ ಬಟನ್ ಒತ್ತಿ. ಮೊದಲೇ ತಪ್ಪು ಪದಗಳನ್ನು ಆಯ್ದುಕೊಂಡರೆ ಕರ್ಸರ್ ಅಲ್ಲಿಗೇ ಹೋಗುತ್ತದೆ.',
+      'ಪೂರ್ತಿ ಪಾಠ ತಿದ್ದಬಹುದಾದ ರೂಪದಲ್ಲಿ ತೆರೆಯುತ್ತದೆ. ತಪ್ಪಿರುವಲ್ಲಿ ಮಾತ್ರ ಬದಲಿಸಿ, ಉಳಿದದ್ದನ್ನು ಹಾಗೆಯೇ ಬಿಡಿ. ದೇವನಾಗರಿ ಅಥವಾ ಕನ್ನಡ ಲಿಪಿಯಲ್ಲಿ ಬರೆಯಬಹುದು.',
+      '"ತಿದ್ದುಪಡಿಯನ್ನು ಕಳುಹಿಸಿ" ಒತ್ತಿ. ಸೈನ್ ಇನ್ ಆಗಿಲ್ಲದಿದ್ದರೆ ಅಲ್ಲಿಯೇ ಕೇಳುತ್ತದೆ; ಬರೆದದ್ದು ಹಾಗೆಯೇ ಇರುತ್ತದೆ.',
+    ] },
+    2: 'ಪಾಠದ ಕೊನೆಯ "ತಿದ್ದುಪಡಿ ಆಯ್ಕೆಗಳು" ಒಳಗೆ "ಪಾಠಭೇದ, ಶೋಧನ ಸ್ಥಿತಿ, ದೋಷದ ಸೂಚನೆ" ಒತ್ತಿ. ',
+    5: { h: 'ಬಳಿಕ ಏನಾಗುತ್ತದೆ', ul: [
+      'ಸಂಪಾದಕರು ಪ್ರತಿ ತಿದ್ದುಪಡಿಯನ್ನೂ ನೋಡುತ್ತಾರೆ. ಅವರು ಒಪ್ಪಿದ ಮೇಲೆ ಕೆಲವೇ ನಿಮಿಷಗಳಲ್ಲಿ ತಾಣದಲ್ಲಿ ಕಾಣುತ್ತದೆ.',
+      'ನೀವು ಹೆಸರು ಕೊಟ್ಟಿದ್ದರೆ "ತಿದ್ದುಪಡಿ ಆಯ್ಕೆಗಳು" ಒಳಗೆ "ತಿದ್ದಿದವರು:" ಎಂಬಲ್ಲಿ ಅದು ಕಾಣುತ್ತದೆ.',
+    ] },
+    6: { h: 'ಬದಲಾವಣೆಗಳ ಇತಿಹಾಸ', drop: 1 },
+  },
+  en: {
+    intro: ['Anyone can correct a mistake in Tarkakosha. All you need is an email address; there is no password.'],
+    0: { h: 'Signing in', ul: [
+      'Press "Sign in" in the menu, or write a correction first; you are asked to sign in when you send it.',
+      'Write your email address and press "Send me a code". Write the six-digit code from the email, or open the link in it.',
+      'Your email address is never shown. If you write a name on the "Sign in" page, everyone sees that name beside your accepted corrections.',
+    ] },
+    1: { h: 'Correct a wrong reading', ol: [
+      'At the end of the text of every part there is a "Correct …" button. Press the one for the part that has the mistake. If you select the wrong words first, the cursor goes straight to them.',
+      'The whole text of the part opens for editing. Change only what is wrong and leave the rest as it is. You can type in Devanagari or Kannada script.',
+      'Press "Send the correction". If you have not signed in, you are asked to do so there; what you wrote stays.',
+    ] },
+    2: 'Open "Editing options" at the end of the text and press "Variant reading, proofreading status, report an error". ',
+    5: { h: 'What happens next', ul: [
+      'An editor looks at every correction. Once it is accepted, it appears on the site within a few minutes.',
+      'If you gave a name, it appears after "Corrected by:" in the "Editing options".',
+    ] },
+    6: { h: 'History of changes', drop: 1 },
+  },
+};
+
+/** The guides as this version of the website needs them. */
+export function guidesFor(site) {
+  if (site?.mode !== 'server') return GUIDES;
+  return GUIDES.map((g) => {
+    const own = SERVER_GUIDES[g.lang];
+    return {
+      ...g,
+      intro: own.intro,
+      sections: g.sections.map((s, i) => {
+        const o = own[i];
+        if (typeof o === 'string') return { ...s, p: [o + s.p[0], ...s.p.slice(1)] };
+        if (o?.drop) return { h: o.h, ul: s.ul.slice(o.drop) };
+        return o || s;
+      }),
+    };
+  });
+}
+
+export function viewHelp(site) {
+  const guides = guidesFor(site);
   const body = [h('h1', { tabindex: '-1' }, t('guide'))];
   body.push(h('nav', { class: 'lang-jump', 'aria-label': t('guide') },
-    h('ul', { class: 'plain inline-list' }, GUIDES.map((g) => h('li', {},
+    h('ul', { class: 'plain inline-list' }, guides.map((g) => h('li', {},
       h('a', {
         href: `#help-${g.lang}`,
         lang: g.lang,
@@ -198,7 +299,7 @@ export function viewHelp() {
           target?.scrollIntoView();
         },
       }, g.name))))));
-  for (const g of GUIDES) {
+  for (const g of guides) {
     const sec = h('section', { class: 'guide', lang: g.lang, 'aria-labelledby': `help-${g.lang}` },
       h('h2', { id: `help-${g.lang}`, tabindex: '-1' }, g.title),
       g.intro.map((p) => h('p', {}, p)));

@@ -1,0 +1,61 @@
+# Puts accepted corrections into the texts.
+#
+# A correction sent with the website's own sign-in is a pull request that adds
+# one file to corrections/. Merging it starts this workflow, which changes
+# content/, removes the file and publishes the website.
+name: Apply corrections
+
+on:
+  push:
+    branches: [main]
+    paths: ["corrections/*.json"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: content-write
+  cancel-in-progress: false
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    outputs:
+      applied: ${{ steps.commit.outputs.applied }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python tools/apply_corrections.py --report "$RUNNER_TEMP/report.md"
+      - name: Commit and push
+        id: commit
+        run: |
+          git config user.name "tarkakosha-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A content corrections
+          if git diff --cached --quiet; then echo "applied=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          { echo "Apply corrections from the website"; echo; cat "$RUNNER_TEMP/report.md"; } > "$RUNNER_TEMP/msg.txt"
+          git commit -q -F "$RUNNER_TEMP/msg.txt"
+          # Someone may have pushed meanwhile.
+          git push || { git pull --rebase && git push; }
+          echo "applied=true" >> "$GITHUB_OUTPUT"
+      - name: Tell the owner what could not be applied
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if grep -q "NOT applied" "$RUNNER_TEMP/report.md" 2>/dev/null; then
+            { echo "These corrections were accepted but no longer fit the text. They are kept in corrections/failed/."; echo; grep "NOT applied" "$RUNNER_TEMP/report.md"; } > "$RUNNER_TEMP/issue.md"
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "Corrections that could not be applied" --body-file "$RUNNER_TEMP/issue.md"
+          fi
+
+  # A push made by a workflow does not start other workflows, so publish here.
+  publish:
+    needs: apply
+    if: needs.apply.outputs.applied == 'true' && vars.SERVER_SITE == 'on'
+    uses: ./.github/workflows/server.yml
+    secrets: inherit

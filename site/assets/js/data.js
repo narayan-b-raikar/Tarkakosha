@@ -1,5 +1,9 @@
 // Loads the JSON files made by tools/build.py (or served by tools/serve.py).
+// On the server version of the website (server/README.md) a text comes without its
+// words, the words of one page at a time, and the searches are made by the server.
 import { foldIndic, foldRoman } from './translit.js';
+import { passageToken } from './util.js';
+import { t } from './ui.js';
 
 let site = null;
 let catalog = null;
@@ -7,9 +11,33 @@ let searchRows = null;
 const granthas = new Map();
 
 async function getJson(url) {
-  const res = await fetch(url, { cache: 'no-cache' });
+  const res = await fetch(url, { cache: 'no-cache', headers: site?.mode === 'server' ? { 'X-Tarkakosha': '1' } : {} });
+  if (res.status === 429) throw new Error(t('err_too_fast'));
   if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
   return res.json();
+}
+
+const onServer = () => site?.mode === 'server';
+
+/** Ask the server. An error carries the server's code and a message to show. */
+export async function api(method, path, body) {
+  let res;
+  let data = {};
+  try {
+    res = await fetch(`api/${path}`, {
+      method,
+      headers: { 'X-Tarkakosha': '1', ...(body ? { 'Content-Type': 'application/json' } : {}) },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    data = await res.json();
+  } catch { /* no connection, or not JSON */ }
+  if (!res?.ok) {
+    const code = data.error || 'server';
+    const key = `err_${code}`;
+    const message = t(key);
+    throw Object.assign(new Error(message === key ? t('err_server') : message), { code });
+  }
+  return data;
 }
 
 export async function loadSite() {
@@ -32,8 +60,27 @@ export function findGranthaInfo(id) {
 
 export async function loadGrantha(id) {
   if (!/^[a-z0-9][a-z0-9_-]*$/.test(id)) throw new Error('bad id');
-  if (!granthas.has(id)) granthas.set(id, await getJson(`data/granthas/${id}.json`));
+  if (!granthas.has(id)) granthas.set(id, await getJson(`data/${onServer() ? 'outline' : 'granthas'}/${id}.json`));
   return granthas.get(id);
+}
+
+/** Make sure that the words of one page are there: of one passage, or in a text
+ *  read like a book of every passage under this path. Only the server version
+ *  has anything to do here. */
+export async function loadPage(g, path) {
+  if (!g.outline) return;
+  const pl = Number.isInteger(g.page_level) && g.page_level > 0 ? g.page_level : 0;
+  const page = pl ? path.slice(0, pl) : path;
+  const token = passageToken(g.id, page);
+  g.loaded ||= new Set();
+  if (g.loaded.has(token)) return;
+  const { nodes } = await getJson(`data/text/${g.id}/${token}.json`);
+  for (const full of nodes) {
+    const key = JSON.stringify(full.path);
+    const node = g.nodes.find((n) => JSON.stringify(n.path) === key);
+    if (node) Object.assign(node, full);
+  }
+  g.loaded.add(token);
 }
 
 /** Forget cached data (after a local save) so the next view shows the change. */
@@ -53,6 +100,40 @@ export async function loadSearch() {
     });
   }
   return searchRows;
+}
+
+export const RESULTS_PER_PAGE = 20;
+
+/** One page of a list of results: { total, first, page, rows }. */
+function onePage(results, wanted) {
+  const page = Math.min(wanted, Math.max(1, Math.ceil(results.length / RESULTS_PER_PAGE)));
+  const start = (page - 1) * RESULTS_PER_PAGE;
+  return {
+    total: results.length,
+    first: results.filter((x) => x.group === 0).length,
+    page,
+    rows: results.slice(start, start + RESULTS_PER_PAGE),
+  };
+}
+
+async function askServer(kind, params) {
+  const r = await api('GET', `${kind}?${new URLSearchParams(params)}`);
+  return {
+    total: r.total,
+    first: r.first || 0,
+    page: r.page || 1,
+    rows: r.rows.map((x) => ({ row: { g: x.g, p: x.p, t: x.t, cut: x.cut }, words: r.words, rank: x.rank, group: x.group })),
+  };
+}
+
+export async function searchPage(query, categoryId, page) {
+  if (onServer()) return askServer('search', { q: query, c: categoryId, n: page });
+  return onePage(await search(query, categoryId), page);
+}
+
+export async function koshaPage(query, categoryId, page) {
+  if (onServer()) return askServer('kosha', { q: query, n: page });
+  return onePage(await koshaSearch(query, categoryId), page);
 }
 
 /** Return matching rows. Every word of the query must be present. */
@@ -127,8 +208,10 @@ export async function koshaSearch(query, categoryId) {
   return orderKosha(found, ids, query);
 }
 
-/** Local editing only: send one change to tools/serve.py. */
+/** Local editing: send one change to tools/serve.py. On the server version it
+ *  goes to the owner for review, and nothing changes here until then. */
 export async function postChange(change) {
+  if (onServer()) return api('POST', 'change', change);
   const res = await fetch('api/change', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'X-Tarkakosha': '1' },

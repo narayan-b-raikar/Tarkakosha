@@ -7,8 +7,7 @@ CREATE TABLE IF NOT EXISTS users (
   id TEXT PRIMARY KEY,
   email TEXT NOT NULL UNIQUE,
   name TEXT NOT NULL DEFAULT '',
-  created INTEGER NOT NULL,
-  seen INTEGER NOT NULL
+  created INTEGER NOT NULL
 );
 -- A sign-in that was asked for and not finished. Codes and links are kept only
 -- as keyed hashes, and a row is removed when it is used or an hour old.

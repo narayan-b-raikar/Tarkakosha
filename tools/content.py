@@ -58,6 +58,8 @@ Proofreading and corrections.  A passage may also carry
     "status"   "proofread" (checked once) or "verified" (checked again);
                no key means it has not been proofread yet
     "editors"  GitHub user names of the people whose changes were applied
+    "contributors"  names given by readers whose corrections came through the
+               website's own sign-in and were accepted (never an address)
 
 and a section may carry "variants", other readings of words in it with their
 source: [{"anchor": "words in the text", "reading": "...", "source": "..."}].
@@ -332,7 +334,21 @@ def clean_node_extras(n):
         if len(seen) > MAX_EDITORS:
             raise ContentError("too many editors")
         out["editors"] = seen
+    contributors = n.get("contributors")
+    if contributors:
+        if not isinstance(contributors, list) or not all(
+                isinstance(c, str) and c == clean_person(c) and c for c in contributors):
+            raise ContentError("contributors must be a list of names")
+        out["contributors"] = list(dict.fromkeys(contributors))[-MAX_EDITORS:]
     return out
+
+
+def clean_person(name):
+    """The name a reader wants shown beside a correction; an address is refused."""
+    s = re.sub(r"\s+", " ", re.sub(r"[\x00-\x1f\x7f]", " ", nfc(name))).strip()
+    if len(s) > 60 or re.search(r"[@<>\[\]()`*_#|\\]|https?:|www\.", s, re.I):
+        raise ContentError("this can't be shown as a name")
+    return s
 
 
 def clean_sections(sections, node_path=None, check_notes=True):
@@ -837,3 +853,96 @@ def apply_fix(root, fix, login="", issue=None, date=""):
     hist.append(entry)
     write_json(history_file(root, gid), hist[-MAX_HISTORY:])
     return summary, entry
+
+
+# --------------------------------------------------------------------------
+# Corrections sent with the website's own sign-in (tools/apply_corrections.py)
+# --------------------------------------------------------------------------
+
+def replace_all_at_once(text, edits):
+    """Put every edit into the text as it stands now.
+
+    The words of each edit must occur exactly once in the text and no two edits
+    may touch each other, so the order of the edits does not matter and a
+    correction can never change the wrong place.
+    """
+    places = []
+    for e in edits:
+        find = nfc(e.get("find")).replace("\r\n", "\n")
+        repl = nfc(e.get("replace")).replace("\r\n", "\n")
+        if not find.strip():
+            raise ContentError("the words to look for are empty")
+        if len(find) > MAX_FIX or len(repl) > MAX_FIX:
+            raise ContentError("the words are too long")
+        if find == repl:
+            raise ContentError("the corrected words are the same as the old ones")
+        at = text.find(find)
+        if at < 0:
+            raise ContentError(f"these words are not in the text now: {find[:80]!r}")
+        # Places that overlap count too: "च च" stands twice in "च च च".
+        if text.find(find, at + 1) >= 0:
+            raise ContentError(f"these words occur more than once in the text: {find[:80]!r}")
+        places.append((at, at + len(find), repl))
+    places.sort()
+    for a, b in zip(places, places[1:]):
+        if b[0] < a[1]:
+            raise ContentError("two changes touch the same words")
+    for start, end, repl in reversed(places):
+        text = text[:start] + repl + text[end:]
+    return text.rstrip()
+
+
+def apply_web_correction(root, c):
+    """Apply one file of corrections/ and return a one-line summary."""
+    kind = c.get("kind")
+    name = clean_person(c.get("name") or "")
+    if kind == "passage":
+        change = {k: c[k] for k in ("category_id", "grantha_id", "grantha_name", "path", "original_path",
+                                    "sections", "levels", "section_names") if c.get(k)}
+        change.setdefault("path", [])
+        return apply_change(root, {"action": "save", **change})
+    if kind == "correction":
+        root = Path(root)
+        data = load(root)
+        gid = str(c.get("grantha_id") or "")
+        g = data["granthas"].get(gid)
+        if not g:
+            raise ContentError(f"grantha {gid!r} not found")
+        path = clean_path(c.get("path") or [])
+        node = next((n for n in g.get("nodes", []) if clean_path(n.get("path", [])) == path), None)
+        if node is None:
+            raise ContentError("the passage was not found; it may have been moved")
+        part, secs = c.get("part"), node.get("sections", [])
+        if not isinstance(part, int) or not 1 <= part <= len(secs):
+            raise ContentError(f"this passage has no part number {part}")
+        sec = secs[part - 1]
+        if nfc(c.get("heading")).strip() != nfc(sec.get("heading")).strip():
+            raise ContentError(f"part {part} is now called {sec.get('heading')!r}, not {c.get('heading')!r}")
+        edits = c.get("edits") or []
+        if not edits:
+            raise ContentError("there is nothing to change")
+        sec["text"] = replace_all_at_once(nfc(sec["text"]), edits)
+        entries = [{"kind": kind, "path": path, "heading": sec.get("heading", ""),
+                    "before": nfc(e.get("find")), "after": nfc(e.get("replace"))} for e in edits]
+        write_json(data["files"][gid], normalized_grantha(g))
+        summary = f"Corrected {gid}: {' › '.join(path)}, part {part}"
+    else:
+        fix = {k: c.get(k) for k in ("kind", "grantha_id", "path", "part", "heading", "find", "reading", "source", "status")}
+        summary, _ = apply_fix(root, fix, date=c.get("date") or "")
+        gid = fix["grantha_id"]
+        # apply_fix has written its own entry; it is completed below.
+        entries = [read_history(root, gid).pop()]
+        write_json(history_file(root, gid), read_history(root, gid)[:-1])
+        path = entries[0]["path"]
+    if name:
+        gfile = load(root)["files"][gid]
+        g = read_json(gfile)
+        for n in g["nodes"]:
+            if clean_path(n.get("path", [])) == path:
+                n["contributors"] = [x for x in n.get("contributors") or [] if x != name] + [name]
+        write_json(gfile, normalized_grantha(g))
+    hist = read_history(root, gid)
+    for e in entries:
+        hist.append({**e, "date": c.get("date") or "", "login": "", "name": name, "id": c.get("id") or ""})
+    write_json(history_file(root, gid), hist[-MAX_HISTORY:])
+    return summary

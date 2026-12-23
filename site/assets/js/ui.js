@@ -75,6 +75,7 @@ export const href = {
     const qs = new URLSearchParams(params).toString();
     return `#/fix${qs ? `?${qs}` : ''}`;
   },
+  account: () => '#/account',
   help: () => '#/help',
   about: () => '#/about',
 };
@@ -120,6 +121,8 @@ export function parseRoute(hash = location.hash) {
       f: params.get('f') || '',
       r: params.get('r') || '',
     };
+    case 'account': return { name: 'account' };
+    case 'signin': return { name: 'signin', token: params.get('t') || '' };
     case 'help': return { name: 'help' };
     case 'about': return { name: 'about' };
     default: return { name: 'notfound' };

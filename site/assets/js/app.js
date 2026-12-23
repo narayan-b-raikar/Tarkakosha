@@ -5,13 +5,16 @@ import {
   settings, loadSettings, saveSettings, t, tx, contentLang, href, parseRoute,
 } from './ui.js';
 import {
-  loadSite, loadCatalog, loadGrantha, findGranthaInfo, search, koshaSearch, postChange, loadHistory,
+  loadSite, loadCatalog, loadGrantha, loadPage, findGranthaInfo, searchPage, koshaPage, postChange, loadHistory,
+  RESULTS_PER_PAGE,
 } from './data.js';
 import { kndaToDeva, hasKannada, hasDevanagari } from './translit.js';
 import {
   renderEditor, editorIsDirty, buildTree, sectionsForNode, issueUrl, groupParts, partToggle,
 } from './editor.js';
 import { renderFix, passageToken, fixableParts } from './fix.js';
+import { editHere } from './edit.js';
+import { viewAccount, viewSignInLink } from './account.js';
 import { viewHelp } from './help.js';
 import { homeBody, homeTitle, workList, editionsOf, KOSHA_CATEGORY } from './home.js';
 import { splitNoteMarks } from './notes.js';
@@ -440,7 +443,7 @@ function editActions(gid, path, isNode, info) {
   const p = JSON.stringify(path);
   const list = h('ul', { class: 'tools-list' });
   const add = (el) => list.append(h('li', {}, el));
-  if (isNode) add(h('a', { href: href.fix({ g: gid, p }) }, t('edit_part')));
+  if (isNode) add(h('a', { href: href.fix({ g: gid, p }) }, t(site.mode === 'server' ? 'edit_other' : 'edit_part')));
   add(h('a', { href: href.contribute({ g: gid, p, mode: 'child' }) }, t('add_inside')));
   const src = sourceLink(info);
   if (src) { src.className = ''; add(src); }
@@ -525,7 +528,7 @@ const githubUser = (login) => (LOGIN.test(login || '')
 function passageInfo(node) {
   const box = h('div', { class: 'passage-info' },
     h('p', { class: 'status-line' }, t('status_label', { status: t(`st_${node.status || 'none'}`) })));
-  const eds = (node.editors || []).map(githubUser).filter(Boolean);
+  const eds = [...(node.editors || []).map(githubUser).filter(Boolean), ...(node.contributors || [])];
   if (eds.length) {
     const items = [];
     eds.forEach((a, i) => { if (i) items.push(', '); items.push(a); });
@@ -596,7 +599,7 @@ function historyBox(g, node) {
     const rows = (await loadHistory(g.id)).filter(mine).reverse();
     if (!rows.length) { list.replaceChildren(h('p', {}, t('history_none'))); return; }
     list.replaceChildren(h('h2', {}, t('history')), h('ol', { class: 'history-entries' }, rows.map((e) => {
-      const who = githubUser(e.login) || '–';
+      const who = githubUser(e.login) || e.name || '–';
       const li = h('li', {},
         h('p', {}, h('strong', {}, t(`h_${e.kind}`)),
           e.heading ? [' (', h('span', { lang: L }, tx(e.heading)), ')'] : null,
@@ -605,7 +608,7 @@ function historyBox(g, node) {
         li.append(h('p', {}, t('h_before'), ' ', h('span', { lang: L }, tx(e.before || ''))),
           h('p', {}, t('h_after'), ' ', h('span', { lang: L }, tx(e.after || ''))));
         const n = parts.findIndex((p) => JSON.stringify(p.path) === JSON.stringify(e.path) && p.heading === e.heading);
-        if (e.after && n >= 0 && (site.repo || site.mode === 'local')) {
+        if (e.after && n >= 0 && (site.repo || site.mode !== 'static')) {
           li.append(h('p', {}, h('a', {
             href: href.fix({ g: g.id, p: JSON.stringify(node.path), s: String(n + 1), k: 'correction', f: e.after, r: e.before || '' }),
           }, t('undo'))));
@@ -671,6 +674,7 @@ async function viewNode(route) {
   if (!item) return viewNotFound();
   const book = pl > 0 && path.length === pl;
   const node = item.index >= 0 ? g.nodes[item.index] : null;
+  if (book || node) await loadPage(g, path);
 
   const L = contentLang();
   const crumbs = [
@@ -708,15 +712,23 @@ async function viewNode(route) {
     if (!parts.length) art.append(h('p', { class: 'muted' }, t('empty_part')));
     const shown = loadShownParts(g.id);
     const toggles = [];
+    // On the server version a part is corrected where it stands.
+    const fixable = site.mode === 'server' && !g.view_of ? fixableParts(g, node) : [];
     // One part of the passage.  A commentary the reader may show or hide has a
     // button for a heading (aria-expanded tells its state), and the reader's
     // choice is kept for the whole text.
     const partSection = (s, i, level) => {
       const toggle = partToggle(g, s.heading);
       const cls = s.members.length ? 'text-section joint' : 'text-section';
+      let words = paragraphs(s.text, `s${i + 1}`);
+      const owner = fixable.find((p) => p.heading === (s.heading || '') && p.text === s.text);
+      if (owner && s.text.trim()) {
+        const wordsEl = h('div', {}, ...words);
+        words = [wordsEl, editHere({ ...owner, grantha_id: g.id, title: g.name_sa }, wordsEl)];
+      }
       const content = [
         s.members.length ? jointNote(g.id, s.members, path) : null,
-        ...paragraphs(s.text, `s${i + 1}`),
+        ...words,
         noteList(s, `s${i + 1}`, !!s.heading, level),
         variantList(s, !!s.heading, level)];
       let sec;
@@ -740,7 +752,7 @@ async function viewNode(route) {
       } else {
         sec = h('section', { class: cls }, s.heading ? h(`h${level}`, { lang: L }, tx(s.heading)) : null, ...content);
       }
-      corrections.push(h('li', {}, correctLink(g.id, path, i + 1, s.heading, sec)));
+      if (site.mode !== 'server') corrections.push(h('li', {}, correctLink(g.id, path, i + 1, s.heading, sec)));
       return sec;
     };
     for (const item of groupParts(g, parts)) {
@@ -804,29 +816,26 @@ async function viewNode(route) {
 function escapeRe(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
 
 /** A short piece of the text around the first found word, or its beginning. */
-function snippet(text, words, fromStart = false) {
+function snippet(text, words, fromStart = false, cut = false) {
   const raw = String(text).replace(/\s+/g, ' ').trim();
   if (!words.length) return [tx(raw.slice(0, 180)) + (raw.length > 180 ? '…' : '')];
   let at = -1;
   if (!fromStart) for (const w of words) { at = raw.indexOf(w); if (at >= 0) break; }
   // Begin at a whole word, not inside a syllable.
   const start = at > 60 ? Math.min(at, raw.indexOf(' ', at - 60) + 1) : 0;
-  const piece = (start > 0 ? '…' : '') + raw.slice(start, start + 180) + (raw.length > start + 180 ? '…' : '');
+  const piece = (start > 0 || cut ? '…' : '') + raw.slice(start, start + 180) + (raw.length > start + 180 ? '…' : '');
   const pattern = new RegExp(`(${words.map(escapeRe).join('|')})`, 'g');
   return piece.split(pattern).map((part, i) => (i % 2 ? h('mark', {}, tx(part)) : tx(part)));
 }
 
-const RESULTS_PER_PAGE = 20;
-
 /** One page of a numbered list of results. The results of one text stand under
  *  its name; the numbers run on through all pages. */
-function resultPages(results, wanted, count, pageHref) {
-  if (!results.length) return [h('p', { id: 'results-status', tabindex: '-1' }, t('search_none'))];
+function resultPages(found, count, pageHref) {
+  if (!found.total) return [h('p', { id: 'results-status', tabindex: '-1' }, t('search_none'))];
   const L = contentLang();
-  const pages = Math.ceil(results.length / RESULTS_PER_PAGE);
-  const page = Math.min(wanted, pages);
+  const pages = Math.ceil(found.total / RESULTS_PER_PAGE);
+  const { page, rows: shown } = found;
   const start = (page - 1) * RESULTS_PER_PAGE;
-  const shown = results.slice(start, start + RESULTS_PER_PAGE);
   const where = t('results_page', { p: page, of: pages, a: start + 1, b: start + shown.length });
   const out = [h('p', { id: 'results-status', tabindex: '-1' }, count, pages > 1 ? `. ${where}` : '')];
   let list = null;
@@ -850,7 +859,7 @@ function resultPages(results, wanted, count, pageHref) {
     }
     list.append(h('li', {},
       h('a', { href: href.node(row.g, row.p), lang: L }, pathLabel(row.p)),
-      h('p', { lang: L, class: 'snippet' }, snippet(row.t, words, rank < 2))));
+      h('p', { lang: L, class: 'snippet' }, snippet(row.t, words, rank < 2, row.cut))));
   });
   if (pages > 1) {
     const link = (n, rel) => h('a', { href: pageHref(n), rel, class: `btn btn-quiet pager-${rel}` },
@@ -882,8 +891,8 @@ async function viewSearch(route) {
     h('p', { class: 'muted', id: 'search-hint' }, t('search_hint'))];
 
   if (route.q.trim()) {
-    const results = await search(kndaToDeva(route.q), route.c);
-    body.push(...resultPages(results, route.n, t('search_count', { n: results.length }),
+    const found = await searchPage(kndaToDeva(route.q), route.c, route.n);
+    body.push(...resultPages(found, t('search_count', { n: found.total }),
       (n) => href.search(route.q, route.c, n)));
   }
   return { title: `${t('search_results')}${route.q ? `: ${route.q}` : ''} – ${t('site_title')}`, body, focus: route.q.trim() ? '#results-status' : null };
@@ -915,10 +924,10 @@ async function viewKosha(route) {
   ].filter(Boolean);
 
   if (route.q.trim()) {
-    const results = await koshaSearch(kndaToDeva(route.q), KOSHA_CATEGORY);
-    const k = results.filter((x) => x.group === 0).length;
-    body.push(...resultPages(results, route.n,
-      t('kosha_count', { n: results.length, k, m: results.length - k }), (n) => href.kosha(route.q, n)));
+    const found = await koshaPage(kndaToDeva(route.q), KOSHA_CATEGORY, route.n);
+    const k = found.first;
+    body.push(...resultPages(found,
+      t('kosha_count', { n: found.total, k, m: found.total - k }), (n) => href.kosha(route.q, n)));
   }
   return { title: `${t('kosha_search')}${route.q ? `: ${route.q}` : ''} – ${t('site_title')}`, body, focus: route.q.trim() ? '#results-status' : null };
 }
@@ -926,7 +935,7 @@ async function viewKosha(route) {
 function viewAbout() {
   const body = [
     h('h1', { tabindex: '-1' }, t('about')),
-    h('p', {}, t('about_text')),
+    h('p', {}, t(site.mode === 'server' ? 'about_text_server' : 'about_text')),
     h('p', {}, t('about_access')),
     h('p', {}, t('license')),
   ];
@@ -983,7 +992,9 @@ async function route({ keepFocus = false } = {}) {
       case 'kosha': result = await viewKosha(r); break;
       case 'contribute': result = await renderEditor(r, site); break;
       case 'fix': result = await renderFix(r, site); break;
-      case 'help': result = viewHelp(); break;
+      case 'account': result = site.mode === 'server' ? await viewAccount() : viewNotFound(); break;
+      case 'signin': result = site.mode === 'server' ? viewSignInLink(r) : viewNotFound(); break;
+      case 'help': result = viewHelp(site); break;
       case 'about': result = viewAbout(); break;
       default: result = viewNotFound();
     }
@@ -1040,6 +1051,7 @@ async function init() {
   wireHeader();
   try { site = await loadSite(); } catch { site = { mode: 'static' }; }
   if (site.mode === 'local') document.getElementById('local-badge').hidden = false;
+  if (site.mode === 'server') document.getElementById('nav-account').hidden = false;
   try {
     renderSearchScope(await loadCatalog());
   } catch (err) {

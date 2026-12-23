@@ -6,3 +6,7 @@ node_modules/
 # The old login file must never come back.
 Data/users.json
 Instructions for claude.txt
+# The server: built files, local state and local secrets.
+server/dist/
+server/.wrangler/
+server/.dev.vars*

@@ -5,6 +5,9 @@ name: Deploy website
 on:
   push:
     branches: [main]
+    # A merged correction is first put into the texts (corrections.yml), which
+    # then publishes.
+    paths-ignore: ["corrections/**"]
   # While the Pages source is still "Deploy from a branch", GitHub also publishes
   # the README over the website after every push. Publish the website again then.
   workflow_run:
@@ -58,9 +61,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh label create contribution --repo "$GITHUB_REPOSITORY" --color 1d76db --description "Text sent through the website" --force
-          gh label create approved --repo "$GITHUB_REPOSITORY" --color 0e8a16 --description "A maintainer approved it; it is added automatically" --force
+          gh label create approved --repo "$GITHUB_REPOSITORY" --color 0e8a16 --description "Accepted by a maintainer without the pull request" --force
           gh label create correction --repo "$GITHUB_REPOSITORY" --color 5319e7 --description "A correction, variant reading or status sent through the website" --force
-          gh label create needs-review --repo "$GITHUB_REPOSITORY" --color fbca04 --description "Waits for an editor; add approved to apply it" --force
+          gh label create needs-review --repo "$GITHUB_REPOSITORY" --color fbca04 --description "Waits for an editor: merge its pull request to accept it" --force
           gh label create applied --repo "$GITHUB_REPOSITORY" --color 0e8a16 --description "Applied to the website" --force
           gh label create report --repo "$GITHUB_REPOSITORY" --color d93f0b --description "An error reported by a reader" --force
           gh label create discussion --repo "$GITHUB_REPOSITORY" --color c5def5 --description "Discussion about a passage" --force

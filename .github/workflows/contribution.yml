@@ -1,37 +1,50 @@
-# Applies contributions and corrections sent through the website.
+# Receives the corrections and texts that readers send from the website.
 #
-# Every contribution arrives as a GitHub issue (the website fills in the form).
-#  - From a trusted contributor it is applied at once: the repository's owner,
-#    members and collaborators, and anyone who already has TRUST_AFTER applied
-#    changes (5 unless the repository variable TRUST_AFTER says otherwise).
-#  - From anyone else it waits; a maintainer applies it by adding the label
-#    "approved", or closes the issue to reject it.
-#  - Deleting a passage always waits for a maintainer, and an error report
-#    ("report") is never applied automatically.
-# The change is committed in the contributor's name and the website is republished.
-name: Apply contribution
+# A reader corrects the text on the website; the website opens a filled-in GitHub
+# issue and the reader presses "Create". This workflow turns that issue into a
+# pull request with one small file in corrections/. Merging the pull request
+# accepts the change (corrections.yml then puts it into the texts); closing it
+# rejects the change.
+#
+#  - What people with write access send themselves is put into the texts at once.
+#  - Removing a passage is always a pull request.
+#  - An error report has nothing to apply; it stays open as an issue.
+#  - A maintainer can also accept a change by adding the label "approved".
+#  - The repository variable TRUST_AFTER, when set to a number, also applies the
+#    changes of readers who already have that many accepted changes at once.
+#
+# One-time setting: Settings > Actions > General > Workflow permissions >
+# "Allow GitHub Actions to create and approve pull requests".
+name: Receive corrections
 
 on:
   issues:
     types: [opened, labeled]
 
 permissions:
-  contents: write
-  issues: write
-
-concurrency:
-  group: content-write
-  cancel-in-progress: false
+  contents: read
 
 jobs:
-  apply:
+  receive:
     if: >-
       (contains(github.event.issue.labels.*.name, 'contribution') || contains(github.event.issue.labels.*.name, 'correction'))
       && github.event.issue.state == 'open'
       && (github.event.action == 'opened' || github.event.label.name == 'approved')
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+      pages: read
     outputs:
-      applied: ${{ steps.commit.outputs.applied }}
+      applied: ${{ steps.apply.outputs.applied }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      NUMBER: ${{ github.event.issue.number }}
+      AUTHOR: ${{ github.event.issue.user.login }}
+      AUTHOR_ID: ${{ github.event.issue.user.id }}
+      MAIN: ${{ github.event.repository.default_branch }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -41,93 +54,107 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Decide whether it can be applied now
+      - name: Read the change and try it on the texts
+        id: read
+        run: |
+          site=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .html_url 2>/dev/null) || site=""
+          if python tools/issue_to_correction.py --event "$GITHUB_EVENT_PATH" --out "$RUNNER_TEMP/c" --site "$site"; then
+            echo "kind=$(cat "$RUNNER_TEMP/c/kind")" >> "$GITHUB_OUTPUT"
+          elif [ -s "$RUNNER_TEMP/c/problem.md" ]; then
+            echo "kind=problem" >> "$GITHUB_OUTPUT"
+          else
+            exit 1
+          fi
+
+      - name: Say what is wrong with it
+        if: steps.read.outputs.kind == 'problem'
+        run: |
+          gh issue comment "$NUMBER" --body-file "$RUNNER_TEMP/c/problem.md"
+          gh issue edit "$NUMBER" --remove-label approved --add-label needs-review || true
+
+      - name: Thank for a report
+        if: steps.read.outputs.kind == 'report' && github.event.action == 'opened'
+        run: |
+          gh issue comment "$NUMBER" --body "धन्यवादः। Thank you for the report. An editor will look at it."
+          gh issue edit "$NUMBER" --add-label report
+
+      - name: Decide whether it goes into the texts at once
         id: decide
+        if: steps.read.outputs.kind != 'problem' && steps.read.outputs.kind != 'report'
         env:
-          GH_TOKEN: ${{ github.token }}
           ACTION: ${{ github.event.action }}
           SENDER: ${{ github.event.sender.login }}
-          AUTHOR: ${{ github.event.issue.user.login }}
-          ASSOC: ${{ github.event.issue.author_association }}
-          NUMBER: ${{ github.event.issue.number }}
-          TRUST_AFTER: ${{ vars.TRUST_AFTER || '5' }}
+          KIND: ${{ steps.read.outputs.kind }}
+          TRUST_AFTER: ${{ vars.TRUST_AFTER }}
         run: |
-          kind=$(python tools/issue_to_content.py --event "$GITHUB_EVENT_PATH" --summary /dev/null --kind-only)
-          echo "kind: $kind"
-          go=no
-          if [ "$ACTION" = "labeled" ]; then
-            perm=$(gh api "repos/$GITHUB_REPOSITORY/collaborators/$SENDER/permission" --jq .permission)
-            echo "permission of the approver: $perm"
-            case "$perm" in admin|maintain|write) go=yes;; *) echo "Only maintainers can approve.";; esac
-          elif [ "$kind" = "report" ]; then
-            gh issue comment "$NUMBER" --repo "$GITHUB_REPOSITORY" --body "धन्यवादः। Thank you for the report. An editor will look at it."
-            gh issue edit "$NUMBER" --repo "$GITHUB_REPOSITORY" --add-label report
-          elif [ "$kind" = "delete" ] || [ "$kind" = "unknown" ]; then
-            go=no
-          else
-            case "$ASSOC" in OWNER|MEMBER|COLLABORATOR) go=yes;; esac
-            if [ "$go" = no ]; then
-              done_count=$(gh api -X GET search/issues -f q="repo:$GITHUB_REPOSITORY is:issue label:applied author:$AUTHOR" --jq .total_count || echo 0)
-              echo "applied changes by this contributor: $done_count (trusted from $TRUST_AFTER)"
-              if [ "$done_count" -ge "$TRUST_AFTER" ]; then go=yes; fi
+          may_write() {
+            perm=$(gh api "repos/$GITHUB_REPOSITORY/collaborators/$1/permission" --jq .permission 2>/dev/null) || perm=none
+            case "$perm" in admin|maintain|write) return 0;; *) return 1;; esac
+          }
+          how=propose
+          if [ "$ACTION" = labeled ]; then
+            if may_write "$SENDER"; then how=apply; else how=nothing; fi
+          elif [ "$KIND" != delete ]; then
+            if may_write "$AUTHOR"; then
+              how=apply
+            elif [[ "$TRUST_AFTER" =~ ^[1-9][0-9]*$ ]]; then
+              count=$(gh api -X GET search/issues -f q="repo:$GITHUB_REPOSITORY is:issue label:applied author:$AUTHOR" --jq .total_count) || count=0
+              if [ "$count" -ge "$TRUST_AFTER" ]; then how=apply; fi
             fi
           fi
-          if [ "$go" = no ] && [ "$ACTION" = "opened" ] && [ "$kind" != "report" ]; then
-            gh issue edit "$NUMBER" --repo "$GITHUB_REPOSITORY" --add-label needs-review
-            gh issue comment "$NUMBER" --repo "$GITHUB_REPOSITORY" --body "धन्यवादः। Thank you. An editor will review this change soon. After $TRUST_AFTER of your changes have been applied, your later changes go live at once."
-          fi
-          echo "go=$go" >> "$GITHUB_OUTPUT"
+          echo "$how"
+          echo "how=$how" >> "$GITHUB_OUTPUT"
 
-      - name: Apply the change
-        id: apply
-        if: steps.decide.outputs.go == 'yes'
-        run: python tools/issue_to_content.py --event "$GITHUB_EVENT_PATH" --summary "$RUNNER_TEMP/summary.md"
-
-      - name: Commit and push in the contributor's name
-        id: commit
-        if: steps.decide.outputs.go == 'yes'
-        env:
-          NUMBER: ${{ github.event.issue.number }}
-          AUTHOR: ${{ github.event.issue.user.login }}
-          AUTHOR_ID: ${{ github.event.issue.user.id }}
+      - name: Make a pull request
+        if: steps.decide.outputs.how == 'propose'
         run: |
+          c="$RUNNER_TEMP/c"; branch="correction/issue-$NUMBER"
           git config user.name "tarkakosha-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add content
-          if git diff --cached --quiet; then
-            echo "Nothing changed." > "$RUNNER_TEMP/summary.md"
-            echo "applied=false" >> "$GITHUB_OUTPUT"
-            exit 0
+          git checkout -q -b "$branch"
+          mkdir -p corrections
+          cp "$c/correction.json" "corrections/$(cat "$c/file")"
+          git add corrections
+          git commit -q -F "$c/title" --author "$AUTHOR <$AUTHOR_ID+$AUTHOR@users.noreply.github.com>"
+          git push -q --force origin "$branch"
+          gh issue edit "$NUMBER" --add-label needs-review || true
+          if url=$(gh pr create --base "$MAIN" --head "$branch" --title "$(cat "$c/title")" --body-file "$c/body.md"); then
+            gh issue comment "$NUMBER" --body "धन्यवादः। Thank you. The change now waits for the editor: $url"
+          else
+            # The change is safe in this issue; the editor can still accept it with the label.
+            gh issue comment "$NUMBER" --body "धन्यवादः। Thank you. An editor will look at this change. (Editors: add the label \`approved\` to accept it.)"
+            echo "::error::GitHub did not allow this workflow to make a pull request. Turn on Settings > Actions > General > Allow GitHub Actions to create and approve pull requests (for an organization, first in the organization's settings)."
+            exit 1
           fi
-          printf 'Apply #%s by @%s\n' "$NUMBER" "$AUTHOR" > "$RUNNER_TEMP/msg.txt"
-          git commit -F "$RUNNER_TEMP/msg.txt" --author "$AUTHOR <$AUTHOR_ID+$AUTHOR@users.noreply.github.com>"
-          git push
-          echo "applied=true" >> "$GITHUB_OUTPUT"
 
-      - name: Thank and close the issue
-        if: steps.decide.outputs.go == 'yes'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          NUMBER: ${{ github.event.issue.number }}
+      - name: Put it into the texts
+        id: apply
+        if: steps.decide.outputs.how == 'apply'
         run: |
-          gh issue comment "$NUMBER" --repo "$GITHUB_REPOSITORY" --body-file "$RUNNER_TEMP/summary.md"
-          gh label create applied --repo "$GITHUB_REPOSITORY" --color 0e8a16 --description "Applied to the website" --force >/dev/null || true
-          gh issue edit "$NUMBER" --repo "$GITHUB_REPOSITORY" --add-label applied --remove-label needs-review || true
-          gh issue close "$NUMBER" --repo "$GITHUB_REPOSITORY"
+          c="$RUNNER_TEMP/c"
+          git config user.name "tarkakosha-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # Someone may push meanwhile: then start again from the newest texts.
+          for try in 1 2 3 4 5; do
+            git fetch -q origin "$MAIN" && git reset -q --hard "origin/$MAIN"
+            mkdir -p corrections
+            cp "$c/correction.json" "corrections/$(cat "$c/file")"
+            python tools/apply_corrections.py --report "$RUNNER_TEMP/report.md"
+            [ ! -e "corrections/failed/$(cat "$c/file")" ] || { echo "It no longer fits the text."; exit 1; }
+            git add -A content corrections
+            printf 'Apply #%s by @%s\n' "$NUMBER" "$AUTHOR" > "$RUNNER_TEMP/msg.txt"
+            git commit -q -F "$RUNNER_TEMP/msg.txt" --author "$AUTHOR <$AUTHOR_ID+$AUTHOR@users.noreply.github.com>"
+            if git push -q origin "HEAD:$MAIN"; then echo "applied=true" >> "$GITHUB_OUTPUT"; break; fi
+            [ "$try" -lt 5 ] || exit 1
+          done
+          gh issue edit "$NUMBER" --add-label applied --remove-label needs-review || true
+          gh pr close "correction/issue-$NUMBER" --delete-branch 2>/dev/null || true
+          gh issue close "$NUMBER" --comment "धन्यवादः। Thank you. The change is now in the texts; the website shows it in a few minutes."
 
-      - name: Explain what went wrong
-        if: failure() && steps.apply.outcome == 'failure'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          NUMBER: ${{ github.event.issue.number }}
-        run: |
-          gh issue comment "$NUMBER" --repo "$GITHUB_REPOSITORY" --body-file "$RUNNER_TEMP/summary.md"
-          gh issue edit "$NUMBER" --repo "$GITHUB_REPOSITORY" --remove-label approved --add-label needs-review || true
-
-  # Pushes made by this workflow do not start other workflows, so publish here.
-  deploy:
-    needs: apply
-    if: needs.apply.outputs.applied == 'true'
+  # A push made by a workflow does not start other workflows, so publish here.
+  publish:
+    needs: receive
+    if: needs.receive.outputs.applied == 'true'
     permissions:
       contents: read
       pages: write

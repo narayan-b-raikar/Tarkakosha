@@ -302,3 +302,11 @@ input[aria-invalid="true"], textarea[aria-invalid="true"] { border: 2px solid va
 .inline-search { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.75rem 0; }
 .inline-search label { flex-basis: 100%; font-weight: 600; }
 .inline-search input { flex: 1 1 14rem; max-width: 32rem; min-width: 0; }
+
+/* ---------- correcting a part where it stands ---------- */
+.edit-here { margin: 0.25rem 0 1rem; }
+.edit-form .edit-text { width: 100%; font-size: 1.05em; line-height: 1.8; }
+.field-error { color: var(--danger); font-weight: 600; }
+.field-error:empty { margin: 0; }
+.packed { width: 100%; overflow-wrap: anywhere; }
+@media print { .edit-here { display: none !important; } }

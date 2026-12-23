@@ -1,0 +1,20 @@
+name: "जालस्थाने कृतं संशोधनम् (Correction made on the website)"
+description: "The website fills this in when a text is corrected there. Please start on the website, not here."
+title: "संशोधनम्: "
+labels: ["correction"]
+body:
+  - type: input
+    id: place
+    attributes:
+      label: "स्थानम् (Place)"
+  - type: textarea
+    id: changes
+    attributes:
+      label: "परिवर्तनानि (Changes)"
+      description: "Only for reading. What is sent is in the next field."
+  - type: textarea
+    id: data
+    attributes:
+      label: "जालस्थानाय (For the website: please leave as it is)"
+    validations:
+      required: true

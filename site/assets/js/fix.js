@@ -9,7 +9,8 @@ import { h, announce } from './util.js';
 import { t, tx, contentLang, href } from './ui.js';
 import { loadGrantha, findGranthaInfo, loadCatalog, postChange } from './data.js';
 import { kndaToDeva, hasKannada, hasDevanagari } from './translit.js';
-import { sectionsForNode, issueUrl, MAX_URL } from './editor.js';
+import { sectionsForNode, issueUrl } from './editor.js';
+import { fits, sendLink } from './send.js';
 
 export const KINDS = ['correction', 'variant', 'status', 'report'];
 export const STATUSES = ['', 'proofread', 'verified'];
@@ -259,8 +260,17 @@ export async function renderFix(route, site) {
     }
 
     const fields = fixIssueFields({ kind, grantha, viewPath: node.path, part, values });
-    const url = issueUrl({ ...site, issue_template: 'correction.yml' }, fields);
-    if (url.length > MAX_URL) { showErrors([[t('err_too_long'), findInput]]); return; }
+    let url = issueUrl({ ...site, issue_template: 'correction.yml' }, fields);
+    if (!fits(url)) {
+      const change = { kind, grantha_id: grantha.id, path: part ? part.path : node.path, note: values.note.trim() };
+      if (kind === 'status') change.status = values.status;
+      else if (part) Object.assign(change, { part: part.part, heading: part.heading, find: values.find });
+      if (kind === 'correction') { delete change.find; change.edits = [{ find: values.find, replace: values.replace }]; }
+      if (kind === 'variant') Object.assign(change, { reading: values.reading, source: values.source });
+      const link = await sendLink(site, { title: fields.title, place: [grantha.name_sa, ...node.path].join(' › '), change });
+      if (link.packed) { showErrors([[t('err_too_long'), findInput]]); return; }
+      url = link.url;
+    }
     window.open(url, '_blank', 'noopener');
     result.replaceChildren(h('p', {}, t('fx_sent')),
       h('p', {}, h('a', { href: url, target: '_blank', rel: 'noopener' }, t('open_github'))));

@@ -9,8 +9,8 @@ import { h, announce } from './util.js';
 import { t, tx, contentLang, href } from './ui.js';
 import { loadCatalog, loadGrantha, postChange } from './data.js';
 import { kndaToDeva, hasKannada } from './translit.js';
+import { formUrl, fits, sendLink, pasteBox } from './send.js';
 
-export const MAX_URL = 7000;
 let dirty = false;
 
 export function editorIsDirty() { return dirty; }
@@ -140,11 +140,7 @@ export function partNames(structure, grantha) {
   return structure.section_names.length ? structure.section_names : usedHeadings(grantha);
 }
 
-export function issueUrl(site, fields) {
-  const params = new URLSearchParams({ template: site.issue_template || 'contribution.yml' });
-  for (const [k, v] of Object.entries(fields)) if (v) params.set(k, v);
-  return `https://github.com/${site.repo}/issues/new?${params}`;
-}
+export const issueUrl = (site, fields) => formUrl(site, site.issue_template || 'contribution.yml', fields);
 
 const same = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
 
@@ -497,17 +493,30 @@ export async function renderEditor(route, site) {
     };
     let url = issueUrl(site, fields);
     const notes = [h('p', {}, t('sent'))];
-    if (url.length > MAX_URL) {
-      url = issueUrl(site, { ...fields, sections: '' });
-      let copied = false;
-      try { await navigator.clipboard.writeText(sectionsText); copied = true; } catch { /* not allowed */ }
-      notes.push(h('p', {}, copied ? t('long_copied') : t('long_manual')));
-      const box = h('textarea', { rows: '8', readonly: true, lang: 'sa', 'aria-label': t('ed_sections') });
-      box.value = sectionsText;
-      notes.push(box);
+    let packed = '';
+    if (!fits(url)) {
+      // Too long for a link as it is: sent packed (send.js).
+      ({ url, packed } = await sendLink(site, {
+        title: fields.title,
+        place: [v.granthaName, ...v.path].join(' › '),
+        change: {
+          kind: 'passage', category_id: v.categoryId, grantha_id: granthaId, grantha_name: v.granthaName,
+          path: v.path, sections: v.sections, note: v.note,
+          ...(mode === 'edit' && original ? { original_path: original.path } : {}),
+          ...(same(v.levelNames, known.levels) ? {} : { levels: v.levelNames }),
+          ...(same(v.sectionNames, known.section_names) ? {} : { section_names: v.sectionNames }),
+        },
+      }));
+    }
+    dirty = false;
+    if (packed) {
+      result.replaceChildren(pasteBox({ h, t, announce, packed, id: 'ed-packed' }),
+        h('p', {}, h('a', { href: url, target: '_blank', rel: 'noopener' }, t('open_github_now'))));
+      result.hidden = false;
+      result.focus();
+      return;
     }
     window.open(url, '_blank', 'noopener');
-    dirty = false;
     notes.push(h('p', {}, h('a', { href: url, target: '_blank', rel: 'noopener' }, t('open_github'))));
     result.replaceChildren(...notes);
     result.hidden = false;

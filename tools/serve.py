@@ -109,6 +109,9 @@ def make_handler(content_dir, site_dir, port):
                     if change.get("action") == "fix":
                         summary, _ = C.apply_fix(content_dir, change.get("fix") or {},
                                                  date=time.strftime("%Y-%m-%d"))
+                    elif change.get("action") == "correct":
+                        summary = C.apply_correction(content_dir, {**(change.get("correction") or {}),
+                                                                   "date": time.strftime("%Y-%m-%d")})
                     else:
                         summary = C.apply_change(content_dir, change)
             except (C.ContentError, json.JSONDecodeError, UnicodeDecodeError) as exc:

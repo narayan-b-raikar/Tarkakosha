@@ -837,3 +837,94 @@ def apply_fix(root, fix, login="", issue=None, date=""):
     hist.append(entry)
     write_json(history_file(root, gid), hist[-MAX_HISTORY:])
     return summary, entry
+
+
+# --------------------------------------------------------------------------
+# Corrections made on the website (tools/issue_to_correction.py writes them,
+# tools/apply_corrections.py applies them)
+# --------------------------------------------------------------------------
+
+def replace_all_at_once(text, edits):
+    """Put every edit into the text as it stands now.
+
+    The words of each edit must occur exactly once in the text and no two edits
+    may touch each other, so the order of the edits does not matter and a
+    correction can never change the wrong place.
+    """
+    places = []
+    for e in edits:
+        if not isinstance(e, dict):
+            raise ContentError("an edit must have the old and the new words")
+        find = nfc(e.get("find")).replace("\r\n", "\n")
+        repl = nfc(e.get("replace")).replace("\r\n", "\n")
+        if not find.strip():
+            raise ContentError("the words to look for are empty")
+        if len(find) > MAX_FIX or len(repl) > MAX_FIX:
+            raise ContentError("the words are too long")
+        if find == repl:
+            raise ContentError("the corrected words are the same as the old ones")
+        at = text.find(find)
+        if at < 0:
+            raise ContentError(f"these words are not in the text now: {find[:80]!r}")
+        # Places that overlap count too: "च च" stands twice in "च च च".
+        if text.find(find, at + 1) >= 0:
+            raise ContentError(f"these words occur more than once in the text: {find[:80]!r}")
+        places.append((at, at + len(find), repl))
+    places.sort()
+    for a, b in zip(places, places[1:]):
+        if b[0] < a[1]:
+            raise ContentError("two changes touch the same words")
+    for start, end, repl in reversed(places):
+        text = text[:start] + repl + text[end:]
+    return text.rstrip()
+
+
+def apply_correction(root, c):
+    """Apply one correction, as a file of corrections/ holds it, and return a
+    one-line summary. "login" is the GitHub name of the reader who sent it."""
+    root = Path(root)
+    kind = c.get("kind")
+    login = c.get("login") if LOGIN_RE.match(str(c.get("login") or "")) else ""
+    issue, date = c.get("issue"), str(c.get("date") or "")
+    if kind == "delete":
+        return apply_change(root, {"action": "delete_node", "grantha_id": c.get("grantha_id"),
+                                   "path": c.get("path") or []})
+    if kind == "passage":
+        change = {k: c[k] for k in ("category_id", "grantha_id", "grantha_name", "path", "original_path",
+                                    "sections", "levels", "section_names") if c.get(k)}
+        change.setdefault("path", [])
+        if login:
+            change["editor"] = login
+        return apply_change(root, {"action": "save", **change})
+    if kind != "correction":
+        fix = {k: c.get(k) for k in ("kind", "grantha_id", "path", "part", "heading", "find",
+                                     "reading", "source", "status")}
+        return apply_fix(root, fix, login=login, issue=issue, date=date)[0]
+
+    data = load(root)
+    gid = str(c.get("grantha_id") or "")
+    g = data["granthas"].get(gid)
+    if not g:
+        raise ContentError(f"grantha {gid!r} not found")
+    path = clean_path(c.get("path") or [])
+    node = next((n for n in g.get("nodes", []) if clean_path(n.get("path", [])) == path), None)
+    if node is None:
+        raise ContentError("the passage was not found; it may have been moved")
+    part, secs = c.get("part"), node.get("sections", [])
+    if type(part) is not int or not 1 <= part <= len(secs):
+        raise ContentError(f"this passage has no part number {part}")
+    sec = secs[part - 1]
+    if nfc(c.get("heading")).strip() != nfc(sec.get("heading")).strip():
+        raise ContentError(f"part {part} is now called {sec.get('heading')!r}, not {c.get('heading')!r}")
+    edits = c.get("edits") or []
+    if not edits:
+        raise ContentError("there is nothing to change")
+    sec["text"] = replace_all_at_once(nfc(sec["text"]), edits)
+    add_editor(node, login)
+    write_json(data["files"][gid], normalized_grantha(g))
+    hist = read_history(root, gid)
+    hist += [{"date": date, "login": login, "issue": issue, "kind": kind, "path": path,
+              "heading": sec.get("heading", ""), "before": nfc(e.get("find")), "after": nfc(e.get("replace"))}
+             for e in edits]
+    write_json(history_file(root, gid), hist[-MAX_HISTORY:])
+    return f"Corrected {gid}: {' › '.join(path)}, part {part}"

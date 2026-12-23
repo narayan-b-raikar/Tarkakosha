@@ -1,25 +1,25 @@
-"""Turn a contribution or correction issue into a content change.
+"""Read the GitHub issue forms that the website fills in.
 
-GitHub Actions runs this for an issue made with
-.github/ISSUE_TEMPLATE/contribution.yml (a whole passage) or
-.github/ISSUE_TEMPLATE/correction.yml (a small correction, a variant reading
-or a proofreading status), once the workflow has decided that the change may
-be applied (a maintainer approved it, or its author is trusted).
+.github/ISSUE_TEMPLATE/website.yml       changes made in the text on the website
+.github/ISSUE_TEMPLATE/correction.yml    a correction, a variant reading, a
+                                         proofreading status or a report
+.github/ISSUE_TEMPLATE/contribution.yml  a whole passage
 
-    python tools/issue_to_content.py --event "$GITHUB_EVENT_PATH" --summary out.md
-
-The issue text is treated purely as data: it is parsed field by field and
-written with json.dump, never run or pasted into a shell.
+tools/issue_to_correction.py turns what is read here into a correction. The
+issue text is treated purely as data: it is parsed field by field, never run or
+pasted into a shell.
 """
-import argparse
+import base64
+import binascii
 import json
+import re
 import sys
+import zlib
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import content as C  # noqa: E402
 
-ROOT = Path(__file__).resolve().parent.parent
 
 # These must match the labels in .github/ISSUE_TEMPLATE/contribution.yml.
 FIELDS = {
@@ -48,12 +48,48 @@ FIX_FIELDS = {
     "status": "शोधनस्थितिः (Proofreading status)",
     "note": "टिप्पणी (Note)",
 }
+# These must match the labels in .github/ISSUE_TEMPLATE/website.yml.
+PACKED_FIELDS = {
+    "place": "स्थानम् (Place)",
+    "changes": "परिवर्तनानि (Changes)",
+    "data": "जालस्थानाय (For the website: please leave as it is)",
+}
+MAX_PACKED = 60_000        # letters in the field; GitHub allows 65,536 in an issue
+MAX_UNPACKED = 2_000_000   # bytes, so that a small text can't unpack without end
 KINDS = {"correction", "variant", "status", "report"}
 NO_RESPONSE = "_No response_"
 
 
 def is_fix(body):
     return f"### {FIX_FIELDS['kind']}" in (body or "")
+
+
+def is_packed(body):
+    return f"### {PACKED_FIELDS['data']}" in (body or "")
+
+
+def unpack(text):
+    """What site/assets/js/send.js packed: "z1." and the deflated JSON, or "j1."
+    and the JSON as it is, both in the web form of base64."""
+    text = re.sub(r"\s+", "", text or "").strip("`")
+    m = re.fullmatch(r"([zj])1\.([A-Za-z0-9_-]+)", text)
+    if not m or len(text) > MAX_PACKED:
+        raise C.ContentError("the last field of the form is not complete; please send the change from the website again")
+    try:
+        raw = base64.urlsafe_b64decode(m[2] + "=" * (-len(m[2]) % 4))
+        if m[1] == "z":
+            z = zlib.decompressobj(-15)
+            raw = z.decompress(raw, MAX_UNPACKED)
+            if not z.eof:
+                raise C.ContentError("the last field of the form is not complete; please send the change from the website again")
+        value = json.loads(raw.decode("utf-8"))
+    except (binascii.Error, zlib.error, ValueError, RecursionError) as exc:
+        if isinstance(exc, C.ContentError):
+            raise
+        raise C.ContentError("the last field of the form can't be read; please send the change from the website again")
+    if not isinstance(value, dict):
+        raise C.ContentError("the last field of the form can't be read; please send the change from the website again")
+    return value
 
 
 def parse_issue_body(body, fields=None):
@@ -161,54 +197,3 @@ def change_from_fields(f):
         if lines(f.get(key)):
             change[key] = lines(f[key])
     return change
-
-
-def main(argv=None):
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--event", required=True, help="path to the GitHub event JSON")
-    ap.add_argument("--content", default=str(ROOT / "content"))
-    ap.add_argument("--summary", required=True, help="file to write a Markdown summary into")
-    ap.add_argument("--kind-only", action="store_true", help="only print the kind of change (save, delete, correction, ...)")
-    args = ap.parse_args(argv)
-
-    event = json.loads(Path(args.event).read_text(encoding="utf-8"))
-    issue = event.get("issue") or {}
-    number = issue.get("number")
-    body = issue.get("body") or ""
-    login = ((issue.get("user") or {}).get("login") or "")
-    if args.kind_only:
-        if is_fix(body):
-            print(parse_issue_body(body, FIX_FIELDS).get("kind", "").strip().lower() or "unknown")
-        else:
-            print("delete" if "delete" in parse_issue_body(body).get("action", "").lower() else "save")
-        return 0
-    try:
-        if is_fix(body):
-            fix = fix_from_fields(parse_issue_body(body, FIX_FIELDS))
-            summary, _ = C.apply_fix(args.content, fix, login=login if C.LOGIN_RE.match(login) else "",
-                                     issue=number, date=(issue.get("created_at") or "")[:10])
-        else:
-            change = change_from_fields(parse_issue_body(body))
-            if change["action"] == "save" and C.LOGIN_RE.match(login):
-                change["editor"] = login
-            summary = C.apply_change(args.content, change)
-        problems = C.validate(C.load(args.content))
-        if problems:
-            raise C.ContentError("; ".join(problems))
-    except C.ContentError as exc:
-        Path(args.summary).write_text(
-            "This contribution could not be applied automatically.\n\n"
-            f"Reason: {exc}\n\nPlease correct the issue text and add the `approved` label again.\n",
-            encoding="utf-8")
-        print(f"error: {exc}", file=sys.stderr)
-        return 1
-    Path(args.summary).write_text(
-        f"Thank you. This contribution is now part of Tarkakosha.\n\n{summary}\n"
-        f"\nThe website updates in a few minutes.\n",
-        encoding="utf-8")
-    print(f"issue #{number}: {summary}")
-    return 0
-
-
-if __name__ == "__main__":
-    sys.exit(main())

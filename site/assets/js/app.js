@@ -7,11 +7,12 @@ import {
 import {
   loadSite, loadCatalog, loadGrantha, findGranthaInfo, search, koshaSearch, postChange, loadHistory,
 } from './data.js';
-import { kndaToDeva, hasKannada, hasDevanagari } from './translit.js';
+import { kndaToDeva } from './translit.js';
 import {
   renderEditor, editorIsDirty, buildTree, sectionsForNode, issueUrl, groupParts, partToggle,
 } from './editor.js';
 import { renderFix, passageToken, fixableParts } from './fix.js';
+import { editHere } from './edit.js';
 import { viewHelp } from './help.js';
 import { homeBody, homeTitle, workList, editionsOf, KOSHA_CATEGORY } from './home.js';
 import { splitNoteMarks } from './notes.js';
@@ -440,7 +441,7 @@ function editActions(gid, path, isNode, info) {
   const p = JSON.stringify(path);
   const list = h('ul', { class: 'tools-list' });
   const add = (el) => list.append(h('li', {}, el));
-  if (isNode) add(h('a', { href: href.fix({ g: gid, p }) }, t('edit_part')));
+  if (isNode) add(h('a', { href: href.fix({ g: gid, p }) }, t('edit_other')));
   add(h('a', { href: href.contribute({ g: gid, p, mode: 'child' }) }, t('add_inside')));
   const src = sourceLink(info);
   if (src) { src.className = ''; add(src); }
@@ -543,26 +544,6 @@ function variantList(section, underHeading, level = 2) {
     h('ul', {}, section.variants.map((v) => h('li', {},
       h('span', { lang: L }, tx(v.anchor)), ' ] ', h('span', { lang: L }, tx(v.reading)),
       ' (', t('fx_variant_src', { source: v.source }), ')'))));
-}
-
-/** "Correct this part": opens the correction form; words selected in the
- *  part first are filled in as the words to correct. */
-function correctLink(gid, path, n, heading, sectionEl) {
-  const params = { g: gid, p: JSON.stringify(path), s: String(n) };
-  const name = heading ? tx(heading) : t('this_part');
-  const a = h('a', { href: href.fix(params) }, t('correct_this', { name }));
-  if (heading) a.lang = contentLang();
-  const take = () => {
-    const sel = window.getSelection?.();
-    const text = sel ? sel.toString().trim() : '';
-    const inside = text && sel.anchorNode && sectionEl.contains(sel.anchorNode);
-    a.href = inside && (hasDevanagari(text) || hasKannada(text))
-      ? href.fix({ ...params, f: text.slice(0, 300) }) : href.fix(params);
-  };
-  // Read the selection before following the link.
-  a.addEventListener('pointerdown', take);
-  a.addEventListener('keydown', (e) => { if (e.key === 'Enter') take(); });
-  return a;
 }
 
 function discussionLinks(g, path) {
@@ -708,15 +689,23 @@ async function viewNode(route) {
     if (!parts.length) art.append(h('p', { class: 'muted' }, t('empty_part')));
     const shown = loadShownParts(g.id);
     const toggles = [];
+    // A part is corrected where it stands; an extract, in the full text.
+    const fixable = !g.view_of && (site.repo || site.mode === 'local') ? fixableParts(g, node) : [];
     // One part of the passage.  A commentary the reader may show or hide has a
     // button for a heading (aria-expanded tells its state), and the reader's
     // choice is kept for the whole text.
     const partSection = (s, i, level) => {
       const toggle = partToggle(g, s.heading);
       const cls = s.members.length ? 'text-section joint' : 'text-section';
+      let words = paragraphs(s.text, `s${i + 1}`);
+      const owner = fixable.find((p) => p.heading === (s.heading || '') && p.text === s.text);
+      if (owner && s.text.trim()) {
+        const wordsEl = h('div', {}, ...words);
+        words = [wordsEl, editHere({ ...owner, grantha_id: g.id, title: g.name_sa, viewPath: path }, wordsEl, site, () => route())];
+      }
       const content = [
         s.members.length ? jointNote(g.id, s.members, path) : null,
-        ...paragraphs(s.text, `s${i + 1}`),
+        ...words,
         noteList(s, `s${i + 1}`, !!s.heading, level),
         variantList(s, !!s.heading, level)];
       let sec;
@@ -740,7 +729,6 @@ async function viewNode(route) {
       } else {
         sec = h('section', { class: cls }, s.heading ? h(`h${level}`, { lang: L }, tx(s.heading)) : null, ...content);
       }
-      corrections.push(h('li', {}, correctLink(g.id, path, i + 1, s.heading, sec)));
       return sec;
     };
     for (const item of groupParts(g, parts)) {

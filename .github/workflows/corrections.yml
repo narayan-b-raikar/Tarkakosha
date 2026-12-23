@@ -1,0 +1,99 @@
+# What happens when the pull request of a reader's correction is merged or closed.
+#
+# Merged: the file it added to corrections/ is put into the texts and removed, and
+# the website is published. Closed without merging: the reader is told.
+name: Apply corrections
+
+on:
+  push:
+    branches: [main]
+    paths: ["corrections/*.json"]
+  pull_request:
+    types: [closed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  apply:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    # Runs may wait or be left out here: each one applies everything that waits.
+    concurrency:
+      group: apply-corrections
+      cancel-in-progress: false
+    permissions:
+      contents: write
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      MAIN: ${{ github.event.repository.default_branch }}
+    outputs:
+      applied: ${{ steps.apply.outputs.applied }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Put them into the texts
+        id: apply
+        run: |
+          git config user.name "tarkakosha-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          report="$RUNNER_TEMP/report.md"
+          for try in 1 2 3 4 5; do
+            git fetch -q origin "$MAIN" && git reset -q --hard "origin/$MAIN"
+            rm -f "$report"
+            python tools/apply_corrections.py --report "$report"
+            git add -A content corrections 2>/dev/null || git add -A content
+            if git diff --cached --quiet; then exit 0; fi
+            { echo "Apply corrections from the website"; echo; cat "$report"; } > "$RUNNER_TEMP/msg.txt"
+            git commit -q -F "$RUNNER_TEMP/msg.txt"
+            if git push -q origin "HEAD:$MAIN"; then echo "applied=true" >> "$GITHUB_OUTPUT"; break; fi
+            [ "$try" -lt 5 ] || exit 1
+          done
+          sed -n 's/^- [0-9-]*-issue-\([0-9]*\): .*/\1/p' <(grep -v "NOT applied" "$report" || true) | while read -r n; do
+            gh issue edit "$n" --add-label applied --remove-label needs-review || true
+          done
+          if grep "NOT applied" "$report" > "$RUNNER_TEMP/failed.txt"; then
+            { echo "These corrections were accepted but no longer fit the text, because it was changed meanwhile. They are kept in corrections/failed/."; echo; echo '````text'; cat "$RUNNER_TEMP/failed.txt"; echo '````'; } > "$RUNNER_TEMP/issue.md"
+            gh issue create --title "Corrections that could not be applied" --body-file "$RUNNER_TEMP/issue.md"
+          fi
+
+  # A push made by a workflow does not start other workflows, so publish here.
+  publish:
+    needs: apply
+    if: needs.apply.outputs.applied == 'true'
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+      issues: write
+    uses: ./.github/workflows/deploy.yml
+
+  closed:
+    if: >-
+      github.event_name == 'pull_request'
+      && github.event.pull_request.head.repo.full_name == github.repository
+      && startsWith(github.event.pull_request.head.ref, 'correction/issue-')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          BRANCH: ${{ github.event.pull_request.head.ref }}
+          MERGED: ${{ github.event.pull_request.merged }}
+        run: |
+          number="${BRANCH#correction/issue-}"
+          [[ "$number" =~ ^[0-9]+$ ]] || exit 0
+          if [ "$MERGED" != true ] && [ "$(gh api "repos/$GITHUB_REPOSITORY/issues/$number" --jq .state)" = open ]; then
+            gh issue close "$number" --reason "not planned" --comment "धन्यवादः। Thank you for the suggestion. The editor did not take over this change; the reason may be in the pull request."
+          fi
+          gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/heads/$BRANCH" 2>/dev/null || true

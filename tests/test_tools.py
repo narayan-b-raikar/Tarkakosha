@@ -15,6 +15,8 @@ sys.path.insert(0, str(ROOT / "tools"))
 import build as B  # noqa: E402
 import content as C  # noqa: E402
 import issue_to_content as I  # noqa: E402
+import apply_corrections as A  # noqa: E402
+import issue_to_correction as P  # noqa: E402
 import serve as S  # noqa: E402
 from translit import deva_to_iast, slugify  # noqa: E402
 
@@ -280,6 +282,16 @@ class BuildTest(unittest.TestCase):
             self.assertTrue(any("missing" in e for e in errors))
 
 
+def through_issue(tmp, root, issue):
+    """What the workflow does with an issue; returns (exit code, files written)."""
+    event, out = Path(tmp) / "event.json", Path(tmp) / "out"
+    event.write_text(json.dumps({"issue": issue}), encoding="utf-8")
+    code = P.main(["--event", str(event), "--content", str(root), "--out", str(out)])
+    if code == 0:
+        A.apply_one(root, out / "correction.json")
+    return code, out
+
+
 class IssueTest(unittest.TestCase):
     BODY = (
         "### क्रिया (Action: save or delete)\n\nsave\n\n"
@@ -307,22 +319,18 @@ class IssueTest(unittest.TestCase):
     def test_end_to_end(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = make_content(tmp)
-            event = Path(tmp) / "event.json"
-            event.write_text(json.dumps({"issue": {"number": 7, "body": self.BODY}}), encoding="utf-8")
-            summary = Path(tmp) / "summary.md"
-            self.assertEqual(I.main(["--event", str(event), "--content", str(root), "--summary", str(summary)]), 0)
+            code, _ = through_issue(tmp, root, {"number": 7, "created_at": "2026-12-14T00:00:00Z", "body": self.BODY,
+                                                "user": {"login": "someone"}})
+            self.assertEqual(code, 0)
             g = C.read_json(root / "granthas" / "prachina" / "nyayasutrani.json")
-            self.assertIn(["अ१", "आ१", "सू३"], [n["path"] for n in g["nodes"]])
-            self.assertIn("Added", summary.read_text(encoding="utf-8"))
+            new = next(n for n in g["nodes"] if n["path"] == ["अ१", "आ१", "सू३"])
+            self.assertEqual(new["editors"], ["someone"])
 
     def test_bad_issue_reports_error(self):
         with tempfile.TemporaryDirectory() as tmp:
-            root = make_content(tmp)
-            event = Path(tmp) / "event.json"
-            event.write_text(json.dumps({"issue": {"number": 8, "body": "hello"}}), encoding="utf-8")
-            summary = Path(tmp) / "summary.md"
-            self.assertEqual(I.main(["--event", str(event), "--content", str(root), "--summary", str(summary)]), 1)
-            self.assertIn("could not be applied", summary.read_text(encoding="utf-8"))
+            code, out = through_issue(tmp, make_content(tmp), {"number": 8, "body": "hello"})
+            self.assertEqual(code, 1)
+            self.assertIn("could not be used", (out / "problem.md").read_text(encoding="utf-8"))
 
     def test_division_fields_and_undivided_text(self):
         body = self.BODY.replace(
@@ -450,16 +458,12 @@ class FixTest(unittest.TestCase):
             "### शुद्धः पाठः (Corrected words)\n\nप्रयोजनं दृष्टान्तः\n\n"
             "### पाठभेदः (Other reading)\n\n_No response_\n\n"
             "### टिप्पणी (Note)\n\n_No response_\n")
-        event = Path(self.tmp) / "event.json"
-        event.write_text(json.dumps({"issue": {"number": 9, "body": body, "created_at": "2026-12-14T00:00:00Z",
-                                               "user": {"login": "someone"}}}), encoding="utf-8")
-        summary = Path(self.tmp) / "summary.md"
-        args = ["--event", str(event), "--content", str(self.root), "--summary", str(summary)]
-        self.assertEqual(I.main(args), 0)
+        issue = {"number": 9, "body": body, "created_at": "2026-12-14T00:00:00Z", "user": {"login": "someone"}}
+        self.assertEqual(through_issue(self.tmp, self.root, issue)[0], 0)
         self.assertEqual(self.node()["sections"][0]["text"], "प्रमाणप्रमेयसंशयप्रयोजनं दृष्टान्तः")
         self.assertEqual(self.node()["editors"], ["someone"])
         # The same correction again no longer finds the old words, so it is not applied twice.
-        self.assertEqual(I.main(args), 1)
+        self.assertEqual(through_issue(self.tmp, self.root, issue)[0], 1)
 
     def test_fix_labels_match_issue_template(self):
         template = (ROOT / ".github" / "ISSUE_TEMPLATE" / "correction.yml").read_text(encoding="utf-8")

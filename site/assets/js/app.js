@@ -685,13 +685,12 @@ async function viewNode(route) {
   const heading = path.length ? nodeTitle(path) : tx(g.name_sa);
   const body = [breadcrumb(crumbs), h('h1', { tabindex: '-1', lang: L }, heading)];
 
-  // Under the heading: moving between passages, the link, and one menu that
-  // holds every editing and proofreading tool, so none of them sits in the text.
-  const top = pl ? bookPager(g, path, t('pager'), 'top') : pager(g, path, node, t('pager'), 'top');
-  if (top) body.push(top);
+  // Only the heading comes before the text. Moving between passages, the link,
+  // the buttons that show or hide every commentary, and the one menu that holds
+  // every editing and proofreading tool all come after the text (see below).
   const corrections = [];
   const tools = h('div', { class: 'page-tools' }, copyLinkButton());
-  body.push(tools);
+  let partControls = null;
   if (!path.length && g.description_sa) body.push(...paragraphs(g.description_sa));
 
   let focus = null;
@@ -757,9 +756,9 @@ async function viewNode(route) {
         saveShownParts(g.id, Object.fromEntries(toggles.map((x) => [x.heading, open])));
         announce(t(open ? 'parts_all_shown' : 'parts_all_hidden'));
       };
-      body.push(h('div', { class: 'part-controls' },
+      partControls = h('div', { class: 'part-controls' },
         h('button', { type: 'button', class: 'btn btn-quiet btn-small', onclick: all(true) }, t('show_all_parts')),
-        h('button', { type: 'button', class: 'btn btn-quiet btn-small', onclick: all(false) }, t('hide_all_parts'))));
+        h('button', { type: 'button', class: 'btn btn-quiet btn-small', onclick: all(false) }, t('hide_all_parts')));
     }
     body.push(art);
   }
@@ -791,10 +790,11 @@ async function viewNode(route) {
     : node && g.nodes.indexOf(node) === g.nodes.length - 1;
   if (g.source_sa && (!path.length || isLast)) body.push(sourceNote(g));
 
-  if (node || book) {
-    const end = book ? bookPager(g, path, t('pager_end'), 'end') : pager(g, path, node, t('pager_end'), 'end');
-    if (end) body.push(end);
-  }
+  // After the text: the page's tools, then moving to the part before or after.
+  if (partControls) body.push(partControls);
+  body.push(tools);
+  const end = pl ? bookPager(g, path, t('pager'), 'end') : pager(g, path, node, t('pager'), 'end');
+  if (end) body.push(end);
   await renderSidebar(g.id, path);
   const gname = tx(g.name_sa);
   const title = path.length ? `${heading} – ${gname} – ${t('site_title')}` : `${gname} – ${t('site_title')}`;

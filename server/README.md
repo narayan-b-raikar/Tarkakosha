@@ -91,7 +91,9 @@ Only the owner can do 1 to 4: they open accounts, accept terms or give access.
 9. Set the variable `PAGES_SITE` to `off` and make this repository **private**.
    GitHub then takes the old website down. Copies and forks made before stay public.
 
-Whoever should see all the texts is invited under *Settings › Collaborators*.
+Whoever should see all the texts can be invited under *Settings › Collaborators*. On a
+personal account GitHub gives every collaborator **write** access: they can also push
+and merge, and through a workflow reach the keys. So invite only people trusted that
+far. To give read-only access, the repository has to move to a GitHub organization.
 
-A private repository has 2,000 free minutes of GitHub Actions a month; one publishing
-takes a few minutes.
+GitHub Free includes 2,000 minutes of Actions a month.

@@ -270,7 +270,7 @@ The website and the workflows take the owner and the name of the repository from
 2. Transfer the repository (*Settings › General › Danger Zone › Transfer*). With the new name `<organization>.github.io` the website opens at that address itself; with any other name, at `https://<organization>.github.io/<repository>/`. Issues, pull requests, and history move along, and links to the repository lead to the new place, as long as no new repository with the old name is made at the old owner.
 3. Check *Settings › Pages* (source: GitHub Actions) and the setting under 4 above, and run *Deploy website* once.
 
-GitHub does **not** forward the old address of the website.
+GitHub does **not** forward the old address of the website. A repository named `<old owner>.github.io` can: [narayan-b-raikar.github.io](https://github.com/narayan-b-raikar/narayan-b-raikar.github.io) sends every link to the former address, `narayan-b-raikar.github.io/Tarkakosha/`, on to the same passage here.
 
 ## Project layout
 

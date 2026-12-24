@@ -130,38 +130,47 @@ const drafts = {
 
 let uid = 0;
 
-/** "Correct this part" at the end of a part. bodyEl holds the part's text, which
- *  is hidden while it is being corrected.
+/** Correcting one part. The page shows nothing for it under the part itself: the
+ *  button stands in the editing menu at the end of the page, and the edit box
+ *  opens in place of the part's text (bodyEl) when it is pressed.
  *  part = { grantha_id, title, path, part, heading, text, viewPath };
- *  site = data/site.json; reload shows the page again after a local save. */
-export function editHere(part, bodyEl, site, reload) {
+ *  site = data/site.json; reload shows the page again after a local save;
+ *  reveal shows a part the reader has hidden and returns what hides it again.
+ *  Returns { box, button, take }: box goes after bodyEl, button into the menu,
+ *  and take notes the words selected in the text (to be called before a press
+ *  can drop the selection). */
+export function editHere(part, bodyEl, site, reload, reveal = () => () => {}) {
   const name = part.heading ? tx(part.heading) : t('this_part');
   const box = h('div', { class: 'edit-here' });
   const open = h('button', { type: 'button', class: 'btn btn-quiet btn-small edit-open' }, t('correct_this', { name }));
+  let form = null;
+  let conceal = null;
   if (part.heading) open.lang = contentLang();
   let words = '';
   const take = () => {
     const sel = window.getSelection?.();
-    words = sel && sel.anchorNode && bodyEl.contains(sel.anchorNode) ? sel.toString().trim() : '';
+    if (sel && sel.anchorNode && bodyEl.contains(sel.anchorNode)) words = sel.toString().trim();
   };
   open.addEventListener('pointerdown', take);
   open.addEventListener('keydown', take);
   open.addEventListener('click', () => {
+    // Pressed again while the box is open: go back to it.
+    if (form) { form.querySelector('textarea').focus(); return; }
+    conceal = reveal();
     bodyEl.hidden = true;
-    open.hidden = true;
-    const form = editForm(part, name, words, site, (result) => {
+    form = editForm(part, name, words, site, (result) => {
       form.remove();
+      form = null;
+      words = '';
       bodyEl.hidden = false;
-      open.hidden = false;
       if (result === 'saved') reload();
-      else if (result) { box.append(result); result.focus(); } else open.focus();
+      else if (result) { box.append(result); result.focus(); } else { conceal(); open.focus(); }
     });
     box.querySelector('.result')?.remove();
     box.append(form);
     form.begin();
   });
-  box.append(open);
-  return box;
+  return { box, button: open, take };
 }
 
 function editForm(part, name, words, site, done) {

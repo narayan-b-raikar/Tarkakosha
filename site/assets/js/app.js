@@ -423,10 +423,14 @@ function bookPager(g, path, label, where) {
 /** The editing and proofreading tools of a page, kept together in one menu so
  *  they do not come between the passages while one reads. Closed at first;
  *  Escape closes it and puts the focus back on its button. */
-function toolsMenu(items) {
+function toolsMenu(items, takers = []) {
   const panel = h('div', { class: 'tools-panel' }, ...items.filter(Boolean));
   const menu = h('details', { class: 'tools-menu' },
     h('summary', { class: 'btn btn-quiet' }, t('tools_menu')), panel);
+  // Words selected in the text before the menu is used tell where the mistake is.
+  const take = () => takers.forEach((f) => f());
+  menu.addEventListener('pointerdown', take, true);
+  menu.addEventListener('keydown', take, true);
   menu.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape' || !menu.open) return;
     menu.open = false;
@@ -670,6 +674,7 @@ async function viewNode(route) {
   // the buttons that show or hide every commentary, and the one menu that holds
   // every editing and proofreading tool all come after the text (see below).
   const corrections = [];
+  const takers = [];
   const tools = h('div', { class: 'page-tools' }, copyLinkButton());
   let partControls = null;
   if (!path.length && g.description_sa) body.push(...paragraphs(g.description_sa));
@@ -689,7 +694,8 @@ async function viewNode(route) {
     if (!parts.length) art.append(h('p', { class: 'muted' }, t('empty_part')));
     const shown = loadShownParts(g.id);
     const toggles = [];
-    // A part is corrected where it stands; an extract, in the full text.
+    // The editing menu at the end has one button for each part; the edit box
+    // opens at the part itself. An extract is corrected in the full text.
     const fixable = !g.view_of && (site.repo || site.mode === 'local') ? fixableParts(g, node) : [];
     // One part of the passage.  A commentary the reader may show or hide has a
     // button for a heading (aria-expanded tells its state), and the reader's
@@ -697,11 +703,16 @@ async function viewNode(route) {
     const partSection = (s, i, level) => {
       const toggle = partToggle(g, s.heading);
       const cls = s.members.length ? 'text-section joint' : 'text-section';
+      let reveal = () => () => {};
       let words = paragraphs(s.text, `s${i + 1}`);
       const owner = fixable.find((p) => p.heading === (s.heading || '') && p.text === s.text);
       if (owner && s.text.trim()) {
         const wordsEl = h('div', {}, ...words);
-        words = [wordsEl, editHere({ ...owner, grantha_id: g.id, title: g.name_sa, viewPath: path }, wordsEl, site, () => route())];
+        const edit = editHere({ ...owner, grantha_id: g.id, title: g.name_sa, viewPath: path }, wordsEl, site, () => route(),
+          () => reveal());
+        words = [wordsEl, edit.box];
+        corrections.push(h('li', {}, edit.button));
+        takers.push(edit.take);
       }
       const content = [
         s.members.length ? jointNote(g.id, s.members, path) : null,
@@ -719,6 +730,11 @@ async function viewNode(route) {
           bodyEl.hidden = !open;
         };
         set(shown[s.heading] ?? toggle.open);
+        reveal = () => {
+          if (!bodyEl.hidden) return () => {};
+          set(true);
+          return () => set(false);
+        };
         btn.addEventListener('click', () => {
           const open = btn.getAttribute('aria-expanded') !== 'true';
           set(open);
@@ -761,7 +777,7 @@ async function viewNode(route) {
     node && !book ? discussionLinks(g, path) : null,
     node && !book ? historyBox(g, node) : null,
     !path.length && g.nodes.length ? statusFilter(g) : null,
-  ]));
+  ], takers));
 
   // The parts directly under this page, one level at a time: a text's first
   // page lists its first divisions only (adhyāyas), each of those its own.

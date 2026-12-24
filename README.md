@@ -99,7 +99,7 @@ Anyone can contribute corrections. The only requirement is a free GitHub account
 
 A step-by-step guide in Sanskrit, Hindi, Kannada, and English is available on the site under **Guide**. In brief:
 
-1. Open the passage and press **Correct …** at the end of the part that has the mistake.
+1. Open the passage and under *Editing options* at the end of the text press **Correct …** for the part that has the mistake; the edit box opens at that part.
 2. The text of that part opens in an edit box, where it stands. Change what is wrong; several mistakes can be corrected together. Kannada script is converted to Devanagari.
 3. Press **Send through GitHub**. GitHub opens with the changes filled in; sign in if asked and press **Create**.
 

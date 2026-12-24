@@ -79,46 +79,54 @@ export async function search(query, categoryId = 'all') {
 }
 
 /**
- * Kosha search. Every result whose heading holds every word comes before every
- * result found only in the body of a text, so the first results are the terms
- * and topics themselves:
- *   tier 0: the part's own heading (its sub-heading, the last name of its path);
- *   tier 1: a heading above it (an earlier name of its path);
- *   tier 2: the body of the text only.
- * In each tier the glossaries of the category come first, in their order, then
- * every other text. In a heading the word itself comes first, then headings that
- * start with it, then headings that hold it.
- * Only the first HEADING_FIRST heading matches stand in the first group; the
- * rest of them open the second group, before the matches in the body.
- * Returns one list [{ row, words, kosha, tier, rank, group }].
+ * Kosha search: only headings, never the body of a text.
+ *   group 0: the glossaries of the category, in their order: a term whose
+ *            headword holds every word;
+ *   group 1: every other text: a part whose heading (title, sub-heading or any
+ *            deeper heading) holds every word. When the word is in a heading
+ *            above the passage, that heading's part is given once, not every
+ *            passage under it.
+ * The headings are read from the texts as they are, so new or renamed
+ * sections are searched as soon as the site is built again.
+ * In a glossary the word itself comes first, then terms that start with it,
+ * then terms that hold it. The parts of a text keep the text's own order.
+ * Returns one list [{ row, words, kosha, rank, group }].
  */
-export const HEADING_FIRST = 10;
-
 export function orderKosha(found, ids, query) {
   const q = query.trim();
   const fold = /[ऀ-ॿಀ-೿]/.test(q) ? foldIndic : foldRoman;
   const words = fold(q).split(' ').filter(Boolean);
   const holds = (s) => words.length > 0 && words.every((w) => s.includes(w));
-  const place = (row) => {
-    const names = (row.p || []).map((x) => fold(String(x)));
-    const term = names[names.length - 1] || '';
-    if (holds(term)) {
-      if (term === words.join(' ')) return [0, 0];
-      return [0, term.startsWith(words[0]) ? 1 : 2];
-    }
-    if (holds(names.slice(0, -1).join(' '))) return [1, 2];
-    return [2, 3];
+  // A headword that differs from the query only by its ending (व्याप्ति,
+  // व्याप्तिः) is the word itself.
+  const stem = (x) => x.replace(/(ः|ं|म्)$/, '');
+  const rankOf = (name) => {
+    if (stem(name) === stem(words.join(' '))) return 0;
+    return name.startsWith(words[0]) ? 1 : 2;
   };
   const source = (g) => { const i = ids.indexOf(g); return i < 0 ? ids.length : i; };
-  return found
-    .filter((x) => !ids.includes(x.row.g) || String(x.row.t).trim())
-    .map((x, order) => {
-      const [tier, rank] = place(x.row);
-      return { ...x, kosha: ids.includes(x.row.g), tier, rank, order };
-    })
-    .sort((a, b) => a.tier - b.tier || source(a.row.g) - source(b.row.g)
-      || a.rank - b.rank || a.order - b.order)
-    .map(({ order, ...x }, i) => ({ ...x, group: x.tier < 2 && i < HEADING_FIRST ? 0 : 1 }));
+  const seen = new Set();
+  const out = [];
+  found.forEach((x, order) => {
+    const p = x.row.p || [];
+    const names = p.map((n) => fold(String(n)));
+    let j = names.length - 1;
+    while (j >= 0 && !holds(names[j])) j -= 1;
+    if (j < 0) return; // found only in the body
+    const kosha = ids.includes(x.row.g);
+    if (kosha && (j !== names.length - 1 || !String(x.row.t).trim())) return;
+    const own = j === names.length - 1;
+    const row = own ? x.row : { g: x.row.g, p: p.slice(0, j + 1), t: '' };
+    const key = `${row.g}\u0000${JSON.stringify(row.p)}`;
+    if (seen.has(key)) return;
+    seen.add(key);
+    out.push({ ...x, row, kosha, rank: rankOf(names[j]), order, group: kosha ? 0 : 1 });
+  });
+  return out
+    .sort((a, b) => a.group - b.group
+      || (a.kosha ? source(a.row.g) - source(b.row.g) || a.rank - b.rank : 0)
+      || a.order - b.order)
+    .map(({ order, ...x }) => x);
 }
 
 export async function koshaSearch(query, categoryId) {

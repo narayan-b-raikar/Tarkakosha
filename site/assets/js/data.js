@@ -30,6 +30,13 @@ export function findGranthaInfo(id) {
   return null;
 }
 
+/** Where the passage of an old address stands now. A text whose divisions were
+ *  changed lists them in "moved": [{ from: path, to: path }]. */
+export function movedPath(grantha, path) {
+  const same = (a) => JSON.stringify(a) === JSON.stringify(path);
+  return (grantha?.moved || []).find((m) => same(m.from))?.to || null;
+}
+
 export async function loadGrantha(id) {
   if (!/^[a-z0-9][a-z0-9_-]*$/.test(id)) throw new Error('bad id');
   if (!granthas.has(id)) granthas.set(id, await getJson(`data/granthas/${id}.json`));

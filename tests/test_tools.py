@@ -281,6 +281,21 @@ class BuildTest(unittest.TestCase):
             self.assertTrue(any("section_groups" in e for e in errors))
             self.assertTrue(any("missing" in e for e in errors))
 
+    def test_moved_addresses_are_checked(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = make_content(tmp)
+            f = root / "granthas" / "prachina" / "nyayasutrani.json"
+            g = C.read_json(f)
+            here = g["nodes"][0]["path"]
+            g["moved"] = [{"from": ["पुराणम्"], "to": here}]
+            C.write_json(f, g)
+            self.assertEqual(C.validate(C.load(root)), [])
+            g["moved"] = [{"from": here, "to": ["न अस्ति"]}, {"from": ["क"]}]
+            C.write_json(f, g)
+            errors = " ".join(C.validate(C.load(root)))
+            for part in ("still exists", "does not exist", "entry 2"):
+                self.assertIn(part, errors)
+
 
 def through_issue(tmp, root, issue):
     """What the workflow does with an issue; returns (exit code, files written)."""

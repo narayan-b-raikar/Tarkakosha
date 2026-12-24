@@ -186,6 +186,7 @@ A work may declare its hierarchy and standard parts in `levels` and `section_nam
 | `levels`, `section_names` | Optional labels for the text's hierarchy and standard sections, used by submission forms |
 | `page_level` | Optional: the hierarchy level whose entries form individual pages; descendants render sequentially on that page (1 = top level) |
 | `hidden_sections` | Optional: section names retained in the data but omitted on such pages (for example, topic notes on sūtras) |
+| `moved` | Optional: old passage addresses after a new division, `[{"from": [...], "to": [...]}]`, so that old links open the new place |
 | `path` | Passage coordinates, one label per hierarchy level |
 | `sections[].text` | Text of a section; a blank line starts a new paragraph |
 | `sections[].also` | Additional passages explained jointly by this section (full paths) |

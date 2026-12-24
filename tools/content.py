@@ -77,6 +77,11 @@ without commentary, such as the bare sūtras, can instead be read like a book:
                      page of passages (for example "विषयः", a note on each sūtra's
                      topic), so the reading is the passages alone
 
+Old addresses.  When a text is divided anew, "moved" keeps the old links to its
+passages working:
+
+    "moved"          [{"from": ["old", "path"], "to": ["new", "path"]}]
+
 Commentaries in groups.  A text with many commentaries can gather them:
 
     "section_groups" [{"name_sa": "दीपिकाव्याख्याः", "sections": ["प्रकाशिका", ...]}]
@@ -441,6 +446,7 @@ def validate(data):
             for s in secs:
                 for a in s.get("also", []):
                     joint.append((i, s["heading"], a))
+        errors.extend(f"{where}: {e}" for e in moved_errors(g.get("moved"), seen))
         for i, heading, a in joint:
             if tuple(a) not in seen:
                 errors.append(f"{where}: node {i + 1}: part {heading or '(no name)'} is shared with "
@@ -463,6 +469,29 @@ def validate(data):
             errors.append(f"views.json: {vid}: unknown category_id {v.get('category_id')!r}")
         if not nfc(v.get("name_sa", "")).strip() or not nfc(v.get("section", "")).strip():
             errors.append(f"views.json: {vid}: name_sa and section are needed")
+    return errors
+
+
+def moved_errors(moved, paths):
+    """Problems with a grantha's "moved" list of old addresses."""
+    if moved is None:
+        return []
+    if not isinstance(moved, list):
+        return ["moved must be a list"]
+    errors, known = [], set()
+    for i, m in enumerate(moved, 1):
+        try:
+            a, b = (tuple(clean_path(m[k])) for k in ("from", "to"))
+        except (ContentError, KeyError, TypeError, AttributeError):
+            errors.append(f"moved: entry {i} needs a from and a to path")
+            continue
+        if a in known:
+            errors.append(f"moved: {' › '.join(a)} is listed twice")
+        known.add(a)
+        if a in paths:
+            errors.append(f"moved: {' › '.join(a)} still exists")
+        if b not in paths:
+            errors.append(f"moved: {' › '.join(b)} does not exist")
     return errors
 
 

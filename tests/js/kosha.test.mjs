@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { orderKosha } from '../../site/assets/js/data.js';
+import { orderKosha, movedPath } from '../../site/assets/js/data.js';
 
 const r = (g, p, t = 'पाठः') => ({ row: { g, p, t }, words: [] });
 
@@ -28,4 +28,11 @@ test('glossaries first, then the headings of texts, never the body', () => {
 test('an empty glossary entry is left out', () => {
   const out = orderKosha([r('nyayakoshah', ['व', 'व्याप्तिः'], ' ')], ['nyayakoshah'], 'व्याप्ति');
   assert.equal(out.length, 0);
+});
+
+test('an old address is found in the list of moved passages', () => {
+  const g = { moved: [{ from: ['अ', 'वाक्यम्–१'], to: ['अ'] }] };
+  assert.deepEqual(movedPath(g, ['अ', 'वाक्यम्–१']), ['अ']);
+  assert.equal(movedPath(g, ['अ', 'वाक्यम्–२']), null);
+  assert.equal(movedPath({}, ['अ']), null);
 });

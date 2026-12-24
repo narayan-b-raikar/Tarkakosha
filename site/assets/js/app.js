@@ -5,7 +5,7 @@ import {
   settings, loadSettings, saveSettings, t, tx, contentLang, href, parseRoute,
 } from './ui.js';
 import {
-  loadSite, loadCatalog, loadGrantha, findGranthaInfo, search, koshaSearch, postChange, loadHistory,
+  loadSite, loadCatalog, loadGrantha, findGranthaInfo, movedPath, search, koshaSearch, postChange, loadHistory,
 } from './data.js';
 import { kndaToDeva } from './translit.js';
 import {
@@ -646,6 +646,13 @@ async function viewNode(route) {
   let target = null;
   if (pl && path.length > pl) { target = path; path = path.slice(0, pl); }
   let item = path.length ? findTreeItem(tree, path) : tree;
+  const now = item ? null : movedPath(g, path);
+  if (now) {
+    // The text was divided anew: an old address opens the passage's new place.
+    path = now;
+    item = findTreeItem(tree, path);
+    history.replaceState(null, '', href.node(g.id, path));
+  }
   if (!item && route.moved) {
     // An old address whose part has another name here opens the text's first page.
     path = [];

@@ -27,7 +27,7 @@ Tarkakosha brings together the classical texts of the Nyāya and Vaiśeṣika tr
 
 ## What the library holds
 
-The home page presents the groups of texts as cards: introductions to the śāstra and its authors (शास्त्रपरिचयः), ancient texts (प्राचीनग्रन्थाः), later texts (अर्वाचीनग्रन्थाः), Navya-Nyāya texts (नव्यग्रन्थाः), vāda texts (वादग्रन्थाः, none yet), articles on Nyāya (न्यायशास्त्रसम्बद्धाः लेखाः, none yet), standalone sūtra texts (सूत्राणि), standalone kārikā collections (कारिकाः), searchable glossaries (कोषान्वेषणम्), and supplementary works (परिशिष्टम्). Within each group, texts are ordered by their authors' dates as far as these are known; this ordering is maintained in the `order` lists of `content/categories.json`. Group listings name each work once: a work with multiple commentaries opens an index page listing them, while a work whose commentaries are combined in one text, such as तर्कसङ्ग्रहः, opens directly to that text, where every passage displays the mūla alongside all its commentaries. At present, the library holds twenty-two texts and two kārikā collections derived from them:
+The home page presents the groups of texts as cards: introductions to the śāstra and its authors (शास्त्रपरिचयः), ancient texts (प्राचीनग्रन्थाः), later texts (अर्वाचीनग्रन्थाः), Navya-Nyāya texts (नव्यग्रन्थाः), vāda texts (वादग्रन्थाः), texts on śābdabodha, the understanding of sentence meaning (शाब्दबोधग्रन्थाः), articles on Nyāya (न्यायशास्त्रसम्बद्धाः लेखाः, none yet), standalone sūtra texts (सूत्राणि), standalone kārikā collections (कारिकाः), searchable glossaries (कोषान्वेषणम्), and supplementary works (परिशिष्टम्). Within each group, texts are ordered by their authors' dates as far as these are known; this ordering is maintained in the `order` lists of `content/categories.json`. Group listings name each work once: a work with multiple commentaries opens an index page listing them, while a work whose commentaries are combined in one text, such as तर्कसङ्ग्रहः, opens directly to that text, where every passage displays the mūla alongside all its commentaries. At present, the library holds twenty-two texts and two kārikā collections derived from them:
 
 | Group | Text | Divided by | Parts of each passage |
 | --- | --- | --- | --- |
@@ -53,18 +53,18 @@ The home page presents the groups of texts as cards: introductions to the śāst
 | नव्यग्रन्थाः | तर्कसङ्ग्रहः, with Dīpikā, Nyāyabodhinī, Padakṛtya, Paṭṭābhirāma's Ṭippaṇī (to vyāpti), Vākyavṛtti (Meru Śāstrī), Nirukti (Jagannātha Śāstrī), Siddhāntacandrodaya (Kṛṣṇadhūrjaṭi Dīkṣita), Phakkikā (Kṣamākalyāṇa Gaṇi), Laghubodhinī (Śrīraṅgadeśika of Govardhana Pīṭha), Sarvasva (Kurugaṇṭi Śrīrāma Śāstrī), Sukhapraveśinī (Uttamūr T. Vīrarāghavācārya), Prakāśikā, Bālapriyā, Prasāraṇā, Rāmarudrīya (Rāmarudra, to the middle of prāmāṇyavāda), Paṭṭābhirāmaprakāśikā (to the definition of guṇa), Nṛsiṃhaprakāśikā (Rāya Narasiṃha) and Kiraṇāvalī (on the Dīpikā) | topic › sentence | mūla; its commentaries (Nyāyabodhinī, Padakṛtya, Ṭippaṇī, Vākyavṛtti, Nirukti, Siddhāntacandrodaya, Phakkikā, Laghubodhinī, Sarvasva, Sukhapraveśinī); the Dīpikā; the Dīpikā's commentaries (Prakāśikā, with Bālapriyā and Prasāraṇā on it, Rāmarudrīya, Paṭṭābhirāmaprakāśikā, Nṛsiṃhaprakāśikā, and Kiraṇāvalī), each of which the reader can show or hide; the introductory essays at the end |
 | नव्यग्रन्थाः | न्यायकौस्तुभः (Mahādeva Puṇatāmakara), Pratyakṣa part | vāda › part | text |
 | नव्यग्रन्थाः | पारिभाषिकपदार्थसङ्ग्रहः | topic | text |
-| वादग्रन्थाः | आख्यातवादः | खण्डः | मूलम्, सार्वभौमव्याख्या |
-| वादग्रन्थाः | कारकवादार्थः | वादः | text |
-| वादग्रन्थाः | समासवादः | विषयः | text |
 | वादग्रन्थाः | विषयतावादः | विषयः | text |
 | वादग्रन्थाः | मुक्तिवादविचारः | वादः | text |
 | वादग्रन्थाः | ज्ञानलक्षणाविचाररहस्यम् | वादः | text |
-| वादग्रन्थाः | एवकारवादः | ग्रन्थः | text |
-| वादग्रन्थाः | शक्तिवादः (Gadādhara), with Ādarśa (Sudarśanācārya) | काण्डः › प्रकरणम् | mūla, Ādarśa |
-| वादग्रन्थाः | व्युत्पत्तिवादः | विभक्तिः › प्रकरणम् | text |
 | वादग्रन्थाः | नव्यन्यायवादग्रन्थाः | वादः | text |
 | वादग्रन्थाः | ईश्वरवादः (महादेवविरचितः) | ग्रन्थः | text |
-| वादग्रन्थाः | व्युत्पत्तिवादसिद्धान्तमाला | विभक्तिः | text |
+| शाब्दबोधग्रन्थाः | आख्यातवादः | खण्डः | मूलम्, सार्वभौमव्याख्या |
+| शाब्दबोधग्रन्थाः | कारकवादार्थः | वादः | text |
+| शाब्दबोधग्रन्थाः | समासवादः | विषयः | text |
+| शाब्दबोधग्रन्थाः | एवकारवादः | ग्रन्थः | text |
+| शाब्दबोधग्रन्थाः | शक्तिवादः (Gadādhara), with Ādarśa (Sudarśanācārya) | काण्डः › प्रकरणम् | mūla, Ādarśa |
+| शाब्दबोधग्रन्थाः | व्युत्पत्तिवादः | विभक्तिः › प्रकरणम् | text |
+| शाब्दबोधग्रन्थाः | व्युत्पत्तिवादसिद्धान्तमाला | विभक्तिः | text |
 | सूत्राणि | न्यायसूत्राणि (Gautama) | adhyāya › āhnika › sūtra | sūtra (a note on its topic is kept in the data) |
 | सूत्राणि | वैशेषिकसूत्राणि (Kaṇāda) | adhyāya › āhnika › sūtra | sūtra |
 | कारिकाः | भाषापरिच्छेदः (कारिकावली), from the Muktāvalī | khaṇḍa › kārikā | kārikā |

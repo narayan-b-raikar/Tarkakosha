@@ -49,17 +49,23 @@
     "id": "vadagranthah",
     "name_sa": "वादग्रन्थाः",
     "order": [
-      "akhyatavadah",
-      "karakavadarthah",
-      "samasavadah",
       "vishayatavadah",
       "muktivadavicharah",
       "jnanalakshanavicharah",
-      "evakaravadah",
+      "navyanyayavadagranthah",
+      "ishvaravadah"
+    ]
+  },
+  {
+    "id": "shabdabodhagranthah",
+    "name_sa": "शाब्दबोधग्रन्थाः",
+    "order": [
+      "akhyatavadah",
+      "karakavadarthah",
+      "samasavadah",
       "shaktivadah",
       "vyutpattivadah",
-      "navyanyayavadagranthah",
-      "ishvaravadah",
+      "evakaravadah",
       "vyutpattivadasiddhantamala"
     ]
   },

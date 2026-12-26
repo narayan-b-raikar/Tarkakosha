@@ -67,6 +67,9 @@ The home page presents the groups of texts as cards: introductions to the śāst
 | शाब्दबोधग्रन्थाः | व्युत्पत्तिवादः | विभक्तिः › प्रकरणम् | text |
 | शाब्दबोधग्रन्थाः | व्युत्पत्तिवादसिद्धान्तमाला | विभक्तिः | text |
 | शाब्दबोधग्रन्थाः | शब्दार्थसारमञ्जरी (Jayakṛṣṇa Tarkālaṅkāra), with a commentary | विषयः | mūla, आशुबोधव्याख्या |
+| शाब्दबोधग्रन्थाः | वादसुधाकरः (Kṛṣṇācārya) | विषयः | mūla |
+| शाब्दबोधग्रन्थाः | लघुविभक्त्यर्थनिर्णयः (Mauni Śrīkṛṣṇa Bhaṭṭa) | विषयः | mūla |
+| शाब्दबोधग्रन्थाः | शाब्दबोधप्रकाशिका (Rāmakiśora) | विषयः | mūla |
 | सूत्राणि | न्यायसूत्राणि (Gautama) | adhyāya › āhnika › sūtra | sūtra (a note on its topic is kept in the data) |
 | सूत्राणि | वैशेषिकसूत्राणि (Kaṇāda) | adhyāya › āhnika › sūtra | sūtra |
 | कारिकाः | भाषापरिच्छेदः (कारिकावली), from the Muktāvalī | khaṇḍa › kārikā | kārikā |
@@ -230,6 +233,7 @@ Each text's source and licence are displayed at the end of the work. Texts adapt
 * *Ārambhavāda* (part 1) of Badarīnātha Śukla (Kashi, 1951): OCR output of the first edition (archive.org scan, CC0), reconciled across two readings; doubtful passages were verified against the scan, though full print collation is still pending.
 * *Śabdaśaktiprakāśikā* of Jagadīśa Tarkālaṅkāra with the *Kṛṣṇakāntī* of Kṛṣṇakānta Vidyāvāgīśa and the *Rāmabhadrī* of Rāmabhadra Siddhāntavāgīśa: OCR output of the Kashi Sanskrit Series edition (Benares, 1934; archive.org scans), reconciled across readings of two scans and divided by the printed table of contents. The *Praviralaṭippaṇī* of Jayacandra Siddhāntabhūṣaṇa: OCR output of the 1907 print (archive.org scan). The editor's footnotes are left out; the printed errata were applied where the place was certain. Proofreading is still pending.
 * *Śabdārthasāramañjarī* of Jayakṛṣṇa Tarkālaṅkāra with the commentary of Āśubodha Vidyābhūṣaṇa: OCR output of the Calcutta edition of 1935 (archive.org scan), reconciled across several readings, the mūla also against the Hyderabad edition of 2011, which supplied two pages missing from the scan. Proofreading against the print is still pending.
+* *Vādasudhākara* of Kṛṣṇācārya, *Laghuvibhaktyarthanirṇaya* of Mauni Śrīkṛṣṇa Bhaṭṭa and *Śābdabodhaprakāśikā* of Rāmakiśora: OCR output of the *Vādārthasaṅgraha*, part 3 (Gujarati Printing Press, Bombay, 1914-15; archive.org scan, of low resolution). Proofreading against the print is still pending.
 
 ## Accessibility
 

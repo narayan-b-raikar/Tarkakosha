@@ -60,14 +60,15 @@
     "id": "shabdabodhagranthah",
     "name_sa": "शाब्दबोधग्रन्थाः",
     "order": [
+      "shabdashaktiprakashika",
+      "shabdarthasaramanjari",
       "akhyatavadah",
       "karakavadarthah",
       "samasavadah",
       "shaktivadah",
       "vyutpattivadah",
       "evakaravadah",
-      "vyutpattivadasiddhantamala",
-      "shabdarthasaramanjari"
+      "vyutpattivadasiddhantamala"
     ]
   },
   {

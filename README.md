@@ -65,6 +65,7 @@ The home page presents the groups of texts as cards: introductions to the śāst
 | शाब्दबोधग्रन्थाः | शक्तिवादः (Gadādhara), with Ādarśa (Sudarśanācārya) | काण्डः › प्रकरणम् | mūla, Ādarśa |
 | शाब्दबोधग्रन्थाः | व्युत्पत्तिवादः | विभक्तिः › प्रकरणम् | text |
 | शाब्दबोधग्रन्थाः | व्युत्पत्तिवादसिद्धान्तमाला | विभक्तिः | text |
+| शाब्दबोधग्रन्थाः | शब्दार्थसारमञ्जरी (Jayakṛṣṇa Tarkālaṅkāra), with a commentary | विषयः | mūla, आशुबोधव्याख्या |
 | सूत्राणि | न्यायसूत्राणि (Gautama) | adhyāya › āhnika › sūtra | sūtra (a note on its topic is kept in the data) |
 | सूत्राणि | वैशेषिकसूत्राणि (Kaṇāda) | adhyāya › āhnika › sūtra | sūtra |
 | कारिकाः | भाषापरिच्छेदः (कारिकावली), from the Muktāvalī | khaṇḍa › kārikā | kārikā |
@@ -226,6 +227,7 @@ Each text's source and licence are displayed at the end of the work. Texts adapt
 * *Tarkasaṅgrahasarvasva* of Kurugaṇṭi Śrīrāma Śāstrī: text of the first print (Śāradābhāṇḍāra Press, Tenali, 1924; archive.org scan, CC0), read against the printed pages and corrected, with the errata list at the end of the print taken in. The author's own footnotes are given as notes.
 * *Sukhapraveśinī* of Uttamūr T. Vīrarāghavācārya: text of the print of 1934 (Śrīnivāsa Press; archive.org scans), read against the printed pages and corrected. A reading that stays in doubt is marked [?].
 * *Ārambhavāda* (part 1) of Badarīnātha Śukla (Kashi, 1951): OCR output of the first edition (archive.org scan, CC0), reconciled across two readings; doubtful passages were verified against the scan, though full print collation is still pending.
+* *Śabdārthasāramañjarī* of Jayakṛṣṇa Tarkālaṅkāra with the commentary of Āśubodha Vidyābhūṣaṇa: OCR output of the Calcutta edition of 1935 (archive.org scan), reconciled across several readings, the mūla also against the Hyderabad edition of 2011, which supplied two pages missing from the scan. Proofreading against the print is still pending.
 
 ## Accessibility
 

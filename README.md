@@ -58,7 +58,7 @@ The home page presents the groups of texts as cards: introductions to the śāst
 | वादग्रन्थाः | ज्ञानलक्षणाविचाररहस्यम् | वादः | text |
 | वादग्रन्थाः | नव्यन्यायवादग्रन्थाः | वादः | text |
 | वादग्रन्थाः | ईश्वरवादः (महादेवविरचितः) | ग्रन्थः | text |
-| शाब्दबोधग्रन्थाः | शब्दशक्तिप्रकाशिका (Jagadīśa), with two commentaries | प्रकरणम् › विषयः › कारिका | mūla, कृष्णकान्ती, रामभद्री |
+| शाब्दबोधग्रन्थाः | शब्दशक्तिप्रकाशिका (Jagadīśa), with three commentaries | प्रकरणम् › विषयः › कारिका | mūla, कृष्णकान्ती, रामभद्री, प्रविरलटिप्पणी |
 | शाब्दबोधग्रन्थाः | आख्यातवादः | खण्डः | मूलम्, सार्वभौमव्याख्या |
 | शाब्दबोधग्रन्थाः | कारकवादार्थः | वादः | text |
 | शाब्दबोधग्रन्थाः | समासवादः | विषयः | text |
@@ -228,7 +228,7 @@ Each text's source and licence are displayed at the end of the work. Texts adapt
 * *Tarkasaṅgrahasarvasva* of Kurugaṇṭi Śrīrāma Śāstrī: text of the first print (Śāradābhāṇḍāra Press, Tenali, 1924; archive.org scan, CC0), read against the printed pages and corrected, with the errata list at the end of the print taken in. The author's own footnotes are given as notes.
 * *Sukhapraveśinī* of Uttamūr T. Vīrarāghavācārya: text of the print of 1934 (Śrīnivāsa Press; archive.org scans), read against the printed pages and corrected. A reading that stays in doubt is marked [?].
 * *Ārambhavāda* (part 1) of Badarīnātha Śukla (Kashi, 1951): OCR output of the first edition (archive.org scan, CC0), reconciled across two readings; doubtful passages were verified against the scan, though full print collation is still pending.
-* *Śabdaśaktiprakāśikā* of Jagadīśa Tarkālaṅkāra with the *Kṛṣṇakāntī* of Kṛṣṇakānta Vidyāvāgīśa and the *Rāmabhadrī* of Rāmabhadra Siddhāntavāgīśa: OCR output of the Kashi Sanskrit Series edition (Benares, 1934; archive.org scans), reconciled across readings of two scans and divided by the printed table of contents. The editor's footnotes are left out, and the printed errata and proofreading are still pending.
+* *Śabdaśaktiprakāśikā* of Jagadīśa Tarkālaṅkāra with the *Kṛṣṇakāntī* of Kṛṣṇakānta Vidyāvāgīśa and the *Rāmabhadrī* of Rāmabhadra Siddhāntavāgīśa: OCR output of the Kashi Sanskrit Series edition (Benares, 1934; archive.org scans), reconciled across readings of two scans and divided by the printed table of contents. The *Praviralaṭippaṇī* of Jayacandra Siddhāntabhūṣaṇa: OCR output of the 1907 print (archive.org scan). The editor's footnotes are left out; the printed errata were applied where the place was certain. Proofreading is still pending.
 * *Śabdārthasāramañjarī* of Jayakṛṣṇa Tarkālaṅkāra with the commentary of Āśubodha Vidyābhūṣaṇa: OCR output of the Calcutta edition of 1935 (archive.org scan), reconciled across several readings, the mūla also against the Hyderabad edition of 2011, which supplied two pages missing from the scan. Proofreading against the print is still pending.
 
 ## Accessibility

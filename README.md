@@ -59,7 +59,7 @@ The home page presents the groups of texts as cards: introductions to the śāst
 | वादग्रन्थाः | नव्यन्यायवादग्रन्थाः | वादः | text |
 | वादग्रन्थाः | ईश्वरवादः (महादेवविरचितः) | ग्रन्थः | text |
 | शाब्दबोधग्रन्थाः | शब्दशक्तिप्रकाशिका (Jagadīśa), with three commentaries | प्रकरणम् › विषयः › कारिका | mūla, कृष्णकान्ती, रामभद्री, प्रविरलटिप्पणी |
-| शाब्दबोधग्रन्थाः | आख्यातवादः | खण्डः | मूलम्, सार्वभौमव्याख्या |
+| शाब्दबोधग्रन्थाः | आख्यातवादः | खण्डः | मूलम्, सार्वभौमव्याख्या, मथुरानाथव्याख्या, रामचन्द्रव्याख्या, रघुदेवव्याख्या, जयरामव्याख्या, न्यायवाचस्पतिव्याख्या, रामकृष्णव्याख्या |
 | शाब्दबोधग्रन्थाः | कारकवादार्थः | वादः | text |
 | शाब्दबोधग्रन्थाः | समासवादः | विषयः | text |
 | शाब्दबोधग्रन्थाः | एवकारवादः | ग्रन्थः | text |
@@ -235,6 +235,7 @@ Each text's source and licence are displayed at the end of the work. Texts adapt
 * *Śabdaśaktiprakāśikā* of Jagadīśa Tarkālaṅkāra with the *Kṛṣṇakāntī* of Kṛṣṇakānta Vidyāvāgīśa and the *Rāmabhadrī* of Rāmabhadra Siddhāntavāgīśa: OCR output of the Kashi Sanskrit Series edition (Benares, 1934; archive.org scans), reconciled across readings of two scans and divided by the printed table of contents. The *Praviralaṭippaṇī* of Jayacandra Siddhāntabhūṣaṇa: OCR output of the 1907 print (archive.org scan). The editor's footnotes are left out; the printed errata were applied where the place was certain. Proofreading is still pending.
 * *Śabdārthasāramañjarī* of Jayakṛṣṇa Tarkālaṅkāra with the commentary of Āśubodha Vidyābhūṣaṇa: OCR output of the Calcutta edition of 1935 (archive.org scan), reconciled across several readings, the mūla also against the Hyderabad edition of 2011, which supplied two pages missing from the scan. Proofreading against the print is still pending.
 * *Vibhaktyarthanirṇaya* of Giridhara: OCR output of the Chowkhamba edition of 1901-02 (Jīvanātha Miśra; two archive.org scans, the second for ten pages missing from the first), divided by the printed table of contents. Proofreading against the print is still pending.
+* The commentaries of Mathurānātha, Rāmacandra, Raghudeva, Jayarāma, Nyāyavācaspati and Rāmakṛṣṇa on the *Ākhyātavāda*: OCR output of the *Vādārthasaṅgraha*, part 4 (ed. Mahādeva Gaṅgādhara Bākre, Gujarati Printing Press, Bombay, 1931; archive.org scans), divided into the seventeen sections of that print. Rāmakṛṣṇa's commentary is missing from section 13 to the beginning of section 16 in the print itself. Proofreading against the print is still pending.
 * *Vādasudhākara* of Kṛṣṇācārya, *Laghuvibhaktyarthanirṇaya* of Mauni Śrīkṛṣṇa Bhaṭṭa and *Śābdabodhaprakāśikā* of Rāmakiśora: OCR output of the *Vādārthasaṅgraha*, part 3 (Gujarati Printing Press, Bombay, 1914-15; archive.org scan, of low resolution). Proofreading against the print is still pending.
 
 ## Accessibility
